@@ -136,9 +136,9 @@ jobs:
           $result = $LASTEXITCODE
           $record.StandardInput.Write('q'); $record.StandardInput.Close(); $record.WaitForExit(20000) | Out-Null
           if ($result) { exit $result }
-          # 準備の間を切り落とし、小さな GIF にする
-          $from = [Math]::Max(0, ([long](Get-Content shots\demo-start.txt) - $began) / 1000 - 0.8)
-          ffmpeg -hide_banner -loglevel error -y -ss $from -i shots\demo.mp4 -vf 'fps=20,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle' shots\demo.gif
+          # 準備の間を切り落とし、付箋のまわりだけを小さな GIF にする
+          $from = [Math]::Max(0, ([long](Get-Content shots\demo-start.txt) - $began) / 1000)
+          ffmpeg -hide_banner -loglevel error -y -ss $from -i shots\demo.mp4 -vf 'fps=20,crop=800:480:800:22,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle' shots\demo.gif
           '{0:N1} MB' -f ((Get-Item shots\demo.gif).Length / 1MB)
       - uses: actions/upload-artifact@v7
         if: always()

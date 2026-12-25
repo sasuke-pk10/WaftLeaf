@@ -225,7 +225,7 @@ void Demo()
     Seed("Light",
     [
         ("今日やること\n・見積もりの返信\n・図書館に本を返す", "wakaba", 90, 470, 270, 190, false),
-        ("牛乳", "tsuyukusa", 1290, 560, 200, 150, false),
+        ("牛乳", "tsuyukusa", 1170, 320, 200, 150, false),
         ("自転車の空気を入れる", "usubeni", 100, 100, 250, 180, true),
     ]);
     Launch();
