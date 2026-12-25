@@ -1,46 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="WaftLeaf App Icon 24px">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="WaftLeaf Icon">
   <defs>
-    <linearGradient id="wl24-base" x1="25%" y1="6%" x2="75%" y2="94%">
-      <stop offset="0%" stop-color="#367452"/>
-      <stop offset="100%" stop-color="#285C40"/>
+    <linearGradient id="b24-pad-edge" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#285D40"/>
+      <stop offset="100%" stop-color="#1E4B32"/>
     </linearGradient>
-    <linearGradient id="wl24-pad" x1="25%" y1="6%" x2="75%" y2="94%">
-      <stop offset="0%" stop-color="#589A75"/>
-      <stop offset="100%" stop-color="#448762"/>
+    <linearGradient id="b24-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#4D906B"/>
+      <stop offset="100%" stop-color="#377654"/>
     </linearGradient>
-    <linearGradient id="wl24-under" x1="20%" y1="10%" x2="80%" y2="90%">
-      <stop offset="0%" stop-color="#D2AC45"/>
-      <stop offset="100%" stop-color="#C19935"/>
+    <linearGradient id="b24-front" x1="20%" y1="8%" x2="80%" y2="92%">
+      <stop offset="0%" stop-color="#F2D87F"/>
+      <stop offset="100%" stop-color="#DFBC53"/>
     </linearGradient>
-    <linearGradient id="wl24-top" x1="25%" y1="6%" x2="75%" y2="94%">
-      <stop offset="0%" stop-color="#F5DC80"/>
-      <stop offset="100%" stop-color="#E6C55B"/>
+    <linearGradient id="b24-ink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9E7920"/>
+      <stop offset="100%" stop-color="#8B6818"/>
     </linearGradient>
-    <clipPath id="wl24-pad-clip">
-      <path d="M4.67 17.56 L5.52 11.52 C5.98 8.24 9.01 5.96 12.29 6.42 L19.92 7.49 C20.63 7.59 21.13 8.25 21.03 8.96 L20.44 13.17 C19.83 17.47 15.98 20.37 11.68 19.76 L5.69 18.92 C5.04 18.83 4.58 18.22 4.67 17.56 Z"/>
-    </clipPath>
-    <filter id="wl24-shadow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur stdDeviation="0.55"/>
-    </filter>
+    <radialGradient id="b24-shadow" gradientUnits="userSpaceOnUse" cx="11.5" cy="11.6" r="10.0">
+      <stop offset="60%" stop-color="#102F1D" stop-opacity="0.50"/>
+      <stop offset="100%" stop-color="#102F1D" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
-  <!-- Grounded diagonal pad (consistent extrusion, single thickness tone at 24px) -->
-  <path d="M20.97 8.34 L21.55 9.89 C21.62 10.09 21.64 10.30 21.61 10.51 L21.02 14.72 C20.41 19.02 16.56 21.92 12.26 21.31 L6.27 20.47 C5.83 20.41 5.46 20.10 5.31 19.68 L4.73 18.13 L12 12 Z"
-        fill="url(#wl24-base)"/>
-  <path d="M4.67 17.56 L5.52 11.52 C5.98 8.24 9.01 5.96 12.29 6.42 L19.92 7.49 C20.63 7.59 21.13 8.25 21.03 8.96 L20.44 13.17 C19.83 17.47 15.98 20.37 11.68 19.76 L5.69 18.92 C5.04 18.83 4.58 18.22 4.67 17.56 Z"
-        fill="url(#wl24-pad)"/>
+  <!-- Grounded thick pad base -->
+  <path d="M3.2 18.8 L3.2 21.2 Q3.2 22.4 4.4 22.4 L15.55 22.4 C18.45 22.4 20.8 20.05 20.8 17.15 L20.8 14.75 L12.0 13.0 Z"
+        fill="url(#b24-pad-edge)"/>
 
-  <!-- Widening cast shadow -->
-  <g clip-path="url(#wl24-pad-clip)">
-    <path d="M4.9 18.9 L4.5 8.5 L15.5 2.4 L17.2 4.3 C16.7 7.3 15.8 10.3 14.5 13.4 C13.1 16.7 10.9 18.4 6.3 19.3 Z"
-          fill="#143523" opacity="0.32" filter="url(#wl24-shadow)"/>
+  <!-- Grounded pad top face -->
+  <path d="M3.2 9.25 C3.2 6.35 5.55 4.0 8.45 4.0 L19.6 4.0 Q20.8 4.0 20.8 5.2 L20.8 14.75 C20.8 17.65 18.45 20.0 15.55 20.0 L4.4 20.0 Q3.2 20.0 3.2 18.8 Z"
+        fill="url(#b24-pad)"/>
+
+  <!-- Single unified cast shadow -->
+  <path d="M3.2 9.25 C3.2 6.35 5.55 4.0 8.45 4.0 L19.6 4.0 Q20.8 4.0 20.8 5.2 L20.8 14.75 C20.8 17.65 18.45 20.0 15.55 20.0 L4.4 20.0 Q3.2 20.0 3.2 18.8 Z"
+        fill="url(#b24-shadow)"/>
+
+  <!-- Ochre-yellow leaf-shaped top sheet anchored flush at top-left -->
+  <path d="M3.29 9.89 C2.94 7.01 4.98 4.39 7.86 4.04 L16.20 3.02 Q17.34 2.88 17.48 4.02 L18.40 11.46 C18.75 14.34 16.70 16.96 13.82 17.31 L5.48 18.34 Q4.35 18.48 4.21 17.34 Z"
+        fill="url(#b24-front)"/>
+
+  <!-- Two bold rounded-bar note lines tuned for 24px -->
+  <g transform="translate(2.65 4.68) rotate(-7)" fill="url(#b24-ink)">
+    <rect x="3.0" y="4.4" width="8.8" height="1.45" rx="0.72"/>
+    <rect x="3.0" y="7.5" width="5.8" height="1.45" rx="0.72"/>
   </g>
-
-  <!-- Subtle matte underside curl at upper-right free end -->
-  <path d="M11.0 2.6 L12.15 2.24 L14.40 2.06 C15.02 2.01 15.34 2.33 15.26 2.95 C14.92 6.18 13.80 9.68 12.60 12.70 L11.2 11.5 Z"
-        fill="url(#wl24-under)"/>
-
-  <!-- Wind-arched peeling top leaf-sheet -->
-  <path d="M4.73 18.13 C3.45 14.55 2.78 12.50 2.78 10.10 C2.78 4.80 6.62 2.66 12.15 2.24 C13.55 2.13 14.18 3.30 14.05 4.90 C13.86 7.40 13.45 10.27 12.60 12.70 C11.29 16.16 9.66 17.79 5.60 18.88 C5.15 19.00 4.89 18.58 4.73 18.13 Z"
-        fill="url(#wl24-top)"/>
 </svg>

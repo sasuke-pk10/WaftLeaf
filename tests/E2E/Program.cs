@@ -2,6 +2,7 @@ using System.IO;
 using System.Diagnostics;
 using System.Drawing;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Windows.Automation;
 using System.Windows.Forms;
 
@@ -146,6 +147,7 @@ void First()
 
     ReturnsToLastUsed();
     Tray();
+    RightEdge();
 
     Launch();
     Check("もう一度起動しても、増えずに一覧が開く", () => Board() is not null && Process.GetProcessesByName("WaftLeaf").Length == 1);
@@ -176,6 +178,34 @@ void Updated()
     Check("更新の直前に書いた文字が残っている", () => Saved().Any(n => n.Text == "kept") && Saved().Any(n => n.Text == "hellox"));
     Thread.Sleep(1000);
     Shot("after-update");
+}
+
+// 左隣にモニターがあるときに使う右端。1画面の試験機では自動で選ばれないので、設定で右に決めて試す
+void RightEdge()
+{
+    var count = Notes().Count;
+    foreach (var p in Process.GetProcessesByName("WaftLeaf")) { p.Kill(); p.WaitForExit(); }
+    var path = Path.Combine(data, "settings.json");
+    var settings = JsonNode.Parse(File.Exists(path) ? File.ReadAllText(path) : "{}")!;
+    settings["bookmarkSide"] = "Right";
+    File.WriteAllText(path, settings.ToJsonString());
+    Launch();
+    Check("突然終わっても、起動し直すと付箋がすべて戻る", () => Notes().Count == count, 30000);
+    UseOther();
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
+    var edge = Screen.PrimaryScreen!.WorkingArea.Right;
+    Check("右端に決めると、しおりが右端に並ぶ", () => Notes().Count == 0 && Shelf() is { } s && Math.Abs(s.Bounds.Right - edge) <= 1 && s.Bounds.Width < 40);
+    Thread.Sleep(600);
+    var shelf = Shelf()!.Bounds;
+    Win.Move(edge - 4, shelf.Y + 24);
+    Check("右端のしおりは、端に付いたまま内側へ伸びる", () => Shelf() is { } s && Math.Abs(s.Bounds.Right - edge) <= 1 && s.Bounds.Width > 150);
+    Thread.Sleep(400);
+    Shot("bookmark-right-open");
+    Win.Move(300, 500);
+    Check("離れると、また細くなる", () => Shelf()!.Bounds.Width < 40);
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
+    Check("全部出すと、しおりは消える", () => Notes().Count == count && Shelf() is null);
+    Thread.Sleep(500);
 }
 
 // 付箋を呼び出した後で別のアプリに移り、付箋を直接クリックして書いた場合

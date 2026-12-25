@@ -91,6 +91,35 @@ public class BookmarkTests
     }
 
     [AvaloniaFact]
+    public async Task 右端に出しても_内側へ伸びて端から離れず_クリックで戻る()
+    {
+        using var t = new TestDesk();
+        t.Desk.Settings.BookmarkSide = ShelfSide.Right;
+        var shelf = Hide(t, 7);
+        int Right() => shelf.Position.X + (int)Math.Round(shelf.Width * shelf.DesktopScaling);
+        var edge = shelf.Screens.Primary!.WorkingArea.Right;
+        shelf.Save("bookmark-right");
+        Assert.Equal(edge, Right());
+        shelf.MouseMove(new(shelf.Width - 4, 20));
+        await TestDesk.WaitAsync(400);
+        shelf.Save("bookmark-right-open");
+        Assert.True(shelf.IsOpen);
+        Assert.Equal(edge, Right());
+        Click(shelf, new(shelf.Width - 100, 20));
+        Assert.Equal("付箋 7\nここに本文が続きます", t.Desk.Book.Find(t.Only.NoteId)!.Text);
+    }
+
+    [AvaloniaFact]
+    public void 設定で端を変えると_出ているしおりもすぐ移る()
+    {
+        using var t = new TestDesk();
+        Hide(t, 1);
+        t.Desk.Settings.BookmarkSide = ShelfSide.Right;
+        t.Desk.RefreshBookmarks();
+        Assert.True(Assert.Single(t.Desk.OpenBookmarks).Position.X > 0);
+    }
+
+    [AvaloniaFact]
     public void 全画面の最中は引っ込み_終わるとまた出る()
     {
         using var t = new TestDesk();

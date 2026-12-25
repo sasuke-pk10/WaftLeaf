@@ -15,21 +15,22 @@ using WaftLeaf.Core;
 namespace WaftLeaf.App.Shelf;
 
 /// <summary>
-/// 1つの画面の左端に並ぶしおり。カーソルを乗せると札に伸び、クリックで付箋が元の場所へ戻る。
+/// 画面の端に並ぶしおり。カーソルを乗せると札に伸び、クリックで付箋が元の場所へ戻る。
 /// 透明な所もクリックを受けてしまうので、閉じている間はしおりの大きさまでウィンドウを縮める。
 /// </summary>
 public sealed class BookmarkWindow : Window
 {
     const int Most = 5;
-    const double Thin = 12, Wide = 20, Long = 204, Row = 40, Gap = 4, Shade = 9, Above = 4, Foot = 34;
+    const double Thin = 12, Long = 204, Row = 40, Gap = 4, Shade = 9, Above = 4, Foot = 34;
     static readonly TimeSpan Stretch = TimeSpan.FromMilliseconds(170), Pause = TimeSpan.FromMilliseconds(80), Grace = TimeSpan.FromMilliseconds(420), Landing = TimeSpan.FromMilliseconds(230);
 
     readonly Desk _desk;
     readonly PixelRect _area;
-    readonly double _scale, _short;
-    readonly StackPanel _rows = new() { Spacing = Gap, HorizontalAlignment = HorizontalAlignment.Left };
+    readonly double _scale;
+    readonly bool _onRight;
+    readonly StackPanel _rows = new() { Spacing = Gap };
     readonly Panel _root = new() { Background = Brushes.Transparent };
-    readonly StackPanel _foot = new() { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new(8, 2, 0, 0) };
+    readonly StackPanel _foot = new() { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new(8, 2) };
     readonly Button _more, _all, _search;
     readonly DispatcherTimer _timer = new();
     readonly HashSet<Guid> _known = [];
@@ -38,9 +39,9 @@ public sealed class BookmarkWindow : Window
     PixelPoint _grabbedAt;
     bool _open, _dragging, _shown;
 
-    public BookmarkWindow(Desk desk, PixelRect area, double scale, bool hasNeighbor)
+    public BookmarkWindow(Desk desk, PixelRect area, double scale, bool onRight)
     {
-        (_desk, _area, _scale, _short) = (desk, area, scale, hasNeighbor ? Wide : Thin);
+        (_desk, _area, _scale, _onRight) = (desk, area, scale, onRight);
         Title = "WaftLeaf しおり";
         WindowDecorations = WindowDecorations.None;
         CanResize = false;
@@ -53,11 +54,12 @@ public sealed class BookmarkWindow : Window
         RequestedThemeVariant = desk.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
         desk.Platform.MakeNote(this, takesFocus: false);
 
-        _more = new() { Classes = { "primary" }, Focusable = false, Height = 22, Padding = new(7, 0), FontSize = 10.5, CornerRadius = new(0, 4, 10, 0), HorizontalAlignment = HorizontalAlignment.Left };
+        _more = new() { Classes = { "primary" }, Focusable = false, Height = 22, Padding = new(7, 0), FontSize = 10.5, CornerRadius = Rounded(10), HorizontalAlignment = Edge };
         _all = Foottool("すべて戻す", "primary", desk.ShowAll);
         _search = Foottool("一覧で探す", "plain", desk.AskBoard);
         _more.Click += (_, _) => desk.AskBoard();
         _foot.Children.AddRange([_all, _search]);
+        _rows.HorizontalAlignment = _foot.HorizontalAlignment = Edge;
         _root.Children.Add(_rows);
         _rows.Margin = new(0, Above, 0, 0);
         Content = _root;
@@ -73,6 +75,10 @@ public sealed class BookmarkWindow : Window
     Action? _then;
 
     public bool IsOpen => _open;
+
+    HorizontalAlignment Edge => _onRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+    // 画面の端に付いている側は角を丸めない
+    CornerRadius Rounded(double leaf) => _onRight ? new(4, 0, 0, leaf) : new(0, 4, leaf, 0);
 
     void After(TimeSpan wait, Action then)
     {
@@ -94,7 +100,8 @@ public sealed class BookmarkWindow : Window
         Fit();
         if (_shown) return;
         _shown = true;
-        Show();
+        // 全画面のゲームが画面の設定を変えて作り直されたときに、手前へ割り込まない
+        if (!_desk.Platform.IsQuiet) Show();
     }
 
     static (Guid, string, string) Look(Note n) => (n.Id, n.Paper, n.Text);
@@ -110,7 +117,7 @@ public sealed class BookmarkWindow : Window
     public PixelPoint SpotOf(Guid id)
     {
         var i = _notes.TakeWhile(n => n.Id != id).Count();
-        return new(_area.X + (int)(_short / 2 * _scale), Top + (int)((Above + Math.Min(i, Most) * (Row + Gap) + Row / 2) * _scale));
+        return new(_onRight ? _area.Right - (int)(Thin / 2 * _scale) : _area.X + (int)(Thin / 2 * _scale), Top + (int)((Above + Math.Min(i, Most) * (Row + Gap) + Row / 2) * _scale));
     }
 
     void Build()
@@ -146,14 +153,14 @@ public sealed class BookmarkWindow : Window
         var slip = new Button
         {
             Height = Row,
-            Width = _known.Contains(note.Id) || _desk.Platform.ReduceMotion ? _open ? Long : _short : 0,
+            Width = _known.Contains(note.Id) || _desk.Platform.ReduceMotion ? _open ? Long : Thin : 0,
             Padding = new(14, 0, 0, 0),
             Focusable = false,
-            HorizontalAlignment = HorizontalAlignment.Left,
+            HorizontalAlignment = Edge,
             HorizontalContentAlignment = HorizontalAlignment.Left,
-            CornerRadius = new(0, 4, 13, 0),
+            CornerRadius = Rounded(13),
             Background = new SolidColorBrush(tone.Front),
-            BorderThickness = new(0, 1, 1, 1),
+            BorderThickness = _onRight ? new(1, 1, 0, 1) : new(0, 1, 1, 1),
             BorderBrush = SolidColorBrush.Parse(_desk.IsDark ? "#52F4F4F0" : "#571D2C1A"),
             Content = new Border { ClipToBounds = true, Child = text },
         };
@@ -165,7 +172,7 @@ public sealed class BookmarkWindow : Window
             slip.Transitions = [new DoubleTransition { Property = WidthProperty, Duration = Stretch, Easing = new CubicEaseOut() }];
             text.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = Stretch }];
             // 飛んできた紙が着くのに合わせて、端から顔を出す
-            if (!_known.Contains(note.Id)) DispatcherTimer.RunOnce(() => slip.Width = _open ? Long : _short, Landing);
+            if (!_known.Contains(note.Id)) DispatcherTimer.RunOnce(() => slip.Width = _open ? Long : Thin, Landing);
         }
         return slip;
     }
@@ -196,7 +203,7 @@ public sealed class BookmarkWindow : Window
     {
         foreach (var slip in _rows.Children.OfType<Button>().Where(b => b.Tag is Guid))
         {
-            slip.Width = _open ? Long : _short;
+            slip.Width = _open ? Long : Thin;
             ((Border)slip.Content!).Child!.Opacity = _open ? 1 : 0;
         }
     }
@@ -223,8 +230,9 @@ public sealed class BookmarkWindow : Window
 
     void Fit()
     {
-        Position = new(_area.X, Top);
-        Width = (_open ? Long : _notes.Count > Most ? 40 : _short) + Shade;
+        var width = (_open ? Long : _notes.Count > Most ? 40 : Thin) + Shade;
+        Position = new(_onRight ? _area.Right - (int)Math.Round(width * _scale) : _area.X, Top);
+        Width = width;
         Height = Tall;
     }
 
@@ -247,7 +255,7 @@ public sealed class BookmarkWindow : Window
             e.Pointer.Capture(_root);
         }
         _desk.Settings.BookmarkHeight = Math.Clamp((at.Y - grab * _scale - _area.Y) / _area.Height, 0, 1);
-        Position = new(_area.X, Top);
+        Position = new(Position.X, Top);
     }
 
     void OnReleased(object? sender, PointerReleasedEventArgs e)

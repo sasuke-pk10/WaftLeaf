@@ -209,6 +209,8 @@ public partial class NoteWindow : Window
         if (Math.Abs(moved.X) + Math.Abs(moved.Y) < 4) return;
         _grab = null;
         e.Pointer.Capture(null);
+        // 動いたと分かるまでにカーソルが進んだ分を詰める。詰めないと、つかんだ所より後ろを付いてくる
+        Position += PixelPoint.FromPoint(new(moved.X, moved.Y), DesktopScaling);
         BeginMoveDrag(grab);
     }
 

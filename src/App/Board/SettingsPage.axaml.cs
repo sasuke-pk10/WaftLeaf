@@ -35,6 +35,12 @@ public partial class SettingsPage : UserControl
             _desk.SaveSettings();
             _desk.ApplyBrightness();
         });
+        Choices(Side, "side", [("自動", ShelfSide.Auto), ("左", ShelfSide.Left), ("右", ShelfSide.Right)], side =>
+        {
+            _desk.Settings.BookmarkSide = side;
+            _desk.SaveSettings();
+            _desk.RefreshBookmarks();
+        });
         Choices(Retention, "retention", [("1時間", TrashRetention.OneHour), ("12時間", TrashRetention.TwelveHours), ("24時間", TrashRetention.OneDay), ("7日", TrashRetention.SevenDays)], ChooseRetention);
         ShortenYes.Click += (_, _) => { if (_shorten is { } r) SetRetention(r); };
         ShortenNo.Click += (_, _) => { _shorten = null; Refresh(); };
@@ -95,6 +101,7 @@ public partial class SettingsPage : UserControl
         _filling = true;
         foreach (var k in _keys) k.Refresh();
         foreach (var b in Brightness.Children.OfType<RadioButton>()) b.IsChecked = Equals(b.Tag, _desk.Settings.Brightness);
+        foreach (var b in Side.Children.OfType<RadioButton>()) b.IsChecked = Equals(b.Tag, _desk.Settings.BookmarkSide);
         foreach (var b in Retention.Children.OfType<RadioButton>()) b.IsChecked = Equals(b.Tag, _shorten ?? _desk.Settings.TrashRetention);
         AutoCheckSwitch.IsChecked = _desk.Settings.CheckUpdates;
         ShortenRow.IsVisible = _shorten is not null;

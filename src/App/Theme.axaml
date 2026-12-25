@@ -2,7 +2,7 @@
   <FontFamily x:Key="Maru">avares://WaftLeaf/Assets/Fonts#Zen Maru Gothic</FontFamily>
   <FontFamily x:Key="Mono">avares://WaftLeaf/Assets/Fonts#JetBrains Mono, avares://WaftLeaf/Assets/Fonts#Zen Maru Gothic</FontFamily>
 
-  <StreamGeometry x:Key="LeafIcon">M3 13 C3 7.5 7 3.5 13.5 2.5 C12.5 9 8.5 13 3 13 Z</StreamGeometry>
+  <StreamGeometry x:Key="LeafIcon">M1.56 5.95 C1.30 4.00 2.66 2.35 4.60 2.09 L10.60 1.30 Q11.35 1.20 11.45 1.95 L12.14 7.15 C12.39 9.10 11.04 10.75 9.10 11.01 L3.10 11.80 Q2.35 11.90 2.25 11.15 Z M12.85 3.0 L13.8 3.0 Q14.7 3.0 14.7 3.9 L14.7 10.9 C14.7 13.00 13.00 14.7 10.9 14.7 L2.9 14.7 Q2.0 14.7 2.0 13.8 L2.0 13.15 L9.3 12.35 C12.0 12.00 13.75 9.90 13.45 7.20 Z</StreamGeometry>
   <StreamGeometry x:Key="SearchIcon">M2.4 7 A4.6 4.6 0 1 0 11.6 7 A4.6 4.6 0 1 0 2.4 7 M10.6 10.6 L13.8 13.8</StreamGeometry>
   <StreamGeometry x:Key="PlusIcon">M8 3 V13 M3 8 H13</StreamGeometry>
   <StreamGeometry x:Key="CloseIcon">M4 4 L12 12 M12 4 L4 12</StreamGeometry>

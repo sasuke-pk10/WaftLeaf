@@ -7,14 +7,13 @@ using WaftLeaf.Core;
 namespace WaftLeaf.App.Shelf;
 
 /// <summary>
-/// 隠した付箋のしおり。隠した付箋があった画面の左端に、紙の色を少しだけ覗かせる。
-/// 右端はスクロールバー、上端は閉じるボタン、下端はタスクバーと重なるため、左端だけを使う。
+/// 隠した付箋のしおり。画面の端に、紙の色を少しだけ覗かせる。どの端に出すかは <see cref="ShelfPlace"/> が決める。
 /// </summary>
 public sealed class Bookmarks : IDisposable
 {
     readonly Desk _desk;
     readonly Screens _screens;
-    readonly Dictionary<PixelRect, BookmarkWindow> _windows = [];
+    readonly Dictionary<(PixelRect Screen, bool OnRight), BookmarkWindow> _windows = [];
     readonly Dictionary<Guid, PixelPoint> _spots = [];
     readonly DispatcherTimer _watch;
     bool _queued;
@@ -55,30 +54,37 @@ public sealed class Bookmarks : IDisposable
     {
         _queued = false;
         _spots.Clear();
-        var groups = _desk.Book.Notes.Where(n => n.IsHidden).GroupBy(n => ScreenOf(n.Place)).Where(g => g.Key is not null).ToDictionary(g => g.Key!, g => g.ToList());
-        foreach (var gone in _windows.Keys.Where(k => groups.Keys.All(s => s.Bounds != k)).ToList())
+        var screens = _screens.All;
+        if (screens.Count == 0) return;
+        Display[] monitors = [.. screens.Select(o => new Display(o.Bounds.X, o.Bounds.Y, o.Bounds.Right, o.Bounds.Bottom, o.WorkingArea.X, o.WorkingArea.Right))];
+        var groups = _desk.Book.Notes.Where(n => n.IsHidden).GroupBy(n => EndFor(n.Place, screens, monitors))
+            .ToDictionary(g => (screens[g.Key.Monitor].Bounds, g.Key.OnRight), g => (Screen: screens[g.Key.Monitor], Notes: g.ToList()));
+        foreach (var gone in _windows.Keys.Except(groups.Keys).ToList())
         {
             _windows[gone].Close();
             _windows.Remove(gone);
         }
-        foreach (var (screen, notes) in groups)
+        foreach (var (end, (screen, notes)) in groups)
         {
-            if (!_windows.TryGetValue(screen.Bounds, out var window)) _windows[screen.Bounds] = window = new(_desk, screen.WorkingArea, screen.Scaling, HasNeighbor(screen));
+            if (!_windows.TryGetValue(end, out var window)) _windows[end] = window = new(_desk, screen.WorkingArea, screen.Scaling, end.OnRight);
             window.Show(notes);
             foreach (var n in notes) _spots[n.Id] = window.SpotOf(n.Id);
         }
         _watch.IsEnabled = _windows.Count > 0;
     }
 
-    Screen? ScreenOf(NotePlace p)
+    (int Monitor, bool OnRight) EndFor(NotePlace p, IReadOnlyList<Screen> screens, Display[] monitors)
     {
         var at = new PixelPoint(p.X, p.Y);
-        return _screens.ScreenFromPoint(at) ?? _screens.All.MinBy(s => Math.Abs(s.Bounds.Center.X - at.X) + Math.Abs(s.Bounds.Center.Y - at.Y));
+        var here = Enumerable.Range(0, screens.Count).MinBy(i => Away(screens[i].Bounds, at));
+        return ShelfPlace.For(monitors, here, p.X + p.Width * screens[here].Scaling / 2, _desk.Settings.BookmarkSide);
     }
 
-    // 左隣に画面があると、カーソルが端で止まらない
-    bool HasNeighbor(Screen screen) =>
-        _screens.All.Any(o => o.Bounds.Right == screen.Bounds.X && o.Bounds.Y < screen.Bounds.Bottom && o.Bounds.Bottom > screen.Bounds.Y);
+    static long Away(PixelRect s, PixelPoint at)
+    {
+        long x = Math.Max(0, Math.Max(s.X - at.X, at.X - s.Right + 1)), y = Math.Max(0, Math.Max(s.Y - at.Y, at.Y - s.Bottom + 1));
+        return x * x + y * y;
+    }
 
     public void Dispose()
     {

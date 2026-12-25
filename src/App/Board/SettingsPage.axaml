@@ -16,6 +16,13 @@
           <Border DockPanel.Dock="Right" Classes="segments"><StackPanel x:Name="Brightness" Orientation="Horizontal" /></Border>
           <TextBlock Classes="item" Text="紙の明るさ" />
         </DockPanel>
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="segments"><StackPanel x:Name="Side" Orientation="Horizontal" /></Border>
+          <StackPanel Spacing="2" Margin="0,0,14,0">
+            <TextBlock Classes="item" Text="しおりを出す端" />
+            <TextBlock Classes="faint" TextWrapping="Wrap" Text="隠した付箋が並ぶ場所。自動では、隣に画面がない端を選びます" />
+          </StackPanel>
+        </DockPanel>
         <StackPanel Spacing="8">
           <DockPanel>
             <Border DockPanel.Dock="Right" Classes="segments"><StackPanel x:Name="Retention" Orientation="Horizontal" /></Border>
