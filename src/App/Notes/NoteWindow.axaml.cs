@@ -68,7 +68,7 @@ public partial class NoteWindow : Window
             SavePlace();
         };
         Activated += (_, _) => { if (!_confirming) Editor.Focus(); Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
-        Deactivated += (_, _) => { Classes.Remove("writing"); _desk.SaveNow(); _desk.OnWritingChanged(); };
+        Deactivated += (_, _) => { LetGo(); Classes.Remove("writing"); _desk.SaveNow(); _desk.OnWritingChanged(); };
         // Alt+F4 などで閉じられたら、消えたように見えないよう、しおりにする
         Closing += (_, e) =>
         {
@@ -229,6 +229,9 @@ public partial class NoteWindow : Window
         BeginMoveDrag(grab);
     }
 
+    /// <summary>つかんでいないことにする。タッチでは、指を離したことが届かない場合がある。</summary>
+    public void LetGo() => _held = false;
+
     // 使う人がつかんで動かしている間は、その場で保存する。それ以外の変化は、落ち着いてから確かめる
     void SavePlace()
     {
@@ -243,7 +246,7 @@ public partial class NoteWindow : Window
         }, TimeSpan.FromMilliseconds(500));
     }
 
-    NotePlace Place => new(Position.X, Position.Y, Paper.Bounds.Width, Paper.Bounds.Height);
+    public NotePlace Place => new(Position.X, Position.Y, Paper.Bounds.Width, Paper.Bounds.Height);
 
     // 開いたときに寄せた場所のままなら、動かしていない
     bool Moved(NotePlace now) => now.X != _given.X || now.Y != _given.Y || Math.Abs(now.Width - _given.Width) > 1 || Math.Abs(now.Height - _given.Height) > 1;

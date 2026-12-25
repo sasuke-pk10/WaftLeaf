@@ -79,6 +79,17 @@ static partial class Native
         return GetCursorPos(out var at) ? (at.X, at.Y) : null;
     }
 
+    [DllImport("gdi32.dll")] static extern nint CreateRectRgn(int left, int top, int right, int bottom);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(nint handle);
+    [DllImport("user32.dll")] static extern int SetWindowRgn(nint hwnd, nint region, bool redraw);
+
+    public static void ClipTo(nint hwnd, int width, int height)
+    {
+        var region = CreateRectRgn(0, 0, width, height);
+        // 渡せた後は Windows が持ち主になる
+        if (SetWindowRgn(hwnd, region, true) == 0) DeleteObject(region);
+    }
+
     /// <summary>付箋かタスクバー（トレイから操作したとき）が前面にあり、使う人の手元に入力先がない状態か。</summary>
     public static bool IsOursOrTaskbarInFront()
     {

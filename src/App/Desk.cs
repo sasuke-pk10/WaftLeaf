@@ -257,12 +257,20 @@ public sealed class Desk : IDisposable
     void OnScreensChanged(object? sender, EventArgs e)
     {
         _screensChangedAt = Environment.TickCount64;
+        foreach (var w in _windows.Values) w.LetGo();
         // Windows が付箋を寄せ終えてから、覚えている場所へ並べ直す
         DispatcherTimer.RunOnce(() =>
         {
             if (_disposed) return;
+            var screens = Screens();
             foreach (var w in _windows.Values)
-                if (Book.Find(w.NoteId) is { } note && Placement.KeepReachable(note.Place, Screens()) is var at) w.Position = new(at.X, at.Y);
+            {
+                if (Book.Find(w.NoteId) is not { } note) continue;
+                // 覚えている場所が見えないなら、いまの場所を基準にする。残った画面の付箋まで端へ寄せないため
+                var from = Placement.KeepReachable(note.Place, screens) == note.Place ? note.Place : w.Place;
+                var to = Placement.KeepReachable(from, screens);
+                w.Position = new(to.X, to.Y);
+            }
         }, TimeSpan.FromSeconds(1));
     }
 
@@ -282,6 +290,7 @@ public sealed class Desk : IDisposable
     {
         _saveTrouble = false;
         SaveNow();
+        SaveSettings();
     }
 
     public void SaveSettings()
@@ -290,7 +299,8 @@ public sealed class Desk : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Log.Write("設定を保存できない", e);
-            SettingsNotSaved?.Invoke();
+            // 付箋を失うおそれのほうが重い。そのお知らせを、設定のお知らせで隠さない
+            if (!_saveTrouble) SettingsNotSaved?.Invoke();
         }
     }
 

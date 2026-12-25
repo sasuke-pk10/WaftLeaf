@@ -41,7 +41,7 @@ Thread.Sleep(500);
 
 try
 {
-    if (stage == "first") First(); else Updated();
+    if (stage == "first") First(); else if (stage == "updated") Updated(); else Showcase();
 }
 catch (Exception e)
 {
@@ -79,7 +79,8 @@ void First()
 
     Win.Keys(Win.Ctrl, (byte)'W');
     Check("Ctrl+W で隠れる", () => Notes().Count == 1 && Saved().Any(n => n is { Text: "hello", Hidden: true }));
-    Check("隠した付箋のしおりが、画面の左端に残る", () => Shelf() is { } s && s.Bounds.X == Screen.PrimaryScreen!.WorkingArea.X && s.Bounds.Width is > 15 and < 25);
+    Check("隠した付箋のしおりが、画面の左端に残る", () => Shelf() is { } s && s.Bounds.X == Screen.PrimaryScreen!.WorkingArea.X);
+    Check("しおりを押せるのは、見えている細い所だけ", () => Shelf() is { } s && Win.At(s.Bounds.X + 5, s.Bounds.Y + 24) == s.Handle && Win.At(s.Bounds.X + 24, s.Bounds.Y + 24) != s.Handle);
     Console.WriteLine($"    しおり {Shelf()?.Bounds}");
     Check("隠すと、それまで使っていたアプリに戻る", () => Win.GetForegroundWindow() == Handle());
     Win.Type("abc");
@@ -184,11 +185,103 @@ void Updated()
     Shot("after-update");
 }
 
+// Store のページに載せる画像。条件は 1366x768 以上の PNG
+void Showcase()
+{
+    Quit();
+    if (!Win.Resize(1920, 1080)) Console.WriteLine("    画面の大きさを変えられませんでした");
+    form.Invoke(() =>
+    {
+        // 使っているアプリの代わりに、文字の行だけの書類を置く
+        form.Controls.Clear();
+        form.Text = "Document";
+        form.WindowState = FormWindowState.Normal;
+        form.WindowState = FormWindowState.Maximized;
+        form.BackColor = Color.FromArgb(0xE9, 0xEC, 0xE6);
+        form.Paint += (_, e) =>
+        {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            e.Graphics.FillRectangle(Brushes.White, 480, 60, 860, 1100);
+            using var line = new SolidBrush(Color.FromArgb(0xDF, 0xE3, 0xDC));
+            using var head = new SolidBrush(Color.FromArgb(0xB9, 0xC4, 0xB6));
+            e.Graphics.FillRectangle(head, 560, 130, 330, 24);
+            for (var i = 0; i < 24; i++) e.Graphics.FillRectangle(line, 560, 200 + i * 34, i % 6 == 5 ? 380 : 700 - i * 37 % 90, 12);
+        };
+        form.Invalidate();
+    });
+    var today = new[]
+    {
+        ("今日やること\n・見積もりの返信\n・図書館に本を返す\n・夕方までに議事録を送る", "wakaba", 1480, 90, 290, 220, false),
+        ("牛乳", "icho", 1560, 350, 200, 150, false),
+        ("来週の定例で話す\n・新しい日程の候補\n・写真の差し替え", "tsuyukusa", 1450, 540, 280, 200, false),
+        ("読みたい本\n森の図鑑、旅の随筆", "usubeni", 130, 640, 260, 170, false),
+        ("母の誕生日は 3月8日\n花を予約する", "yogiri", 100, 100, 250, 180, true),
+        ("自転車の空気を入れる", "kasumi", 100, 100, 250, 180, true),
+        ("カレーの材料\nじゃがいも、玉ねぎ、にんじん", "icho", 100, 100, 250, 180, true),
+    };
+    Seed("Light", today);
+    Launch();
+    Check("紹介用の付箋が並ぶ", () => Notes().Count == 4, 30000);
+    Thread.Sleep(1500);
+    Shot("store-1-desk");
+
+    var shelf = Shelf()!.Bounds;
+    Win.Move(shelf.X + 5, shelf.Y + 24);
+    Thread.Sleep(900);
+    Shot("store-2-bookmarks");
+    Win.Move(960, 1000);
+    Thread.Sleep(900);
+
+    var leaf = Notes().MinBy(n => n.Bounds.Y)!.Bounds;
+    Win.Click(leaf.X + 60, leaf.Bottom - 50);
+    Thread.Sleep(300);
+    Win.Keys(Win.Ctrl, (byte)'D');
+    Thread.Sleep(500);
+    Win.Keys(Win.Enter);
+    Thread.Sleep(230);
+    Shot("store-3-peel");
+    Thread.Sleep(900);
+
+    Win.Keys(Win.Alt, Win.Shift, (byte)'W');
+    Check("一覧が開く", () => Board() is not null);
+    Thread.Sleep(900);
+    Shot("store-4-board");
+    Win.Keys(Win.Esc);
+    Thread.Sleep(400);
+
+    Quit();
+    form.Invoke(() => { form.BackColor = Color.FromArgb(0x2B, 0x30, 0x2C); form.Invalidate(); });
+    Seed("Dark", today);
+    Launch();
+    Check("暗い紙でも並ぶ", () => Notes().Count == 4, 30000);
+    Thread.Sleep(1500);
+    Shot("store-5-dark");
+}
+
+void Quit()
+{
+    foreach (var p in Process.GetProcessesByName("WaftLeaf")) { p.Kill(); p.WaitForExit(); }
+}
+
+void Seed(string brightness, IEnumerable<(string Text, string Paper, int X, int Y, int Width, int Height, bool Hidden)> notes)
+{
+    var now = DateTimeOffset.Now;
+    var all = notes.Select((n, i) => (JsonNode)new JsonObject
+    {
+        ["id"] = Guid.NewGuid(), ["text"] = n.Text, ["paper"] = n.Paper, ["isHidden"] = n.Hidden, ["peeledAt"] = null,
+        ["place"] = new JsonObject { ["x"] = n.X, ["y"] = n.Y, ["width"] = n.Width, ["height"] = n.Height },
+        ["createdAt"] = now.AddMinutes(-7 * i - 2), ["updatedAt"] = now.AddMinutes(-7 * i - 2),
+    }).ToArray();
+    Directory.CreateDirectory(data);
+    File.WriteAllText(Path.Combine(data, "notes.json"), new JsonObject { ["version"] = 1, ["notes"] = new JsonArray(all) }.ToJsonString());
+    File.WriteAllText(Path.Combine(data, "settings.json"), new JsonObject { ["brightness"] = brightness, ["checkUpdates"] = false }.ToJsonString());
+}
+
 // 左隣にモニターがあるときに使う右端。1画面の試験機では自動で選ばれないので、設定で右に決めて試す
 void RightEdge()
 {
     var count = Notes().Count;
-    foreach (var p in Process.GetProcessesByName("WaftLeaf")) { p.Kill(); p.WaitForExit(); }
+    Quit();
     var path = Path.Combine(data, "settings.json");
     var settings = JsonNode.Parse(File.Exists(path) ? File.ReadAllText(path) : "{}")!;
     settings["bookmarkSide"] = "Right";
@@ -198,7 +291,7 @@ void RightEdge()
     UseOther();
     Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
     var edge = Screen.PrimaryScreen!.WorkingArea.Right;
-    Check("右端に決めると、しおりが右端に並ぶ", () => Notes().Count == 0 && Shelf() is { } s && Math.Abs(s.Bounds.Right - edge) <= 1 && s.Bounds.Width < 40);
+    Check("右端に決めると、しおりが右端に並ぶ", () => Notes().Count == 0 && Shelf() is { } s && Win.At(edge - 5, s.Bounds.Y + 24) == s.Handle && Win.At(edge - 24, s.Bounds.Y + 24) != s.Handle);
     Console.WriteLine($"    しおり {Shelf()?.Bounds}、画面の右端 {edge}");
     Thread.Sleep(600);
     var shelf = Shelf()!.Bounds;

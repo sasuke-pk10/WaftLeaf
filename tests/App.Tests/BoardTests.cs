@@ -320,6 +320,25 @@ public class BoardTests
     }
 
     [AvaloniaFact]
+    public void 一覧から開いて隠した後も_矢印とDelで続けて片付けられる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        var board = shell.OpenBoard!;
+        Press(board, PhysicalKey.ArrowDown);
+        Press(board, PhysicalKey.ArrowDown);
+        Press(board, PhysicalKey.Enter);
+        t.Only.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control);
+        TestDesk.Settle(40);
+        var before = board.Cards.Selected!.Id;
+        Press(board, PhysicalKey.ArrowDown);
+        Assert.NotEqual(before, board.Cards.Selected!.Id);
+        Press(board, PhysicalKey.Delete);
+        Press(board, PhysicalKey.Enter);
+        Assert.Single(t.Desk.Book.Trash);
+    }
+
+    [AvaloniaFact]
     public void 閉じるボタンでも_元のアプリへ戻る()
     {
         using var t = new TestDesk();

@@ -27,6 +27,7 @@ sealed class DevPlatform : IPlatform
         OperatingSystem.IsMacOS() ? MacHotkeys.Register(keys, pressed) : [];
     public void MakeNote(Window window, bool takesFocus) { }
     public void MakeOverlay(Window window) { }
+    public void ClipTo(Window window, PixelSize size) { }
     public void Raise(Window window) => (window.Topmost, window.Topmost) = (false, true);
     public void TakeFocus(Window window) => window.Activate();
     public void ReturnFocus() { if (OperatingSystem.IsMacOS()) MacFocus.Return(); }

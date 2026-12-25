@@ -12,6 +12,7 @@ public sealed class Shell : IDisposable
     readonly DispatcherTimer _clock;
     BoardWindow? _board;
     NoticeWindow? _notice;
+    Window? _beforeNotice;
 
     public Shell(Desk desk)
     {
@@ -68,7 +69,10 @@ public sealed class Shell : IDisposable
             case HotkeyAction.Board: ToggleBoard(); break;
             case HotkeyAction.ToggleAll: Desk.ToggleAll(); break;
             // お知らせはフォーカスを奪わずに出るので、キーボードだけで答える道をここに用意する
-            case HotkeyAction.LastNote when _notice is { IsActive: false } notice: Desk.Platform.TakeFocus(notice); break;
+            case HotkeyAction.LastNote when _notice is { IsActive: false } notice:
+                _beforeNotice = _board is { IsActive: true } ? _board : Desk.OpenNotes.FirstOrDefault(w => w.IsActive);
+                Desk.Platform.TakeFocus(notice);
+                break;
             case HotkeyAction.LastNote: Desk.FocusLast(); break;
         }
     }
@@ -84,7 +88,7 @@ public sealed class Shell : IDisposable
         if (_board is null)
         {
             _board = new(this);
-            _board.Closed += (_, _) => { _board = null; ListenHotkeys(); };
+            _board.Closed += (_, _) => { _board = null; Desk.Platform.DialogOwner = null; ListenHotkeys(); };
             _board.FitTo(Desk.ScreenForNew());
             _board.Show();
         }
@@ -141,13 +145,21 @@ public sealed class Shell : IDisposable
     void Tell(Notice notice)
     {
         _notice?.Close();
-        var window = _notice = new(notice, Desk.IsDark, Desk.Settings.Hotkeys[HotkeyAction.LastNote].ToString(), GoBack);
+        string? key = FailedHotkeys.Contains(HotkeyAction.LastNote) ? null : Desk.Settings.Hotkeys[HotkeyAction.LastNote].ToString();
+        var window = _notice = new(notice, Desk.IsDark, key, GoBack);
         window.Closed += (_, _) => { if (_notice == window) _notice = null; };
         Desk.Platform.MakeNote(window, takesFocus: false);
         window.Show();
 
         // 答えた結果として一覧を開いたなら、そのまま一覧を使う。開いた一覧が手前に来るのを待ってから決める
-        void GoBack() => Dispatcher.UIThread.Post(() => { if (_board is not { IsActive: true }) Desk.Platform.ReturnFocus(); }, DispatcherPriority.Background);
+        void GoBack() => Dispatcher.UIThread.Post(() =>
+        {
+            var before = _beforeNotice;
+            _beforeNotice = null;
+            if (_board is { IsActive: true }) return;
+            if (before is { IsVisible: true }) Desk.Platform.TakeFocus(before);
+            else Desk.Platform.ReturnFocus();
+        }, DispatcherPriority.Background);
     }
 
     public void Dispose()

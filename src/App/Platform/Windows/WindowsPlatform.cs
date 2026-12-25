@@ -22,7 +22,7 @@ sealed class WindowsPlatform : IPlatform
         // トレイのメニューは Avalonia の内部のウィンドウで、Esc では閉じない
         InputElement.KeyDownEvent.AddClassHandler<Window>((w, e) => { if (e.Key == Key.Escape && w.GetType().Name == "TrayPopupRoot") w.Close(); });
         _messages = Native.CreateMessageWindow("WaftLeaf.Messages", _proc);
-        Updates = new StoreUpdates(() => DialogOwner is { } owner ? Handle(owner) : _messages);
+        Updates = new StoreUpdates(() => DialogOwner is { } owner && Handle(owner) is not 0 and var handle ? handle : _messages);
     }
 
     public Window? DialogOwner { get; set; }
@@ -71,6 +71,8 @@ sealed class WindowsPlatform : IPlatform
         // これを呼ばないと、GPU を使えない環境では WS_EX_LAYERED のウィンドウが何も表示しない。
         window.Opened += (_, _) => Native.SetLayeredWindowAttributes(Handle(window), 0, 255, Native.LWA_ALPHA);
     }
+
+    public void ClipTo(Window window, PixelSize size) => Native.ClipTo(Handle(window), size.Width, size.Height);
 
     public void Raise(Window window) => Native.RaiseTopmost(Handle(window));
 

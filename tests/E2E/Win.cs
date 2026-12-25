@@ -53,6 +53,37 @@ static class Win
         return list;
     }
 
+    /// <summary>その点を押したときに受け取るウィンドウ。</summary>
+    public static nint At(int x, int y) => GetAncestor(WindowFromPoint(new() { X = x, Y = y }), 2);
+
+    [DllImport("user32.dll")] static extern nint WindowFromPoint(POINT at);
+    [DllImport("user32.dll")] static extern nint GetAncestor(nint h, uint flags);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string? device, int mode, ref DEVMODE d);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref DEVMODE d, uint flags);
+    struct POINT { public int X, Y; }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct DEVMODE
+    {
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Device;
+        public ushort SpecVersion, DriverVersion, Size, DriverExtra;
+        public uint Fields;
+        public int X, Y;
+        public uint Orientation, FixedOutput;
+        public short Color, Duplex, YResolution, TTOption, Collate;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Form;
+        public ushort LogPixels;
+        public uint BitsPerPel, Width, Height, Flags, Frequency, ICMMethod, ICMIntent, MediaType, DitherType, Reserved1, Reserved2, PanningWidth, PanningHeight;
+    }
+
+    public static bool Resize(int width, int height)
+    {
+        var mode = new DEVMODE { Size = (ushort)Marshal.SizeOf<DEVMODE>() };
+        if (!EnumDisplaySettingsW(null, -1, ref mode)) return false;
+        (mode.Width, mode.Height, mode.Fields) = ((uint)width, (uint)height, 0x80000 | 0x100000);
+        return ChangeDisplaySettingsW(ref mode, 0) == 0;
+    }
+
     public static nint LayoutOfForeground() => GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), out _));
 
     public static void Move(int x, int y) => SetCursorPos(x, y);

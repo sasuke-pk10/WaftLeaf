@@ -33,6 +33,9 @@ public interface IPlatform
     /// <summary>見えるだけで、クリックもフォーカスも受けないウィンドウにする。</summary>
     void MakeOverlay(Window window);
 
+    /// <summary>窓の左上からこの大きさの外では、何も見せず、クリックも下のアプリへ通す。</summary>
+    void ClipTo(Window window, PixelSize size);
+
     /// <summary>フォーカスを動かさずに、ほかの付箋より手前へ出す。</summary>
     void Raise(Window window);
 

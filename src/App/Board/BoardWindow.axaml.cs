@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using WaftLeaf.App.Paper;
 using WaftLeaf.Core;
 using Path = Avalonia.Controls.Shapes.Path;
@@ -94,6 +95,11 @@ public partial class BoardWindow : Window
             _shell.HotkeysChanged -= QueueRefresh;
             _shell.Updates.Changed -= _settings.RefreshUpdate;
         };
+        // 使っていない間に並びが変わると、選んでいた紙がフォーカスを失う。戻ってすぐキーで続けられるようにする
+        Activated += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (FocusManager?.GetFocusedElement() is not Visual focused || !this.IsVisualAncestorOf(focused)) FocusPage();
+        }, DispatcherPriority.Background);
         Opened += (_, _) =>
         {
             Frame.Classes.Add("arrived");

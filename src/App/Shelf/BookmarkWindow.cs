@@ -45,8 +45,6 @@ public sealed class BookmarkWindow : Window
         Title = "WaftLeaf しおり";
         WindowDecorations = WindowDecorations.None;
         CanResize = false;
-        // 決めておかないと、Windows は幅を 32 より小さくさせない。余った透明な所がクリックを奪う
-        MinWidth = MinHeight = 1;
         ShowInTaskbar = false;
         ShowActivated = false;
         Topmost = true;
@@ -238,6 +236,8 @@ public sealed class BookmarkWindow : Window
         _root.Width = width;
         Width = width;
         Height = Tall;
+        // Windows は窓の幅を 32 より小さくさせない。余った透明な所がクリックを奪わないようにする
+        _desk.Platform.ClipTo(this, PixelSize.FromSize(new(width, Tall), _scale));
     }
 
     void OnPressed(object? sender, PointerPressedEventArgs e)

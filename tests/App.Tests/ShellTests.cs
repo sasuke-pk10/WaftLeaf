@@ -149,6 +149,8 @@ public class ShellTests
         using var shell = new Shell(t.Desk);
         shell.ListenHotkeys();
         t.Desk.NewNote();
+        TestDesk.Settle();
+        Assert.True(t.Only.IsActive);
         t.Platform.NextCheck = UpdateCheck.Available;
         await shell.Updates.CheckAsync();
         t.Platform.Press(HotkeyAction.LastNote);
@@ -160,10 +162,58 @@ public class ShellTests
         TestDesk.Settle();
         Assert.Null(shell.OpenNotice);
         Assert.False(shell.Updates.ShouldNotify);
-        Assert.Equal(1, t.Platform.ReturnedFocus);
-
-        t.Platform.Press(HotkeyAction.LastNote);
+        // 書いていた付箋へ戻る。続きの文字がほかのアプリに入らない
         Assert.True(t.Only.IsActive);
+        Assert.Equal(0, t.Platform.ReturnedFocus);
+    }
+
+    [AvaloniaFact]
+    public async Task ほかのアプリからお知らせに答えると_そのアプリへ戻る()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        shell.ListenHotkeys();
+        t.Platform.NextCheck = UpdateCheck.Available;
+        await shell.Updates.CheckAsync();
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        shell.OpenNotice!.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        TestDesk.Settle();
+        Assert.Equal(1, t.Platform.ReturnedFocus);
+    }
+
+    [AvaloniaFact]
+    public void お知らせへ移るキーが使えないときは_そのキーを案内しない()
+    {
+        using var t = new TestDesk();
+        t.Platform.Taken.Add(Hotkey.Parse("Alt+Shift+Z")!.Value);
+        using var shell = new Shell(t.Desk);
+        shell.Start(background: true);
+        Assert.False(shell.OpenNotice!.FindControl<TextBlock>("Key")!.IsVisible);
+    }
+
+    [AvaloniaFact]
+    public void 付箋を保存できない間は_設定の失敗のお知らせで隠さない()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        t.Desk.NewNote();
+        t.BlockSaving(true);
+        t.Only.Write("大事なこと");
+        t.Desk.SaveNow();
+        TestDesk.Settle();
+        var settings = Path.Combine(t.Directory, "settings.json");
+        File.Delete(settings);
+        Directory.CreateDirectory(settings);
+        t.Desk.SaveSettings();
+        TestDesk.Settle();
+        Assert.Contains("付箋を保存", shell.OpenNotice!.FindControl<TextBlock>("Heading")!.Text);
+
+        // 付箋が直っても設定が書けなければ、続けて設定のほうを知らせる
+        t.BlockSaving(false);
+        Click(shell.OpenNotice!, "もう一度保存");
+        Assert.Contains("設定を保存", shell.OpenNotice!.FindControl<TextBlock>("Heading")!.Text);
+        Directory.Delete(settings);
     }
 
     [AvaloniaFact]
