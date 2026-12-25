@@ -7,8 +7,9 @@ using System.Windows.Automation;
 using System.Windows.Forms;
 
 // 入れた WaftLeaf を、人と同じようにキーとマウスで使って確かめる。
-// 使い方: E2E <パッケージファミリー名> <first|updated> <出力先>
+// 使い方: E2E <パッケージファミリー名> <first|updated|store|demo> <出力先>
 // first は新しく入れた直後、updated は新しい版を上書きした直後に実行する。
+// store は Store に載せる画像を撮り、demo は README に載せる動きを見せる（録画は CI が行う）。
 
 Win.SetProcessDpiAwarenessContext(-4);
 // サーバー版の Windows では切られていることがあり、そのままだと動きを確かめられない
@@ -41,7 +42,7 @@ Thread.Sleep(500);
 
 try
 {
-    if (stage == "first") First(); else if (stage == "updated") Updated(); else Showcase();
+    if (stage == "first") First(); else if (stage == "updated") Updated(); else if (stage == "store") Showcase(); else Demo();
 }
 catch (Exception e)
 {
@@ -185,21 +186,14 @@ void Updated()
     Shot("after-update");
 }
 
-// Store のページに載せる画像。条件は 1366x768 以上の PNG
-void Showcase()
+// 使っているアプリの代わりに、文字の行だけの書類を置く。返す関数で明暗を切り替える
+Action<bool> Document()
 {
     var night = false;
-    void Night(bool on) => form.Invoke(() =>
-    {
-        night = on;
-        form.BackColor = on ? Color.FromArgb(0x2B, 0x30, 0x2C) : Color.FromArgb(0xE9, 0xEC, 0xE6);
-        form.Invalidate();
-    });
     Quit();
     if (!Win.Resize(1600, 900)) Console.WriteLine("    画面の大きさを変えられませんでした");
     form.Invoke(() =>
     {
-        // 使っているアプリの代わりに、文字の行だけの書類を置く
         form.Controls.Clear();
         form.Text = "Document";
         form.WindowState = FormWindowState.Normal;
@@ -216,6 +210,51 @@ void Showcase()
             for (var i = 0; i < 20; i++) e.Graphics.FillRectangle(line, 460, 155 + i * 34, i % 6 == 5 ? 320 : 580 - i * 37 % 90, 12);
         };
     });
+    return on => form.Invoke(() =>
+    {
+        night = on;
+        form.BackColor = on ? Color.FromArgb(0x2B, 0x30, 0x2C) : Color.FromArgb(0xE9, 0xEC, 0xE6);
+        form.Invalidate();
+    });
+}
+
+// README に載せる動き。出す、書く、色を変える、しおりにする、戻す、剥がす
+void Demo()
+{
+    Document()(false);
+    Seed("Light",
+    [
+        ("今日やること\n・見積もりの返信\n・図書館に本を返す", "wakaba", 90, 470, 270, 190, false),
+        ("牛乳", "tsuyukusa", 1290, 560, 200, 150, false),
+        ("自転車の空気を入れる", "usubeni", 100, 100, 250, 180, true),
+    ]);
+    Launch();
+    Check("紹介用の付箋が並ぶ", () => Notes().Count == 2, 30000);
+    Win.Move(760, 860);
+    Thread.Sleep(2500);
+    File.WriteAllText(Path.Combine(output, "demo-start.txt"), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds().ToString());
+
+    Win.Keys(Win.Alt, Win.Shift, (byte)'S');
+    Thread.Sleep(1100);
+    Win.Write("コーヒー豆を買う", 90);
+    Thread.Sleep(800);
+    Win.Keys(Win.Ctrl, (byte)'E');
+    Thread.Sleep(1000);
+    Win.Keys(Win.Ctrl, (byte)'W');
+    Thread.Sleep(1600);
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+    Thread.Sleep(1500);
+    Win.Keys(Win.Ctrl, (byte)'D');
+    Thread.Sleep(900);
+    Win.Keys(Win.Enter);
+    Thread.Sleep(2600);
+    Check("書いて、しおりにして、戻して、剥がすまでが済む", () => Notes().Count == 2 && Saved().Any(n => n.Peeled && n.Text == "コーヒー豆を買う"));
+}
+
+// Store のページに載せる画像。条件は 1366x768 以上の PNG
+void Showcase()
+{
+    var Night = Document();
     Night(false);
     var today = new[]
     {

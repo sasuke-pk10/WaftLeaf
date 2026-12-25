@@ -124,6 +124,22 @@ jobs:
         run: |
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           ./e2e/E2E.exe $env:FAMILY store shots
+      - name: README に載せる動きを録る
+        if: matrix.arch == 'x64' && (success() || failure())
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $record = [Diagnostics.Process]::Start([Diagnostics.ProcessStartInfo]@{ FileName = (Get-Command ffmpeg).Source; UseShellExecute = $false; RedirectStandardInput = $true
+            Arguments = '-hide_banner -loglevel error -f gdigrab -framerate 30 -i desktop -c:v libx264 -preset ultrafast -crf 10 -pix_fmt yuv420p shots\demo.mp4' })
+          $began = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+          ./e2e/E2E.exe $env:FAMILY demo shots
+          $result = $LASTEXITCODE
+          $record.StandardInput.Write('q'); $record.StandardInput.Close(); $record.WaitForExit(20000) | Out-Null
+          if ($result) { exit $result }
+          # 準備の間を切り落とし、小さな GIF にする
+          $from = [Math]::Max(0, ([long](Get-Content shots\demo-start.txt) - $began) / 1000 - 0.8)
+          ffmpeg -hide_banner -loglevel error -y -ss $from -i shots\demo.mp4 -vf 'fps=20,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle' shots\demo.gif
+          '{0:N1} MB' -f ((Get-Item shots\demo.gif).Length / 1MB)
       - uses: actions/upload-artifact@v7
         if: always()
         with:

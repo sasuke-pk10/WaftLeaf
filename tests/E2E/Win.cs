@@ -114,6 +114,28 @@ static class Win
         foreach (var k in keys.Reverse()) { keybd_event(k, 0, 2, 0); Thread.Sleep(20); }
     }
 
+    /// <summary>キーボードの配列に関わらず、文字をそのまま1つずつ打つ。</summary>
+    public static void Write(string text, int pause)
+    {
+        foreach (var c in text)
+        {
+            INPUT[] pair = [new() { Type = 1, Scan = c, Flags = 4 }, new() { Type = 1, Scan = c, Flags = 4 | 2 }];
+            SendInput(2, pair, Marshal.SizeOf<INPUT>());
+            Thread.Sleep(pause);
+        }
+    }
+
+    [DllImport("user32.dll")] static extern uint SendInput(uint count, INPUT[] inputs, int size);
+
+    /// <summary>キーボード用。大きさは、いちばん大きいマウス用に合わせる（64ビット）。</summary>
+    [StructLayout(LayoutKind.Explicit, Size = 40)]
+    struct INPUT
+    {
+        [FieldOffset(0)] public uint Type;
+        [FieldOffset(10)] public ushort Scan;
+        [FieldOffset(12)] public uint Flags;
+    }
+
     public static void Type(string letters)
     {
         foreach (var c in letters) Keys((byte)char.ToUpperInvariant(c));
