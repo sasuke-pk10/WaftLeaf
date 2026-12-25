@@ -11,13 +11,14 @@
 2. `main` の CI がすべて成功したら、確かめ終えたものを受け取り、発行者だけを差し替える（Mac でも Windows でもよい）
 
    ```sh
-   for a in x64 arm64; do
-     gh run download <CI の番号> -n msix-$a -D dist/$a
-     python3 packaging/identify.py dist/$a/v1.msix dist/WaftLeaf-$a.msix
-   done
+   mkdir -p dist/upload
+   gh run download <CI の番号> -n msix-x64 -D dist/x64
+   python3 packaging/identify.py dist/x64/v1.msix dist/upload/WaftLeaf-v<版>-store-x64.msix
    ```
 
-3. できた2つを Partner Center の「パッケージ」に上げる。署名は、受け付けた後に Microsoft が行う
+   出すのは x64 だけ。Arm の Windows 11 では、x64 のまま動く
+
+3. できたものを Partner Center の「パッケージ」に上げる。署名は、受け付けた後に Microsoft が行う
 4. 下の文面を入れて申請する。毎回、次の3つも入っているか確かめる（どれも必須）
    - **価格**: 無料。試用版はなし
    - **年齢区分**: 質問にすべて答える。暴力・性的表現・賭け事・課金・利用者どうしのやり取り・位置情報・個人情報の共有は、どれも「なし」
@@ -26,8 +27,8 @@
 ## 申請に入れる文面
 
 - カテゴリ: 仕事効率化
-- プライバシーポリシー: `https://github.com/sasuke-pk10/WaftLeaf/blob/main/PRIVACY.md`
-- サポート: `https://github.com/sasuke-pk10/WaftLeaf/blob/main/SUPPORT.md`
+- プライバシーポリシー（説明の最後に入れる）: `https://github.com/sasuke-pk10/WaftLeaf/blob/main/PRIVACY.md`
+- Web サイトとサポートの連絡先: 任意なので、いまは空にしておく
 - 個人情報: 使わない
 - 「Windows が自動バックアップで OneDrive に含めてよい」は外す（付箋をこの PC の外へ出さないという説明と合わせる）
 - 300×300 のロゴ: `packaging/store-logo-300.png`
