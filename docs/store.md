@@ -27,9 +27,9 @@
 ## 申請に入れる文面
 
 - カテゴリ: 仕事効率化
-- プライバシーポリシー（説明の最後に入れる）: `https://github.com/sasuke-pk10/WaftLeaf/blob/main/PRIVACY.md`
+- プライバシーポリシー: `https://github.com/sasuke-pk10/WaftLeaf/blob/main/PRIVACY.md`
 - Web サイトとサポートの連絡先: 任意なので、いまは空にしておく
-- 個人情報: 使わない
+- 個人情報の質問: 「Yes」。集めていないが、`runFullTrust` を使うアプリはプライバシーポリシーが必須で、「Yes」にしないと URL を入れられない
 - 「Windows が自動バックアップで OneDrive に含めてよい」は外す（付箋をこの PC の外へ出さないという説明と合わせる）
 - 300×300 のロゴ: `packaging/store-logo-300.png`
 
@@ -64,6 +64,16 @@
 ### 検索キーワード
 
 付箋 / メモ / ふせん / sticky notes / ショートカット / デスクトップ / 最前面
+
+### runFullTrust の理由（500字まで。パッケージを上げると「申請オプション」に欄が出る）
+
+```text
+WaftLeaf is a Win32 desktop sticky notes app (.NET, Avalonia) packaged as MSIX. It runs as a full-trust process to:
+- register global hotkeys (RegisterHotKey) to add a note or open the list from any app
+- show topmost, transparent windows for the notes and their animations
+- show a system tray icon with a menu
+It installs no hooks, does not read input meant for other apps, needs no administrator rights, and stores notes only on this PC.
+```
 
 ### 審査員向けメモ
 
