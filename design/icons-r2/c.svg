@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="WaftLeaf Icon Proposal C: Diagonal Fan-Pad with Wind-Arched Peeling Leaf">
+  <defs>
+    <!-- 120 deg matte top-left lighting -->
+    <linearGradient id="c-base" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#3A7957"/>
+      <stop offset="100%" stop-color="#2F694A"/>
+    </linearGradient>
+    <linearGradient id="c-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#52926E"/>
+      <stop offset="100%" stop-color="#3C7C59"/>
+    </linearGradient>
+    <linearGradient id="c-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="c-pad-clip">
+      <path d="M9.6 36.5 L11.8 22.0 C13.0 14.5 19.5 10.5 27.5 11.6 L42.0 13.7 Q44.0 14.0 43.7 16.0 L42.3 25.5 C41.1 33.9 34.4 42.0 26.0 40.8 L11.5 38.7 Q9.3 38.4 9.6 36.5 Z"/>
+    </clipPath>
+    <filter id="c-shadow-soft" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="c-shadow-tight" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Grounded diagonal leaf-pad (integrated 2.2px base thickness) -->
+  <path d="M9.3 38.7 L11.8 22.0 C13.0 14.5 19.5 10.5 27.5 11.6 L42.0 13.7 Q44.0 14.0 43.7 16.0 L42.0 27.7 C40.8 36.1 34.1 44.2 25.7 43.0 L11.2 40.9 Q9.0 40.6 9.3 38.7 Z"
+        fill="url(#c-base)"/>
+  <path d="M9.6 36.5 L11.8 22.0 C13.0 14.5 19.5 10.5 27.5 11.6 L42.0 13.7 Q44.0 14.0 43.7 16.0 L42.3 25.5 C41.1 33.9 34.4 42.0 26.0 40.8 L11.5 38.7 Q9.3 38.4 9.6 36.5 Z"
+        fill="url(#c-pad)"/>
+
+  <!-- Widening cast shadow: tight at bottom-left hinge, lifting wide toward top-right -->
+  <g clip-path="url(#c-pad-clip)">
+    <path d="M8.0 37.2 L7.0 18.0 L29.6 6.0 L33.2 9.0 C32.5 14.2 30.8 19.2 29.2 23.6 C27.5 28.4 24.4 34.5 18.6 36.2 L9.8 37.8 Z"
+          fill="#163624" opacity="0.30" filter="url(#c-shadow-soft)"/>
+    <path d="M7.4 35.6 C6.0 30.5 4.8 25.5 5.2 19.5 C5.8 11.0 10.2 5.6 18.0 5.0 L27.8 4.2 Q29.8 4.0 29.6 6.0 C29.3 10.5 28.0 16.0 26.6 21.5 C25.2 27.1 22.7 33.1 17.5 34.8 L9.6 37.3 Q7.8 37.8 7.4 35.6 Z"
+          transform="translate(0.7 1.0)" fill="#163624" opacity="0.16" filter="url(#c-shadow-tight)"/>
+  </g>
+
+  <!-- Wind-arched peeling top leaf-sheet (hinged BL, sail-swelled TL, concave peel edge) -->
+  <path d="M7.4 35.6 C6.0 30.5 4.8 25.5 5.2 19.5 C5.8 11.0 10.2 5.6 18.0 5.0 L27.8 4.2 Q29.8 4.0 29.6 6.0 C29.3 10.5 28.0 16.0 26.6 21.5 C25.2 27.1 22.7 33.1 17.5 34.8 L9.6 37.3 Q7.8 37.8 7.4 35.6 Z"
+        fill="url(#c-top)"/>
+</svg>

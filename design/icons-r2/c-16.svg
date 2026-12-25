@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="WaftLeaf Icon Proposal C 16px">
+  <defs>
+    <linearGradient id="c16-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#52926E"/>
+      <stop offset="100%" stop-color="#3A7A57"/>
+    </linearGradient>
+    <linearGradient id="c16-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="c16-pad-clip">
+      <path d="M3.1 12.2 L3.9 7.3 C4.3 4.8 6.5 3.4 9.2 3.8 L14.1 4.5 Q14.9 4.6 14.8 5.4 L14.3 8.5 C13.9 11.3 11.6 14.0 8.7 13.6 L3.8 12.9 Q3.0 12.8 3.1 12.2 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Grounded diagonal leaf-pad (1px crisp base thickness) -->
+  <path d="M3.0 13.2 L3.9 7.3 C4.3 4.8 6.5 3.4 9.2 3.8 L14.1 4.5 Q14.9 4.6 14.8 5.4 L14.2 9.5 C13.8 12.3 11.5 15.0 8.6 14.6 L3.7 13.9 Q2.9 13.8 3.0 13.2 Z"
+        fill="#2F694A"/>
+  <path d="M3.1 12.2 L3.9 7.3 C4.3 4.8 6.5 3.4 9.2 3.8 L14.1 4.5 Q14.9 4.6 14.8 5.4 L14.3 8.5 C13.9 11.3 11.6 14.0 8.7 13.6 L3.8 12.9 Q3.0 12.8 3.1 12.2 Z"
+        fill="url(#c16-pad)"/>
+
+  <!-- Crisp unblurred widening cast shadow -->
+  <g clip-path="url(#c16-pad-clip)">
+    <path d="M2.6 12.4 L2.3 6.0 L10.0 2.0 L11.4 3.2 C11.1 4.9 10.5 6.6 9.9 8.1 C9.3 9.7 8.2 11.7 6.2 12.3 L3.2 12.7 Z"
+          fill="#163624" opacity="0.32"/>
+  </g>
+
+  <!-- Wind-arched peeling top leaf-sheet -->
+  <path d="M2.4 11.9 C1.9 10.2 1.5 8.5 1.7 6.5 C1.9 3.6 3.4 1.8 6.0 1.6 L9.3 1.3 Q10.0 1.2 10.0 2.0 C9.9 3.5 9.4 5.3 8.9 7.2 C8.4 9.1 7.6 11.1 5.9 11.7 L3.2 12.5 Q2.5 12.7 2.4 11.9 Z"
+        fill="url(#c16-top)"/>
+</svg>

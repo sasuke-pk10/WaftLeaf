@@ -1,0 +1,82 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="WaftLeaf.App.Board.BoardWindow" Title="WaftLeaf"
+        WindowDecorations="None" CanMaximize="False" Background="Transparent" TransparencyLevelHint="Transparent"
+        Width="528" Height="760" MinWidth="468" MinHeight="592" WindowStartupLocation="CenterScreen">
+  <Panel x:Name="Edge" Background="Transparent">
+    <Border x:Name="Frame" Classes="boardframe" Margin="14,12,14,22" CornerRadius="16,4,16,4" ClipToBounds="False"
+            Background="{DynamicResource Desk}" BorderBrush="{DynamicResource Frame}" BorderThickness="1" BoxShadow="0 2 5 0 #1F000000, 0 8 16 0 #33000000">
+      <Grid RowDefinitions="42,40,*,36">
+        <Panel x:Name="TitleBar" Background="Transparent">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="20,0" VerticalAlignment="Center" IsHitTestVisible="False">
+            <Path Data="{StaticResource LeafIcon}" Fill="{DynamicResource LeafText}" Width="16" Height="16" />
+            <TextBlock Text="WaftLeaf" Classes="bold" FontSize="13.5" Foreground="{DynamicResource Text1}" VerticalAlignment="Center" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,12,0" Spacing="2" VerticalAlignment="Center">
+            <Button x:Name="MinimizeButton" Classes="icon" Focusable="False" AutomationProperties.Name="最小化"><Path Classes="icon" Data="{StaticResource MinimizeIcon}" /></Button>
+            <Button x:Name="CloseButton" Classes="icon" Focusable="False" AutomationProperties.Name="閉じる"><Path Classes="icon" Data="{StaticResource CloseIcon}" /></Button>
+          </StackPanel>
+        </Panel>
+
+        <Border Grid.Row="1" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
+          <DockPanel Margin="20,0" LastChildFill="False">
+            <StackPanel Orientation="Horizontal" Spacing="22">
+              <RadioButton x:Name="NotesTab" Theme="{StaticResource TabTheme}" GroupName="tab" IsChecked="True" />
+              <RadioButton x:Name="TrashTab" Theme="{StaticResource TabTheme}" GroupName="tab" />
+              <RadioButton x:Name="SettingsTab" Theme="{StaticResource TabTheme}" GroupName="tab" Content="設定" />
+            </StackPanel>
+            <TextBlock x:Name="BoardKey" DockPanel.Dock="Right" Classes="mono faint" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+
+        <DockPanel x:Name="NotesPage" Grid.Row="2">
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,10,Auto" Margin="20,14,20,8">
+            <Border x:Name="SearchField" Classes="search" Height="36" CornerRadius="10,3,10,3" Background="{DynamicResource Hollow}" BorderBrush="Transparent" BorderThickness="1.5">
+              <DockPanel Margin="10,0,8,0">
+                <Path Classes="icon" Data="{StaticResource SearchIcon}" />
+                <Button x:Name="ClearSearch" DockPanel.Dock="Right" Classes="icon" Width="24" Height="24" Focusable="False" AutomationProperties.Name="検索をクリア"><Path Classes="icon" Data="{StaticResource CloseIcon}" /></Button>
+                <TextBlock x:Name="SearchKey" DockPanel.Dock="Right" Classes="mono faint" Text="Ctrl+F" VerticalAlignment="Center" />
+                <TextBox x:Name="Search" Classes="bare" FontSize="12.5" Padding="8,0" VerticalContentAlignment="Center" PlaceholderText="付箋を検索…" AutomationProperties.Name="付箋を検索" />
+              </DockPanel>
+            </Border>
+            <Button x:Name="NewButton" Grid.Column="2" Classes="primary" Height="36" Padding="14,0">
+              <StackPanel Orientation="Horizontal" Spacing="4">
+                <Path Classes="icon" Data="{StaticResource PlusIcon}" Stroke="White" />
+                <TextBlock Text="新しい付箋" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <DockPanel x:Name="SummaryRow" DockPanel.Dock="Top" Margin="20,0,14,2">
+            <Button x:Name="SortButton" DockPanel.Dock="Right" Height="24" Padding="6,0" FontSize="11" FontWeight="Normal" Foreground="{DynamicResource Text2}" ToolTip.Tip="並び順を変える" />
+            <TextBlock x:Name="Summary" Classes="faint" VerticalAlignment="Center" />
+          </DockPanel>
+          <Panel x:Name="NotesHost" />
+        </DockPanel>
+
+        <DockPanel x:Name="TrashPage" Grid.Row="2" IsVisible="False">
+          <DockPanel DockPanel.Dock="Top" Margin="20,10,14,6" LastChildFill="False" Height="30">
+            <TextBlock x:Name="TrashSummary" Classes="faint" VerticalAlignment="Center" />
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
+              <Button x:Name="EmptyTrashCancel" Height="26" Padding="8,0" Content="やめる" IsVisible="False" />
+              <Button x:Name="EmptyTrashButton" Classes="link warn" Content="ゴミ箱を空にする" />
+            </StackPanel>
+          </DockPanel>
+          <Panel x:Name="TrashHost" />
+        </DockPanel>
+
+        <Panel x:Name="SettingsHost" Grid.Row="2" IsVisible="False" />
+
+        <StackPanel x:Name="Empty" Grid.Row="2" IsVisible="False" Spacing="10" VerticalAlignment="Center" Margin="70,40,70,0">
+          <Canvas x:Name="EmptyArt" Width="92" Height="76" />
+          <TextBlock x:Name="EmptyTitle" Classes="bold" FontSize="15" HorizontalAlignment="Center" Foreground="{DynamicResource Text1}" />
+          <TextBlock x:Name="EmptyBody" FontSize="12.5" LineHeight="21" TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource Text2}" />
+          <Button x:Name="EmptyAction" Height="36" HorizontalAlignment="Center" Margin="0,6,0,0" />
+          <Button x:Name="EmptyLink" Classes="link" HorizontalAlignment="Center" />
+        </StackPanel>
+
+        <Border Grid.Row="3" Background="{DynamicResource DeskFoot}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" CornerRadius="0,0,15,3">
+          <TextBlock x:Name="Keys" FontSize="11" Foreground="{DynamicResource Text2}" Margin="20,0" VerticalAlignment="Center" />
+        </Border>
+      </Grid>
+    </Border>
+  </Panel>
+</Window>

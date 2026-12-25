@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1.0">
+<title>WaftLeaf v3 — 暗い環境のデザイン（6色の暗い紙・中立暗台紙）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'Zen Maru Gothic', 'Yu Gothic UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+    /* =========================================================
+       6 BOTANICAL PAPERS — DARK EDITION (色相 + 明度ステップ)
+       ========================================================= */
+    --dp-kasumi-bg:    #555450;
+    --dp-kasumi-ink:   #F6F5F0;
+    --dp-kasumi-sub:   #D4D2CA;
+    --dp-kasumi-bd:    rgba(246, 245, 240, 0.20);
+
+    --dp-wakaba-bg:    #284D31;
+    --dp-wakaba-ink:   #EBF7EC;
+    --dp-wakaba-sub:   #B4D5BA;
+    --dp-wakaba-bd:    rgba(235, 247, 236, 0.20);
+
+    --dp-icho-bg:      #6B5826;
+    --dp-icho-ink:     #FDF6E3;
+    --dp-icho-sub:     #ECE0BC;
+    --dp-icho-bd:      rgba(253, 246, 227, 0.20);
+
+    --dp-usubeni-bg:   #5E2B32;
+    --dp-usubeni-ink:  #FCF0F0;
+    --dp-usubeni-sub:  #E2B8BC;
+    --dp-usubeni-bd:   rgba(252, 240, 240, 0.20);
+
+    --dp-tsuyukusa-bg: #244E6D;
+    --dp-tsuyukusa-ink:#ECF5FC;
+    --dp-tsuyukusa-sub:#B6D4EA;
+    --dp-tsuyukusa-bd: rgba(236, 245, 252, 0.20);
+
+    --dp-yogiri-bg:    #392D5C;
+    --dp-yogiri-ink:   #F1EEFC;
+    --dp-yogiri-sub:   #C5BCE2;
+    --dp-yogiri-bd:    rgba(241, 238, 252, 0.22);
+
+    /* =========================================================
+       NEUTRAL DARK MOUNT CHROME (無彩の暗い台紙)
+       ========================================================= */
+    --win-bg:      #1C1C1E;
+    --win-well:    #141416;
+    --win-elev:    #27272A;
+    --win-foot:    #171719;
+    --tray-bg:     #202022;
+    --upd-bg:      #262629;
+
+    --win-border:  rgba(244, 244, 240, 0.13);
+    --hairline:    rgba(244, 244, 240, 0.08);
+    --ctrl-border: rgba(244, 244, 240, 0.15);
+
+    --ink-primary:   #EDEDEA;
+    --ink-secondary: #A6A6A2;
+    --ink-muted:     #848480;
+
+    /* Accents (Restrained Leaf Green & Persimmon) */
+    --accent-fill:   #357553;
+    --accent-ink:    #6EC292;
+    --danger-fill:   #BA4630;
+    --danger-ink:    #F08C78;
+    --err-bg:        #331F1D;
+    --err-bd:        #D45B44;
+    --err-ink:       #F7A696;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    background: linear-gradient(155deg, #151517 0%, #111113 56%, #0D0D0F 100%);
+  }
+
+  .sheet {
+    width: 1600px;
+    height: 1000px;
+    padding: 16px 20px 16px 20px;
+    display: flex;
+    gap: 20px;
+  }
+
+  /* =========================================================
+     LEFT COLUMN (736px): 6 Dark Papers + Real Usage Scenes
+     ========================================================= */
+  .left-pane {
+    width: 735px;
+    height: 968px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pane-header {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .pane-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-primary);
+  }
+
+  .pane-meta {
+    font-size: 11px;
+    color: var(--ink-secondary);
+  }
+
+  .sec-label {
+    height: 18px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-secondary);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sec-sub {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: var(--ink-muted);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------------------------------------------------------
+     BAND 1: 6 DARK PAPERS PALETTE (暗い版の6色一覧)
+     --------------------------------------------------------- */
+  .palette-band {
+    margin-bottom: 12px;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+
+  .swatch-leaf {
+    height: 84px;
+    border-radius: 15px 3px 15px 3px;
+    padding: 9px 10px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid transparent;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.28);
+  }
+
+  .sw-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .sw-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .sw-cr {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    opacity: 0.82;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sw-sample {
+    font-size: 10px;
+    line-height: 1.3;
+    opacity: 0.88;
+  }
+
+  .sw-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dp-kasumi    { background: var(--dp-kasumi-bg);    color: var(--dp-kasumi-ink);    border-color: var(--dp-kasumi-bd); }
+  .dp-wakaba    { background: var(--dp-wakaba-bg);    color: var(--dp-wakaba-ink);    border-color: var(--dp-wakaba-bd); }
+  .dp-icho      { background: var(--dp-icho-bg);      color: var(--dp-icho-ink);      border-color: var(--dp-icho-bd); }
+  .dp-usubeni   { background: var(--dp-usubeni-bg);   color: var(--dp-usubeni-ink);   border-color: var(--dp-usubeni-bd); }
+  .dp-tsuyukusa { background: var(--dp-tsuyukusa-bg); color: var(--dp-tsuyukusa-ink); border-color: var(--dp-tsuyukusa-bd); }
+  .dp-yogiri    { background: var(--dp-yogiri-bg);    color: var(--dp-yogiri-ink);    border-color: var(--dp-yogiri-bd); }
+
+  /* ---------------------------------------------------------
+     BAND 2: NOTE STATES ON DARK EDITOR SURFACE
+     --------------------------------------------------------- */
+  .states-stage {
+    height: 322px;
+    border-radius: 10px;
+    padding: 10px 12px 12px 12px;
+    margin-bottom: 11px;
+    background: #18181A;
+    border: 1px solid rgba(244, 244, 240, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 271px 220px 194px;
+    gap: 12px;
+    height: 272px;
+  }
+
+  .stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+
+  .item-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .item-cap {
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .leaf-note {
+    position: relative;
+    border-radius: 22px 4px 22px 4px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.48),
+      0 2px 7px rgba(0, 0, 0, 0.30);
+  }
+
+  .leaf-note.small-clamp {
+    border-radius: 15px 3px 15px 3px;
+  }
+
+  /* Hover Action Bar on Dark Colored Paper */
+  .hover-bar {
+    height: 34px;
+    padding: 0 10px 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(12, 12, 14, 0.26);
+  }
+
+  .hb-swatches {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hb-sw {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px 1.5px 6px 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+  }
+
+  .hb-sw.active {
+    outline: 1.5px solid #EBF7EC;
+    outline-offset: 1.5px;
+  }
+
+  .hb-actions {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .hb-btn {
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 7px 2px 7px 2px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    opacity: 0.86;
+  }
+
+  .hb-btn.hovered {
+    background: rgba(255, 255, 255, 0.14);
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  .hb-btn.peel {
+    color: #FFC2B4;
+    opacity: 0.96;
+  }
+
+  .note-body {
+    padding: 12px 16px 12px 15px;
+    font-size: 12px;
+    line-height: 1.62;
+    flex: 1;
+    position: relative;
+  }
+
+  .note-h {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .note-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+  }
+
+  .note-list li {
+    padding-left: 11px;
+    position: relative;
+    font-size: 11.2px;
+    line-height: 1.52;
+  }
+
+  .note-list li::before {
+    content: "・";
+    position: absolute;
+    left: 0;
+    opacity: 0.72;
+  }
+
+  /* Scroll Thumb */
+  .scroll-rail {
+    position: absolute;
+    right: 6px;
+    top: 42px;
+    bottom: 16px;
+    width: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  .scroll-thumb {
+    width: 100%;
+    height: 86px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.36);
+  }
+
+  /* Editing State (露草・中肋ライン) */
+  .leaf-note.editing-tsuyu {
+    border-width: 1.5px;
+    border-color: #5D9AC1;
+  }
+
+  .midrib-tsuyu {
+    position: absolute;
+    left: 6px;
+    top: 16px;
+    bottom: 28px;
+    width: 2.5px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #7CC4EE 0%, #4E93BF 100%);
+  }
+
+  .caret-tsuyu {
+    display: inline-block;
+    width: 1.5px;
+    height: 13px;
+    background: #7CC4EE;
+    vertical-align: -2px;
+    margin-left: 1px;
+    border-radius: 1px;
+  }
+
+  .edit-foot {
+    height: 25px;
+    padding: 0 12px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5px;
+    color: var(--dp-tsuyukusa-sub);
+    border-top: 1px solid rgba(255, 255, 255, 0.11);
+  }
+
+  .single-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .cursor-svg {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+  }
+
+  /* ---------------------------------------------------------
+     BAND 3: PEEL CONFIRM (薄紅) + 3-FRAME PEELING (銀杏)
+     --------------------------------------------------------- */
+  .peel-band {
+    margin-bottom: 11px;
+  }
+
+  .peel-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .confirm-box {
+    position: relative;
+    width: 248px;
+    height: 186px;
+    flex-shrink: 0;
+  }
+
+  .confirm-svg-bg {
+    position: absolute;
+    inset: 0;
+    width: 248px;
+    height: 186px;
+    overflow: visible;
+  }
+
+  .confirm-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 13px 14px 12px 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--dp-usubeni-ink);
+  }
+
+  .confirm-old {
+    padding-right: 64px;
+    font-size: 11px;
+    line-height: 1.5;
+    opacity: 0.56;
+  }
+
+  .confirm-veil {
+    border-radius: 12px 3px 12px 3px;
+    padding: 9px 11px 10px 11px;
+    background: rgba(14, 14, 16, 0.78);
+    color: #F3F2EE;
+  }
+
+  .confirm-q {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .confirm-sub {
+    font-size: 10px;
+    color: #BFBEB8;
+    margin-bottom: 8px;
+  }
+
+  .confirm-btns {
+    display: flex;
+    gap: 7px;
+  }
+
+  .btn-peel-yes {
+    flex: 1;
+    height: 28px;
+    border-radius: 9px 3px 9px 3px;
+    background: var(--danger-fill);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: none;
+  }
+
+  .btn-peel-no {
+    flex: 1;
+    height: 28px;
+    border-radius: 9px 3px 9px 3px;
+    background: transparent;
+    color: #F3F2EE;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid rgba(243, 242, 238, 0.24);
+  }
+
+  .key-hint {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+
+  .frames-3 {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+
+  .frame-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .frame-stage {
+    width: 100%;
+    height: 166px;
+    border-radius: 8px;
+    background: #18181A;
+    border: 1px solid rgba(244, 244, 240, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .frame-cap {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--ink-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------------------------------------------------------
+     BAND 4: UPDATE NOTIFICATION + TRAY MENU (Neutral Dark)
+     --------------------------------------------------------- */
+  .bottom-row {
+    display: flex;
+    gap: 34px;
+    align-items: flex-start;
+    flex: 1;
+  }
+
+  .update-col {
+    width: 374px;
+  }
+
+  .update-leaf {
+    width: 374px;
+    height: 176px;
+    border-radius: 20px 4px 20px 4px;
+    padding: 14px 18px 14px 18px;
+    background: var(--upd-bg);
+    color: var(--ink-primary);
+    border: 1px solid rgba(244, 244, 240, 0.14);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48), 0 2px 7px rgba(0, 0, 0, 0.30);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .upd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .upd-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-ink);
+  }
+
+  .upd-ver {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .upd-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .upd-desc {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .upd-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-upd-now {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 10px 3px 10px 3px;
+    background: var(--accent-fill);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn-upd-later {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 10px 3px 10px 3px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .tray-col {
+    width: 282px;
+  }
+
+  .tray-menu {
+    width: 282px;
+    border-radius: 14px 4px 14px 4px;
+    padding: 6px 0;
+    background: var(--tray-bg);
+    color: var(--ink-primary);
+    border: 1px solid var(--win-border);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.56), 0 2px 8px rgba(0, 0, 0, 0.34);
+  }
+
+  .tm-head {
+    padding: 4px 14px 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    border-bottom: 1px solid var(--hairline);
+    margin-bottom: 3px;
+  }
+
+  .tm-head strong {
+    font-size: 11.5px;
+  }
+
+  .tm-head span {
+    color: var(--ink-muted);
+  }
+
+  .tm-item {
+    height: 26px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+
+  .tm-item.hover {
+    background: rgba(110, 194, 146, 0.14);
+    font-weight: 700;
+  }
+
+  .tm-item.danger {
+    color: var(--danger-ink);
+  }
+
+  .tm-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tm-kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  .tm-div {
+    height: 1px;
+    margin: 4px 12px;
+    background: var(--hairline);
+  }
+
+  /* =========================================================
+     RIGHT COLUMN (804px): Dark Management Windows (付箋 & 設定)
+     ========================================================= */
+  .right-pane {
+    width: 805px;
+    height: 968px;
+    padding-left: 20px;
+    border-left: 1px solid rgba(244, 244, 240, 0.08);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .windows-pair {
+    display: grid;
+    grid-template-columns: 384px 384px;
+    gap: 16px;
+  }
+
+  .win-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .win-cap {
+    height: 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 10.5px;
+  }
+
+  .win-cap strong {
+    color: var(--ink-secondary);
+    font-weight: 700;
+  }
+
+  .win-cap span {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Dark Neutral Management Window Shell */
+  .app-win {
+    width: 384px;
+    height: 790px;
+    background: var(--win-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 16px 4px 16px 4px;
+    box-shadow:
+      0 22px 48px rgba(0, 0, 0, 0.56),
+      0 3px 12px rgba(0, 0, 0, 0.32);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .win-top {
+    height: 36px;
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .win-brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .win-ctrls {
+    display: flex;
+    gap: 12px;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  .win-tabs {
+    height: 38px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .tab-list {
+    display: flex;
+    gap: 18px;
+  }
+
+  .tab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    position: relative;
+    padding-bottom: 2px;
+  }
+
+  .tab-item.active {
+    color: var(--ink-primary);
+    font-weight: 700;
+  }
+
+  .tab-item.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: var(--accent-ink);
+  }
+
+  .tab-cnt {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .tab-item.active .tab-cnt {
+    color: var(--accent-ink);
+    font-weight: 500;
+  }
+
+  .tab-shortcut {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  .win-footer {
+    height: 36px;
+    background: var(--win-foot);
+    border-top: 1px solid var(--hairline);
+    padding: 0 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-secondary);
+  }
+
+  .kbd-legend {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .kbd-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .k {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  /* ---------------------------------------------------------
+     WINDOW 1: 付箋タブ（暗い版・6色ミニチュアボード）
+     --------------------------------------------------------- */
+  .notes-toolbar {
+    padding: 12px 15px 9px 15px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .search-slot {
+    flex: 1;
+    height: 34px;
+    background: var(--win-well);
+    border: 1px solid rgba(244, 244, 240, 0.06);
+    border-radius: 10px 3px 10px 3px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-secondary);
+    font-size: 11.5px;
+  }
+
+  .search-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    height: 34px;
+    padding: 0 12px;
+    background: var(--accent-fill);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px 3px 10px 3px;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .notes-meta-bar {
+    padding: 0 15px 9px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  .notes-board {
+    flex: 1;
+    padding: 2px 15px 12px 15px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 176px;
+    gap: 12px;
+    align-content: start;
+  }
+
+  .mini-leaf {
+    position: relative;
+    border-radius: 16px 3px 16px 3px;
+    border: 1px solid transparent;
+    padding: 12px 12px 9px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow:
+      0 5px 14px rgba(0, 0, 0, 0.34),
+      0 1px 3px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+  }
+
+  .mini-leaf.selected {
+    transform: translateY(-2px);
+    box-shadow:
+      0 0 0 2px var(--accent-ink),
+      0 10px 24px rgba(0, 0, 0, 0.48);
+  }
+
+  .mini-leaf.hidden-leaf {
+    opacity: 0.68;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  .ml-midrib {
+    position: absolute;
+    left: 5px;
+    top: 15px;
+    bottom: 26px;
+    width: 2.5px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #7CC4EE 0%, #4E93BF 100%);
+  }
+
+  .ml-title {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.38;
+    margin-bottom: 4px;
+  }
+
+  .ml-excerpt {
+    font-size: 10.5px;
+    line-height: 1.52;
+    opacity: 0.86;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .ml-single {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .ml-empty {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    opacity: 0.66;
+  }
+
+  .ml-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5px;
+    opacity: 0.82;
+    padding-top: 6px;
+  }
+
+  .ml-time {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ml-action-hint {
+    font-weight: 700;
+    color: #9EE2B4;
+    opacity: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .ml-state-txt {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 500;
+  }
+
+  /* ---------------------------------------------------------
+     WINDOW 2: 設定タブ（暗い版・紙の明るさ設定を含む）
+     --------------------------------------------------------- */
+  .settings-body {
+    flex: 1;
+    padding: 13px 16px 10px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .set-sec-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+  }
+
+  .set-div {
+    height: 1px;
+    background: var(--hairline);
+    margin: 12px 0;
+  }
+
+  /* Paper Brightness Setting Block */
+  .bright-row {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .bright-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .set-row-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .set-row-desc {
+    font-size: 10px;
+    color: var(--ink-secondary);
+  }
+
+  .seg-ctrl {
+    display: inline-flex;
+    background: var(--win-well);
+    border: 1px solid rgba(244, 244, 240, 0.06);
+    padding: 3px;
+    border-radius: 10px 3px 10px 3px;
+    gap: 2px;
+  }
+
+  .seg-ctrl.full {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 1fr;
+    width: 100%;
+  }
+
+  .seg-opt {
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 7px 2px 7px 2px;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  .seg-opt.active {
+    background: var(--win-elev);
+    color: var(--ink-primary);
+    font-weight: 700;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.36);
+    border: 1px solid rgba(244, 244, 240, 0.12);
+  }
+
+  .bright-preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+
+  .bright-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .bright-dot {
+    width: 13px;
+    height: 13px;
+    border-radius: 6px 1.5px 6px 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  /* Shortcuts */
+  .sc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sc-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 30px;
+  }
+
+  .sc-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .sc-input {
+    width: 142px;
+    height: 29px;
+    background: var(--win-elev);
+    border: 1px solid var(--ctrl-border);
+    border-radius: 9px 3px 9px 3px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-primary);
+  }
+
+  .sc-input.error {
+    background: var(--err-bg);
+    border-color: var(--err-bd);
+    color: var(--err-ink);
+  }
+
+  .sc-err-msg {
+    margin-top: 4px;
+    padding-left: 2px;
+    font-size: 10px;
+    line-height: 1.42;
+    color: var(--danger-ink);
+  }
+
+  .sc-footnote {
+    margin-top: 7px;
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 3px 0;
+  }
+
+  .set-row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .set-status-ok {
+    font-size: 10px;
+    color: var(--accent-ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Toggle Switch (Dark, Default OFF) */
+  .toggle-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .toggle-state {
+    font-size: 11px;
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .toggle-track {
+    width: 38px;
+    height: 22px;
+    border-radius: 99px;
+    background: #3A3A3F;
+    position: relative;
+  }
+
+  .toggle-knob {
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #D6D6D2;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.42);
+  }
+
+  .btn-secondary {
+    height: 29px;
+    padding: 0 12px;
+    background: var(--win-elev);
+    color: var(--ink-primary);
+    border: 1px solid var(--ctrl-border);
+    border-radius: 9px 3px 9px 3px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .ver-footer {
+    height: 36px;
+    padding: 0 16px;
+    border-top: 1px solid var(--hairline);
+    background: var(--win-foot);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-secondary);
+  }
+
+  .ver-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  /* ---------------------------------------------------------
+     BOTTOM RIGHT: COLOR-SYSTEM SUMMARY STRIP (夜霧明暗 + 明度ステップ)
+     --------------------------------------------------------- */
+  .spec-strip {
+    margin-top: 12px;
+    height: 106px;
+    display: grid;
+    grid-template-columns: 384px 384px;
+    gap: 16px;
+  }
+
+  .spec-card {
+    background: #18181A;
+    border: 1px solid rgba(244, 244, 240, 0.08);
+    border-radius: 10px;
+    padding: 10px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .spec-card-h {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .spec-card-h span {
+    font-weight: 400;
+    font-size: 9.5px;
+    color: var(--ink-muted);
+  }
+
+  .yogiri-pair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .yp-chip {
+    flex: 1;
+    height: 38px;
+    border-radius: 11px 3px 11px 3px;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    border: 1px solid transparent;
+  }
+
+  .yp-chip.light-y {
+    background: #E3DCF2;
+    color: #231E38;
+    border-color: rgba(35, 30, 56, 0.18);
+  }
+
+  .yp-chip.dark-y {
+    background: #392D5C;
+    color: #F1EEFC;
+    border-color: rgba(241, 238, 252, 0.22);
+  }
+
+  .yp-sub {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 400;
+    opacity: 0.82;
+  }
+
+  .spec-foot {
+    font-size: 9.5px;
+    color: var(--ink-secondary);
+    line-height: 1.4;
+  }
+
+  .lstar-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    align-items: end;
+    height: 44px;
+  }
+
+  .lstar-bar {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .lstar-pill {
+    width: 100%;
+    border-radius: 5px 1.5px 5px 1.5px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  .lstar-lbl {
+    font-size: 8.5px;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- =================================================================
+       LEFT PANE: 6 DARK PAPERS + USAGE SCENES
+       ================================================================= -->
+  <section class="left-pane" aria-label="暗い版の6色と利用場面">
+    <header class="pane-header">
+      <div class="pane-title">
+        <svg width="16" height="16" viewBox="0 0 256 256">
+          <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#6EC292"/>
+          <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#357553"/>
+        </svg>
+        <span>WaftLeaf v3 — 暗い環境のデザイン</span>
+      </div>
+      <span class="pane-meta">6色 × 明暗分離 · 顔料紙の彩度と明度差</span>
+    </header>
+
+    <!-- BAND 1: 6 Dark Papers Palette -->
+    <div class="palette-band">
+      <div class="sec-label">
+        <span>暗い版の6色一覧（通常状態）</span>
+        <span class="sec-sub">黒寄り灰を避け、色名で判別できる彩度と明度差 · 本文 6.4:1 以上</span>
+      </div>
+      <div class="palette-grid">
+        <div class="swatch-leaf dp-kasumi">
+          <div class="sw-top"><span class="sw-name">霞</span><span class="sw-cr">6.9:1</span></div>
+          <div class="sw-sample">無彩の標準紙</div>
+          <div class="sw-foot"><span>#555450</span><span>L*36</span></div>
+        </div>
+        <div class="swatch-leaf dp-wakaba">
+          <div class="sw-top"><span class="sw-name">若葉</span><span class="sw-cr">8.7:1</span></div>
+          <div class="sw-sample">深い葉緑</div>
+          <div class="sw-foot"><span>#284D31</span><span>L*29</span></div>
+        </div>
+        <div class="swatch-leaf dp-icho">
+          <div class="sw-top"><span class="sw-name">銀杏</span><span class="sw-cr">6.4:1</span></div>
+          <div class="sw-sample">目につく黄土</div>
+          <div class="sw-foot"><span>#6B5826</span><span>L*38</span></div>
+        </div>
+        <div class="swatch-leaf dp-usubeni">
+          <div class="sw-top"><span class="sw-name">薄紅</span><span class="sw-cr">10.1:1</span></div>
+          <div class="sw-sample">穏やかな蘇芳</div>
+          <div class="sw-foot"><span>#5E2B32</span><span>L*25</span></div>
+        </div>
+        <div class="swatch-leaf dp-tsuyukusa">
+          <div class="sw-top"><span class="sw-name">露草</span><span class="sw-cr">8.0:1</span></div>
+          <div class="sw-sample">澄んだ藍青</div>
+          <div class="sw-foot"><span>#244E6D</span><span>L*32</span></div>
+        </div>
+        <div class="swatch-leaf dp-yogiri">
+          <div class="sw-top"><span class="sw-name">夜霧</span><span class="sw-cr">10.8:1</span></div>
+          <div class="sw-sample">霧の藍紫</div>
+          <div class="sw-foot"><span>#392D5C</span><span>L*22</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAND 2: Usage Scenes on Dark Surface -->
+    <div class="states-stage">
+      <div class="sec-label" style="margin-bottom:8px;">
+        <span>使っている場面（暗いウィンドウ上）</span>
+        <span class="sec-sub">ホバー・入力中・通常・1語をそれぞれ違う紙色で配置</span>
+      </div>
+      <div class="stage-grid">
+        <!-- Col 1: Hover + 6 Dark Swatches + Long Text (若葉) -->
+        <div class="item-wrap">
+          <div class="item-cap">マウスを乗せた状態（若葉）· 6色スウォッチ</div>
+          <article class="leaf-note dp-wakaba" style="height:254px;">
+            <div class="hover-bar">
+              <div class="hb-swatches">
+                <span class="hb-sw" style="background:#555450;"></span>
+                <span class="hb-sw active" style="background:#284D31;"></span>
+                <span class="hb-sw" style="background:#6B5826;"></span>
+                <span class="hb-sw" style="background:#5E2B32;"></span>
+                <span class="hb-sw" style="background:#244E6D;"></span>
+                <span class="hb-sw" style="background:#392D5C;"></span>
+              </div>
+              <div class="hb-actions">
+                <span class="hb-btn hovered">隠す</span>
+                <span class="hb-btn peel">剥がす</span>
+              </div>
+            </div>
+            <div class="note-body" style="padding-right:19px;">
+              <div class="note-h">リリース前の最終確認リスト</div>
+              <ul class="note-list">
+                <li>本番環境の設定差分を洗い出し、バックアップ手順書と切り戻し手順の更新時刻を最新化しておく。</li>
+                <li>Windows のダークモード切替時に、6色すべての紙色と管理ウィンドウが即座に追従するか実機で確認する。</li>
+                <li>200字以上の長文を貼り付けた際、本文が欠けずに滑らかにスクロールできるか境界条件まで検証する。</li>
+                <li>更新通知から「あとで」を押したあと翌日まで再通知されないことを確認し、完了報告を共有する。</li>
+              </ul>
+            </div>
+            <div class="scroll-rail"><div class="scroll-thumb"></div></div>
+            <svg class="cursor-svg" style="left:200px; top:22px;" width="14" height="19" viewBox="0 0 18 24">
+              <path d="M1 1 L1 18.5 L5.4 14.4 L8.6 21.5 L11.4 20.2 L8.3 13.2 L14.5 13.2 Z" fill="#FFFFFF" stroke="#141416" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </article>
+        </div>
+
+        <!-- Col 2: Editing (露草) + Normal (夜霧) -->
+        <div class="stage-col">
+          <div class="item-wrap">
+            <div class="item-cap">入力中（露草・左端の中肋ライン）</div>
+            <article class="leaf-note dp-tsuyukusa editing-tsuyu" style="height:146px;">
+              <div class="midrib-tsuyu"></div>
+              <div class="note-body" style="padding-left:19px; padding-bottom:5px;">
+                <div class="note-h">来週の定例までに確認</div>
+                <ul class="note-list">
+                  <li>API のタイムアウト秒数を 15秒から 30秒へ延ばす件</li>
+                  <li>ログ出力先の変更<span class="caret-tsuyu"></span></li>
+                </ul>
+              </div>
+              <div class="edit-foot">
+                <span>入力中</span>
+                <span class="mono">Ctrl+W 隠す · Ctrl+D 剥がす</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="item-wrap">
+            <div class="item-cap">通常（夜霧・霧の藍紫）</div>
+            <article class="leaf-note dp-yogiri small-clamp" style="height:82px;">
+              <div class="note-body" style="padding:10px 14px;">
+                <div class="note-h" style="margin-bottom:3px;">夜間メンテナンス手順</div>
+                <ul class="note-list">
+                  <li>DB スナップショット完了時刻を控える</li>
+                  <li>ワーカー停止後、滞留ゼロを確認</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Col 3: 1-Word (銀杏) + Normal (霞) -->
+        <div class="stage-col">
+          <div class="item-wrap">
+            <div class="item-cap">通常 · 1語だけ（銀杏）</div>
+            <article class="leaf-note dp-icho small-clamp" style="height:84px;">
+              <div class="single-body">請求書</div>
+            </article>
+          </div>
+
+          <div class="item-wrap">
+            <div class="item-cap">通常（霞・無彩の標準紙）</div>
+            <article class="leaf-note dp-kasumi" style="height:144px;">
+              <div class="note-body">
+                <div class="note-h">明日の朝の予定</div>
+                <ul class="note-list">
+                  <li>9:30 デザイン確認</li>
+                  <li>11:00 ビルド署名テスト</li>
+                  <li>簡易書留の控えを保存</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAND 3: Peel Confirm (薄紅) + 3-Frame Soft Matte Peeling (銀杏) -->
+    <div class="peel-band">
+      <div class="sec-label">
+        <span>剥がす確認（薄紅） · 剥がれる途中の3コマ（銀杏）</span>
+        <span class="sec-sub">暗い顔料紙でもマットな曲面と葉裏の陰影を保つ</span>
+      </div>
+      <div class="peel-row">
+        <!-- Soft Curved Peel Confirm (薄紅・暗) -->
+        <div class="confirm-box">
+          <svg class="confirm-svg-bg" viewBox="0 0 248 186" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="v3-conf-sh" x="-16%" y="-16%" width="136%" height="142%">
+                <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#000000" flood-opacity="0.48"/>
+              </filter>
+              <linearGradient id="v3-usu-curl" x1="88%" y1="12%" x2="22%" y2="82%">
+                <stop offset="0%" stop-color="#723A42"/>
+                <stop offset="48%" stop-color="#80454E"/>
+                <stop offset="100%" stop-color="#4E2228"/>
+              </linearGradient>
+              <filter id="v3-curl-blur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5"/>
+              </filter>
+            </defs>
+            <path d="M 22 0 L 182 0 C 202 2 222 14 236 32 C 244 42 248 53 248 66 L 248 164 A 22 22 0 0 1 226 186 L 4 186 A 4 4 0 0 1 0 182 L 0 22 A 22 22 0 0 1 22 0 Z"
+                  fill="#5E2B32" stroke="rgba(252,240,240,0.20)" stroke-width="1" filter="url(#v3-conf-sh)"/>
+            <path d="M 183 3 C 185 36 198 56 245 66 C 220 62 198 50 183 3 Z"
+                  fill="#000000" fill-opacity="0.44" filter="url(#v3-curl-blur)" transform="translate(-3, 5)"/>
+            <path d="M 182 0 C 188 30 198 48 208 53 C 221 59 236 62 248 66 C 244 48 232 28 214 14 C 203 5 193 1 182 0 Z"
+                  fill="url(#v3-usu-curl)" stroke="rgba(252,240,240,0.18)" stroke-width="0.9"/>
+          </svg>
+
+          <div class="confirm-content">
+            <div class="confirm-old">
+              旧検証サーバーの仮鍵：確認が終わったら剥がして整理する。
+            </div>
+            <div class="confirm-veil">
+              <div class="confirm-q">この付箋を剥がしますか？</div>
+              <div class="confirm-sub">12時間はゴミ箱に残り、元に戻せます</div>
+              <div class="confirm-btns">
+                <span class="btn-peel-yes">剥がす <span class="key-hint">Enter</span></span>
+                <span class="btn-peel-no">やめる <span class="key-hint">Esc</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Frame Soft Matte Peeling Sequence (銀杏・暗) -->
+        <div class="frames-3">
+          <!-- Frame 1: 20% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="144" height="164" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="v3-f1-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+                  <linearGradient id="v3-icho-f1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#725E2A"/>
+                    <stop offset="100%" stop-color="#614F21"/>
+                  </linearGradient>
+                  <linearGradient id="v3-icho-b1" x1="85%" y1="10%" x2="15%" y2="90%">
+                    <stop offset="0%" stop-color="#7C6732"/>
+                    <stop offset="50%" stop-color="#89743D"/>
+                    <stop offset="100%" stop-color="#5A491E"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 32 22 L 100 22 C 114 28 122 42 124 58 L 124 130 A 14 14 0 0 1 110 144 L 22 144 L 22 34 A 14 14 0 0 1 32 22 Z"
+                      fill="#000000" fill-opacity="0.44" filter="url(#v3-f1-sh)" transform="translate(3, 6)"/>
+                <path d="M 32 20 L 92 20 C 106 23 118 34 123 50 C 125 57 125 63 125 68 L 125 130 A 14 14 0 0 1 111 144 L 22 144 A 3 3 0 0 1 19 141 L 19 34 A 14 14 0 0 1 32 20 Z"
+                      fill="url(#v3-icho-f1)" stroke="rgba(253,246,227,0.20)" stroke-width="0.9"/>
+                <g fill="#FDF6E3" opacity="0.72">
+                  <rect x="31" y="42" width="48" height="4.5" rx="2.2"/>
+                  <rect x="31" y="55" width="60" height="3.2" rx="1.6" opacity="0.54"/>
+                  <rect x="31" y="65" width="52" height="3.2" rx="1.6" opacity="0.48"/>
+                  <rect x="31" y="75" width="38" height="3.2" rx="1.6" opacity="0.42"/>
+                </g>
+                <path d="M 92 22 C 94 46 102 60 123 68 C 108 62 98 48 92 22 Z" fill="#000000" fill-opacity="0.34" filter="url(#v3-f1-sh)" transform="translate(-2, 3)"/>
+                <path d="M 92 20 C 96 42 103 55 111 59 C 117 62 121 64 125 68 C 122 50 112 31 92 20 Z"
+                      fill="url(#v3-icho-b1)" stroke="rgba(253,246,227,0.18)" stroke-width="0.8"/>
+              </svg>
+            </div>
+            <div class="frame-cap">1. めくれ始め <span class="mono">20%</span></div>
+          </div>
+
+          <!-- Frame 2: 55% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="144" height="164" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="v3-f2-sh" x="-30%" y="-30%" width="170%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
+                  <linearGradient id="v3-icho-f2" x1="0%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#725E2A"/>
+                    <stop offset="100%" stop-color="#5E4C1F"/>
+                  </linearGradient>
+                  <linearGradient id="v3-icho-b2" x1="20%" y1="88%" x2="88%" y2="16%">
+                    <stop offset="0%" stop-color="#78632E"/>
+                    <stop offset="48%" stop-color="#8B763F"/>
+                    <stop offset="100%" stop-color="#5E4C20"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 32 34 C 52 24 88 24 114 34 C 122 66 116 106 94 134 C 66 142 36 138 22 126 C 18 94 22 60 32 34 Z"
+                      fill="#000000" fill-opacity="0.46" filter="url(#v3-f2-sh)" transform="translate(11, 15)"/>
+                <path d="M 30 28 C 48 20 76 18 112 22 C 115 36 115 50 112 64 C 82 76 56 96 42 126 C 28 124 18 118 14 108 C 12 80 18 52 30 28 Z"
+                      fill="url(#v3-icho-f2)" stroke="rgba(253,246,227,0.20)" stroke-width="0.9"/>
+                <g transform="rotate(-4 52 60)" fill="#FDF6E3" opacity="0.58">
+                  <rect x="27" y="46" width="44" height="4.2" rx="2"/>
+                  <rect x="27" y="58" width="52" height="3" rx="1.5" opacity="0.56"/>
+                  <rect x="27" y="68" width="38" height="3" rx="1.5" opacity="0.46"/>
+                </g>
+                <path d="M 42 126 C 54 94 78 72 112 64 C 92 84 68 106 42 126 Z" fill="#000000" fill-opacity="0.34" filter="url(#v3-f2-sh)"/>
+                <path d="M 42 126 C 52 94 76 72 112 64 C 112 96 100 124 78 142 C 62 138 50 133 42 126 Z"
+                      fill="url(#v3-icho-b2)" stroke="rgba(253,246,227,0.18)" stroke-width="0.85"/>
+                <path d="M 58 124 C 74 108 90 92 104 78" fill="none" stroke="#FDF6E3" stroke-opacity="0.14" stroke-width="1" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="frame-cap">2. たわみ・浮く <span class="mono">55%</span></div>
+          </div>
+
+          <!-- Frame 3: 85% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="144" height="164" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="v3-f3-sh" x="-35%" y="-35%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+                  <linearGradient id="v3-icho-b3" x1="15%" y1="85%" x2="85%" y2="15%">
+                    <stop offset="0%" stop-color="#7A6530"/>
+                    <stop offset="52%" stop-color="#8B763F"/>
+                    <stop offset="100%" stop-color="#5E4C20"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="86" cy="134" rx="34" ry="16" transform="rotate(-12 86 134)"
+                         fill="#000000" fill-opacity="0.36" filter="url(#v3-f3-sh)"/>
+                <g opacity="0.72" transform="translate(8, 12) rotate(8 74 84)">
+                  <path d="M 32 42 C 48 34 68 32 90 36 C 72 52 56 72 44 96 C 32 86 28 64 32 42 Z"
+                        fill="#6B5826" stroke="rgba(253,246,227,0.18)" stroke-width="0.8"/>
+                  <path d="M 44 96 C 54 68 72 48 104 38 C 110 72 100 104 76 124 C 60 118 50 108 44 96 Z"
+                        fill="url(#v3-icho-b3)" stroke="rgba(253,246,227,0.18)" stroke-width="0.85"/>
+                  <path d="M 58 102 C 72 86 86 70 98 54" fill="none" stroke="#FDF6E3" stroke-opacity="0.14" stroke-width="1" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div class="frame-cap">3. 風に乗る <span class="mono">85%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAND 4: Update Notification + Tray Menu (Dark Neutral) -->
+    <div class="bottom-row">
+      <div class="update-col">
+        <div class="sec-label"><span>更新のお知らせ（暗い版・中立暗紙）</span></div>
+        <aside class="update-leaf">
+          <div>
+            <div class="upd-top">
+              <span class="upd-kicker">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 13 C3 7.5 7 3.5 13.5 2.5 C12.5 9 8.5 13 3 13 Z" fill="currentColor"/>
+                </svg>
+                更新のお知らせ
+              </span>
+              <span class="upd-ver">v1.4.0</span>
+            </div>
+            <div class="upd-title">新しい WaftLeaf が届きました</div>
+            <p class="upd-desc">暗い環境でも6色すべてを見分けられる紙色と、中立な暗い台紙を追加しました。書き留めた付箋はそのまま残ります。</p>
+          </div>
+          <div class="upd-btns">
+            <span class="btn-upd-now">更新して再起動</span>
+            <span class="btn-upd-later">あとで</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="tray-col">
+        <div class="sec-label"><span>トレイメニュー（暗い版）</span></div>
+        <nav class="tray-menu">
+          <div class="tm-head"><strong>WaftLeaf</strong><span>6枚を表示中</span></div>
+          <div class="tm-item hover">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>新しい付箋</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+S</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.2H13.5M2.5 8H13.5M2.5 11.8H9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+              <span>一覧</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+W</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 8C4.2 5.4 6.1 4.2 8 4.2C9.9 4.2 11.8 5.4 13.5 8C11.8 10.6 9.9 11.8 8 11.8C6.1 11.8 4.2 10.6 2.5 8Z" stroke="currentColor" stroke-width="1.25"/><path d="M3 13L13 3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              <span>全部隠す</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+Q</span>
+          </div>
+          <div class="tm-div"></div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M12.8 8A4.8 4.8 0 1 1 11.3 4.5M12.8 3.2V6H10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>更新を確認</span>
+            </span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.25"/><path d="M8 2.4V3.9M8 12.1V13.6M2.4 8H3.9M12.1 8H13.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              <span>設定</span>
+            </span>
+          </div>
+          <div class="tm-div"></div>
+          <div class="tm-item danger">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M6 3H3.5C2.9 3 2.5 3.4 2.5 4V12C2.5 12.6 2.9 13 3.5 13H6M10 5.5L13 8L10 10.5M6.5 8H12.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>終了</span>
+            </span>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       RIGHT PANE: DARK MANAGEMENT WINDOWS (付箋 & 設定)
+       ================================================================= -->
+  <section class="right-pane" aria-label="管理ウィンドウ 暗い版">
+    <header class="pane-header">
+      <div class="pane-title">
+        <span>管理ウィンドウ（暗い版）</span>
+      </div>
+      <span class="pane-meta">無彩の暗台紙 #1C1C1E · 6色の紙が濁らず映える</span>
+    </header>
+
+    <div class="windows-pair">
+
+      <!-- =========================================================
+           WINDOW A: 付箋タブ（暗い版）
+           ========================================================= -->
+      <div class="win-wrap">
+        <div class="win-cap">
+          <strong>01　付箋タブ（6色のミニチュア葉箋）</strong>
+          <span>台紙 #1C1C1E</span>
+        </div>
+
+        <section class="app-win" aria-label="管理ウィンドウ 暗い版 付箋タブ">
+          <div class="win-top">
+            <div class="win-brand">
+              <svg width="16" height="16" viewBox="0 0 256 256">
+                <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#6EC292"/>
+                <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#357553"/>
+              </svg>
+              <span>WaftLeaf</span>
+            </div>
+            <div class="win-ctrls"><span>—</span><span>×</span></div>
+          </div>
+
+          <nav class="win-tabs">
+            <div class="tab-list">
+              <div class="tab-item active">付箋 <span class="tab-cnt">6</span></div>
+              <div class="tab-item">ゴミ箱 <span class="tab-cnt">3</span></div>
+              <div class="tab-item">設定</div>
+            </div>
+            <div class="tab-shortcut">Alt+Shift+W</div>
+          </nav>
+
+          <div class="notes-toolbar">
+            <div class="search-slot">
+              <span class="search-left">
+                <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+                  <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.45"/>
+                  <path d="M10.6 10.6L13.8 13.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+                </svg>
+                <span>付箋を検索…</span>
+              </span>
+              <span class="k" style="opacity:0.6;">Ctrl+F</span>
+            </div>
+            <button class="btn-primary">＋ 新しい付箋</button>
+          </div>
+
+          <div class="notes-meta-bar">
+            <span>6枚 · 表示中 4 · 非表示 2</span>
+            <span>更新順 ▾</span>
+          </div>
+
+          <!-- 2-Column Board showing ALL 6 Dark Papers -->
+          <div class="notes-board">
+            <!-- 1. 若葉 (Keyboard Selected) -->
+            <article class="mini-leaf dp-wakaba selected">
+              <div>
+                <div class="ml-title">リリース前の最終確認</div>
+                <div class="ml-excerpt">本番環境の設定差分を洗い出し、バックアップ手順書と切り戻し手順を最新化しておく。高 DPI 環境での実機確認も行う。</div>
+              </div>
+              <div class="ml-foot">
+                <span class="ml-time">13:52</span>
+                <span class="ml-action-hint">開く <span class="k" style="color:inherit;">↵</span></span>
+              </div>
+            </article>
+
+            <!-- 2. 露草 (Currently Editing) -->
+            <article class="mini-leaf dp-tsuyukusa">
+              <div class="ml-midrib"></div>
+              <div style="padding-left:6px;">
+                <div class="ml-title">来週の定例までに確認</div>
+                <div class="ml-excerpt">・API のタイムアウト秒数を 15秒から 30秒へ延ばす件<br>・ログ出力先の変更</div>
+              </div>
+              <div class="ml-foot" style="padding-left:6px;">
+                <span class="ml-state-txt">
+                  <svg width="6" height="6" viewBox="0 0 6 6"><circle cx="3" cy="3" r="3" fill="#7CC4EE"/></svg>
+                  入力中
+                </span>
+                <span class="ml-time">たった今</span>
+              </div>
+            </article>
+
+            <!-- 3. 夜霧 (Indigo-Violet) -->
+            <article class="mini-leaf dp-yogiri">
+              <div>
+                <div class="ml-title">夜間メンテナンス手順</div>
+                <div class="ml-excerpt">・DB スナップショット完了確認<br>・ワーカー停止と滞留ゼロ確認<br>・旧タグ番号を手元に控える</div>
+              </div>
+              <div class="ml-foot">
+                <span class="ml-time">12:15</span>
+                <span>夜霧</span>
+              </div>
+            </article>
+
+            <!-- 4. 銀杏 (1-Word) -->
+            <article class="mini-leaf dp-icho">
+              <div class="ml-single">請求書</div>
+              <div class="ml-foot">
+                <span class="ml-time">11:10</span>
+                <span>3文字</span>
+              </div>
+            </article>
+
+            <!-- 5. 薄紅 (Hidden) -->
+            <article class="mini-leaf dp-usubeni hidden-leaf">
+              <div>
+                <div class="ml-title">郵便局メモ</div>
+                <div class="ml-excerpt">明日の朝、簡易書留を出す。控えをスキャンして月次フォルダへ保存しておく。</div>
+              </div>
+              <div class="ml-foot">
+                <span class="ml-state-txt">
+                  <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                    <path d="M2.5 8C4.2 5.4 6.1 4.2 8 4.2C9.9 4.2 11.8 5.4 13.5 8C11.8 10.6 9.9 11.8 8 11.8C6.1 11.8 4.2 10.6 2.5 8Z" stroke="currentColor" stroke-width="1.3"/>
+                    <path d="M3 13L13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                  非表示
+                </span>
+                <span class="ml-time">昨日</span>
+              </div>
+            </article>
+
+            <!-- 6. 霞 (Empty Hidden) -->
+            <article class="mini-leaf dp-kasumi hidden-leaf">
+              <div class="ml-empty">（白紙の付箋）</div>
+              <div class="ml-foot">
+                <span class="ml-state-txt">非表示</span>
+                <span class="ml-time">0文字</span>
+              </div>
+            </article>
+          </div>
+
+          <footer class="win-footer">
+            <div class="kbd-legend">
+              <span class="kbd-pair"><span class="k">↑↓←→</span> 選ぶ</span>
+              <span class="kbd-pair"><span class="k">Enter</span> 開く</span>
+              <span class="kbd-pair"><span class="k">Space</span> 隠す/出す</span>
+              <span class="kbd-pair"><span class="k">Del</span> 剥がす</span>
+            </div>
+          </footer>
+        </section>
+      </div>
+
+      <!-- =========================================================
+           WINDOW B: 設定タブ（暗い版・紙の明るさ設定つき）
+           ========================================================= -->
+      <div class="win-wrap">
+        <div class="win-cap">
+          <strong>02　設定タブ（紙の明るさ選択を含む）</strong>
+          <span>外観 · ショートカット · 保存</span>
+        </div>
+
+        <section class="app-win" aria-label="管理ウィンドウ 暗い版 設定タブ">
+          <div class="win-top">
+            <div class="win-brand">
+              <svg width="16" height="16" viewBox="0 0 256 256">
+                <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#6EC292"/>
+                <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#357553"/>
+              </svg>
+              <span>WaftLeaf</span>
+            </div>
+            <div class="win-ctrls"><span>—</span><span>×</span></div>
+          </div>
+
+          <nav class="win-tabs">
+            <div class="tab-list">
+              <div class="tab-item">付箋 <span class="tab-cnt">6</span></div>
+              <div class="tab-item">ゴミ箱 <span class="tab-cnt">3</span></div>
+              <div class="tab-item active">設定</div>
+            </div>
+            <div class="tab-shortcut">Alt+Shift+W</div>
+          </nav>
+
+          <div class="settings-body">
+            <!-- Section 1: NEW Paper Brightness Setting -->
+            <div class="set-sec-title">外観</div>
+            <div class="bright-row">
+              <div class="bright-head">
+                <span class="set-row-title">紙の明るさ</span>
+                <span class="set-row-desc">付箋6色と管理画面の明るさ</span>
+              </div>
+              <div class="seg-ctrl full">
+                <span class="seg-opt">Windows に合わせる</span>
+                <span class="seg-opt">明るい</span>
+                <span class="seg-opt active">暗い</span>
+              </div>
+              <div class="bright-preview-bar">
+                <span class="set-row-desc">現在：暗い版（6色すべて切替）</span>
+                <div class="bright-dots" aria-label="暗い版の6色見本">
+                  <span class="bright-dot" style="background:#555450;"></span>
+                  <span class="bright-dot" style="background:#284D31;"></span>
+                  <span class="bright-dot" style="background:#6B5826;"></span>
+                  <span class="bright-dot" style="background:#5E2B32;"></span>
+                  <span class="bright-dot" style="background:#244E6D;"></span>
+                  <span class="bright-dot" style="background:#392D5C;"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="set-div"></div>
+
+            <!-- Section 2: 4 Shortcuts -->
+            <div class="set-sec-title">ショートカット</div>
+            <div class="sc-list">
+              <div class="sc-row">
+                <span class="sc-label">新しい付箋</span>
+                <div class="sc-input"><span>Alt+Shift+S</span></div>
+              </div>
+
+              <div class="sc-row">
+                <span class="sc-label">一覧を開く</span>
+                <div class="sc-input"><span>Alt+Shift+W</span></div>
+              </div>
+
+              <div>
+                <div class="sc-row">
+                  <span class="sc-label">全部隠す・出す</span>
+                  <div class="sc-input error">
+                    <span>Alt+Shift+Q</span>
+                    <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="6.5" stroke="#F08C78" stroke-width="1.4"/>
+                      <path d="M8 4.8V8.5M8 11.1V11.3" stroke="#F08C78" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="sc-err-msg">
+                  他のアプリで使用中のため登録できませんでした。欄をクリックして別のキーに変更してください。
+                </div>
+              </div>
+
+              <div class="sc-row">
+                <span class="sc-label">最後の付箋へ</span>
+                <div class="sc-input"><span>Alt+Shift+Z</span></div>
+              </div>
+            </div>
+            <div class="sc-footnote">
+              入力中は <span class="k">Ctrl+W</span> で隠す、<span class="k">Ctrl+D</span> で剥がせます
+            </div>
+
+            <div class="set-div"></div>
+
+            <!-- Section 3: Trash Retention & Auto-start -->
+            <div class="set-sec-title">ゴミ箱と起動</div>
+            <div class="set-row">
+              <div class="set-row-text">
+                <span class="set-row-title">ゴミ箱の保持時間</span>
+                <span class="set-row-desc">剥がした付箋を自動で消すまで</span>
+              </div>
+              <div class="seg-ctrl">
+                <span class="seg-opt">1時間</span>
+                <span class="seg-opt active">12時間</span>
+                <span class="seg-opt">24時間</span>
+                <span class="seg-opt">7日</span>
+              </div>
+            </div>
+
+            <div class="set-row" style="margin-top:7px;">
+              <div class="set-row-text">
+                <span class="set-row-title">自動起動</span>
+                <span class="set-row-desc">Windows の起動時に自動で開く</span>
+              </div>
+              <div class="toggle-wrap">
+                <span class="toggle-state">切</span>
+                <div class="toggle-track"><div class="toggle-knob"></div></div>
+              </div>
+            </div>
+
+            <div class="set-div"></div>
+
+            <!-- Section 4: Update & Export -->
+            <div class="set-sec-title">更新とデータ</div>
+            <div class="set-row">
+              <div class="set-row-text">
+                <span class="set-row-title">更新を確認</span>
+                <span class="set-status-ok">
+                  <svg width="7" height="7" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3.5" fill="#6EC292"/></svg>
+                  最新の状態です · 今日 10:42 確認
+                </span>
+              </div>
+              <button class="btn-secondary">更新を確認</button>
+            </div>
+
+            <div class="set-row" style="margin-top:7px;">
+              <div class="set-row-text">
+                <span class="set-row-title">書き出し</span>
+                <span class="set-row-desc">すべての付箋を JSON / テキストで保存</span>
+              </div>
+              <button class="btn-secondary">書き出し…</button>
+            </div>
+          </div>
+
+          <footer class="ver-footer">
+            <div>WaftLeaf <span class="ver-num">v1.4.0</span></div>
+            <span>ローカル保存 · SIL OFL 1.1 書体同梱</span>
+          </footer>
+        </section>
+      </div>
+    </div>
+
+    <!-- Bottom Right Spec Summary Strip -->
+    <div class="spec-strip">
+      <!-- Card 1: New Hue Yogiri Light vs Dark -->
+      <div class="spec-card">
+        <div class="spec-card-h">
+          夜霧（新色相：霧の藍紫）の明暗対比
+          <span>他の明るい5色は v2 値そのまま</span>
+        </div>
+        <div class="yogiri-pair">
+          <div class="yp-chip light-y">
+            <span>明るい版 · 夜霧</span>
+            <span class="yp-sub">#E3DCF2 · 12.0:1</span>
+          </div>
+          <div class="yp-chip dark-y">
+            <span>暗い版 · 夜霧</span>
+            <span class="yp-sub">#392D5C · 10.8:1</span>
+          </div>
+        </div>
+        <div class="spec-foot">露草（青）と薄紅（桜）の間を埋める藍紫。明暗どちらでも6色が重ならない。</div>
+      </div>
+
+      <!-- Card 2: Value Ladder for Color-Vision Diversity -->
+      <div class="spec-card">
+        <div class="spec-card-h">
+          暗い版の明度ステップ（CIE L*）
+          <span>色覚多様性でも見分けられる段差</span>
+        </div>
+        <div class="lstar-row">
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:10px; background:#1C1C1E;"></div>
+            <span class="lstar-lbl">台紙 11</span>
+          </div>
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:17px; background:#392D5C;"></div>
+            <span class="lstar-lbl">夜霧 22</span>
+          </div>
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:20px; background:#5E2B32;"></div>
+            <span class="lstar-lbl">薄紅 25</span>
+          </div>
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:24px; background:#284D31;"></div>
+            <span class="lstar-lbl">若葉 29</span>
+          </div>
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:27px; background:#244E6D;"></div>
+            <span class="lstar-lbl">露草 32</span>
+          </div>
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:31px; background:#555450;"></div>
+            <span class="lstar-lbl">霞 36</span>
+          </div>
+          <div class="lstar-bar">
+            <div class="lstar-pill" style="height:35px; background:#6B5826;"></div>
+            <span class="lstar-lbl">銀杏 38</span>
+          </div>
+        </div>
+        <div class="spec-foot">銀杏 &gt; 霞 &gt; 露草 &gt; 若葉 &gt; 薄紅 &gt; 夜霧。すべて中立台紙 #1C1C1E から明瞭に浮く。</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

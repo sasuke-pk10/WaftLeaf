@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:paper="using:WaftLeaf.App.Paper"
+        xmlns:notes="using:WaftLeaf.App.Notes"
+        x:Class="WaftLeaf.App.Notes.NoteWindow"
+        Title="WaftLeaf 付箋"
+        WindowDecorations="None" CanMaximize="False" CanMinimize="False"
+        ShowInTaskbar="False" Topmost="True" Background="Transparent" TransparencyLevelHint="Transparent"
+        WindowStartupLocation="Manual">
+  <!-- 余白は影の分。ここはクリックを受けてしまうので、広げすぎない -->
+  <Panel x:Name="Root" Margin="12,8,12,16">
+    <Border x:Name="Shade" />
+    <Panel x:Name="Paper">
+      <Border x:Name="Sheet" BorderThickness="1" />
+      <Grid RowDefinitions="30,*,24" Margin="1">
+        <Panel x:Name="Handle" Background="Transparent" Cursor="SizeAll" />
+        <DockPanel x:Name="Tools" Classes="tools" Margin="18,5,7,0" LastChildFill="False">
+          <StackPanel x:Name="Swatches" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" />
+          <Button x:Name="PeelButton" DockPanel.Dock="Right" Classes="tool peel" Content="剥がす" Focusable="False" />
+          <Button x:Name="HideButton" DockPanel.Dock="Right" Classes="tool" Content="隠す" Focusable="False" />
+        </DockPanel>
+        <Border x:Name="Rib" Grid.RowSpan="3" Classes="rib" Width="2.5" CornerRadius="2" HorizontalAlignment="Left" Margin="7,26,0,26" IsHitTestVisible="False" />
+        <TextBox x:Name="Editor" Grid.Row="1" Classes="bare note" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="思いついたことを書く…"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="付箋の本文" />
+        <TextBlock x:Name="Hint" Grid.Row="2" Classes="mono hint" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,22,2" IsHitTestVisible="False" />
+      </Grid>
+    </Panel>
+    <notes:LiftView x:Name="Lift" IsVisible="False" IsHitTestVisible="False" />
+    <Border x:Name="Confirm" Classes="confirm" IsVisible="False" VerticalAlignment="Bottom" Margin="12">
+      <StackPanel Spacing="7">
+        <TextBlock Classes="bold" FontSize="12.5" Foreground="{DynamicResource Text1}" Text="この付箋を剥がしますか？" />
+        <TextBlock x:Name="ConfirmNote" Classes="faint" TextWrapping="Wrap" />
+        <UniformGrid Columns="2" ColumnSpacing="8">
+          <Button x:Name="ConfirmYes" Classes="danger" HorizontalAlignment="Stretch" Height="28" Content="剥がす  Enter" />
+          <Button x:Name="ConfirmNo" Classes="plain" HorizontalAlignment="Stretch" Height="28" Content="やめる  Esc" />
+        </UniformGrid>
+      </StackPanel>
+    </Border>
+    <Panel x:Name="Grip" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" />
+  </Panel>
+</Window>

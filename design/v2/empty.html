@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1.0">
+<title>WaftLeaf v2 — 空の状態（付箋なし・検索該当なし・ゴミ箱空）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'Zen Maru Gothic', 'Yu Gothic UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+    --win-bg: #F6F4EF;
+    --win-well: #ECE9E1;
+    --win-foot: #EFECE5;
+    --win-border: rgba(34, 37, 33, 0.14);
+    --hairline: rgba(34, 37, 33, 0.09);
+
+    --ink-primary: #222521;
+    --ink-secondary: #5E645E;
+    --ink-muted: #7C827B;
+    --accent-forest: #2C6245;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    background: linear-gradient(160deg, #E7E4DC 0%, #DFDCD3 100%);
+  }
+
+  .canvas {
+    width: 1600px;
+    height: 1000px;
+    padding: 28px 32px 26px 32px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+
+  .page-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .page-sub {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .windows-row {
+    display: grid;
+    grid-template-columns: repeat(3, 496px);
+    gap: 24px;
+    align-items: start;
+  }
+
+  .win-col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .col-label {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    padding: 0 2px;
+  }
+
+  .col-label strong {
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  .col-label span {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* Shared Window Shell (496 x 724px — identical to board.html) */
+  .app-win {
+    width: 496px;
+    height: 724px;
+    background: var(--win-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 16px 4px 16px 4px;
+    box-shadow:
+      0 22px 46px rgba(24, 28, 24, 0.14),
+      0 3px 10px rgba(24, 28, 24, 0.07);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .win-top {
+    height: 40px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .win-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .win-ctrls {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .win-tabs {
+    height: 42px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+  }
+
+  .tab-list {
+    display: flex;
+    gap: 22px;
+  }
+
+  .tab-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    position: relative;
+    padding-bottom: 2px;
+  }
+
+  .tab-item.active {
+    color: var(--ink-primary);
+    font-weight: 700;
+  }
+
+  .tab-item.active::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2.5px;
+    border-radius: 99px;
+    background: var(--accent-forest);
+  }
+
+  .tab-cnt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tab-item.active .tab-cnt {
+    color: var(--accent-forest);
+    font-weight: 500;
+  }
+
+  .tab-shortcut {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Toolbar */
+  .notes-toolbar {
+    padding: 14px 20px 10px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .search-slot {
+    flex: 1;
+    height: 36px;
+    background: var(--win-well);
+    border-radius: 10px 3px 10px 3px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--ink-secondary);
+    font-size: 12px;
+  }
+
+  .search-slot.focused {
+    background: #FFFFFF;
+    border: 1.5px solid var(--accent-forest);
+    color: var(--ink-primary);
+  }
+
+  .search-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .search-caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 14px;
+    background: var(--accent-forest);
+    vertical-align: -2px;
+    margin-left: 1px;
+  }
+
+  .search-clear {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(34, 37, 33, 0.08);
+    color: var(--ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+  }
+
+  .btn-primary {
+    height: 36px;
+    padding: 0 14px;
+    background: var(--accent-forest);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px 3px 10px 3px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .btn-secondary {
+    height: 34px;
+    padding: 0 15px;
+    background: #FFFFFF;
+    color: var(--ink-primary);
+    border: 1px solid rgba(34, 37, 33, 0.18);
+    border-radius: 10px 3px 10px 3px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .sub-meta-bar {
+    padding: 0 20px 8px 20px;
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .trash-top {
+    padding: 16px 20px 10px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  /* Centered Spacious Empty State */
+  .empty-stage {
+    flex: 1;
+    padding: 24px 44px 48px 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .empty-art {
+    margin-bottom: 18px;
+  }
+
+  .empty-h {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-primary);
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  .empty-p {
+    font-size: 12.5px;
+    line-height: 1.72;
+    color: var(--ink-secondary);
+    max-width: 310px;
+    margin-bottom: 22px;
+  }
+
+  .empty-hint {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .empty-link {
+    margin-top: 14px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--accent-forest);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgba(44, 98, 69, 0.35);
+  }
+
+  .k {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-style: normal;
+    color: var(--ink-primary);
+    font-weight: 500;
+  }
+
+  .k-muted {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-style: normal;
+    color: var(--ink-muted);
+  }
+
+  /* Quiet Keyboard Footer */
+  .win-footer {
+    height: 36px;
+    background: var(--win-foot);
+    border-top: 1px solid var(--hairline);
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-secondary);
+  }
+
+  .kbd-legend {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .kbd-pair {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Bottom Annotations */
+  .notes-caption-row {
+    margin-top: 18px;
+    display: grid;
+    grid-template-columns: repeat(3, 496px);
+    gap: 24px;
+  }
+
+  .cap-box {
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(34, 37, 33, 0.08);
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #484E48;
+  }
+
+  .cap-box strong {
+    color: var(--ink-primary);
+  }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <header class="page-head">
+    <div class="page-title">
+      <svg width="18" height="18" viewBox="0 0 256 256">
+        <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#CFE4C3"/>
+        <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#2C6245"/>
+      </svg>
+      <span>WaftLeaf v2 — 空の状態（3パターン）</span>
+    </div>
+    <span class="page-sub">大げさな挿絵や枠を置かず、静かな紙の輪郭と次の一歩だけを明示する</span>
+  </header>
+
+  <div class="windows-row">
+
+    <!-- ===========================================================
+         EMPTY 1: 付箋が1枚もないとき
+         =========================================================== -->
+    <div class="win-col">
+      <div class="col-label">
+        <strong>01　付箋が1枚もないとき</strong>
+        <span>初回起動・すべて剥がした後</span>
+      </div>
+
+      <section class="app-win" aria-label="付箋が1枚もないとき">
+        <div class="win-top">
+          <div class="win-brand">
+            <svg width="17" height="17" viewBox="0 0 256 256">
+              <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#CFE4C3"/>
+              <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#2C6245"/>
+            </svg>
+            <span>WaftLeaf</span>
+          </div>
+          <div class="win-ctrls"><span>—</span><span>×</span></div>
+        </div>
+
+        <nav class="win-tabs">
+          <div class="tab-list">
+            <div class="tab-item active">付箋 <span class="tab-cnt">0</span></div>
+            <div class="tab-item">ゴミ箱 <span class="tab-cnt">0</span></div>
+            <div class="tab-item">設定</div>
+          </div>
+          <div class="tab-shortcut">Alt+Shift+W</div>
+        </nav>
+
+        <div class="notes-toolbar">
+          <div class="search-slot" style="opacity:0.55;">
+            <span class="search-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <circle cx="7" cy="7" r="4.6" stroke="currentColor" stroke-width="1.45"/>
+                <path d="M10.6 10.6L13.8 13.8" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+              </svg>
+              <span>付箋を検索…</span>
+            </span>
+          </div>
+          <button class="btn-primary">＋ 新しい付箋</button>
+        </div>
+
+        <div class="empty-stage">
+          <!-- Quiet resting blank leaf-slip silhouette -->
+          <svg class="empty-art" width="96" height="82" viewBox="0 0 96 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="72" rx="28" ry="5" fill="#222521" fill-opacity="0.06"/>
+            <path d="M 36 14 L 74 14 A 3 3 0 0 1 77 17 L 77 48 A 18 18 0 0 1 59 66 L 21 66 A 3 3 0 0 1 18 63 L 18 32 A 18 18 0 0 1 36 14 Z"
+                  transform="rotate(-4 48 40)" fill="#FAF9F5" stroke="#9EA69D" stroke-width="1.25" stroke-dasharray="3.5 3"/>
+            <path d="M 30 34 H 54 M 30 44 H 46" transform="rotate(-4 48 40)" stroke="#B7BEB5" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+
+          <div class="empty-h">まだ付箋がありません</div>
+          <p class="empty-p">
+            思いついたことを、1枚の紙のように画面の隅へ留めておけます。
+          </p>
+          <button class="btn-primary" style="height:38px; padding:0 18px;">＋ 最初の付箋を作る</button>
+          <div class="empty-hint">
+            <span>どの画面からでも</span>
+            <span class="k">Alt+Shift+S</span>
+          </div>
+        </div>
+
+        <footer class="win-footer">
+          <div class="kbd-legend">
+            <span class="kbd-pair"><span class="k">Alt+Shift+S</span> 新しい付箋</span>
+            <span class="kbd-pair"><span class="k">Esc</span> 閉じる</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ===========================================================
+         EMPTY 2: 検索に当たらないとき
+         =========================================================== -->
+    <div class="win-col">
+      <div class="col-label">
+        <strong>02　検索に当たらないとき</strong>
+        <span>絞り込み結果 0 件</span>
+      </div>
+
+      <section class="app-win" aria-label="検索に当たらないとき">
+        <div class="win-top">
+          <div class="win-brand">
+            <svg width="17" height="17" viewBox="0 0 256 256">
+              <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#CFE4C3"/>
+              <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#2C6245"/>
+            </svg>
+            <span>WaftLeaf</span>
+          </div>
+          <div class="win-ctrls"><span>—</span><span>×</span></div>
+        </div>
+
+        <nav class="win-tabs">
+          <div class="tab-list">
+            <div class="tab-item active">付箋 <span class="tab-cnt">6</span></div>
+            <div class="tab-item">ゴミ箱 <span class="tab-cnt">3</span></div>
+            <div class="tab-item">設定</div>
+          </div>
+          <div class="tab-shortcut">Alt+Shift+W</div>
+        </nav>
+
+        <div class="notes-toolbar">
+          <div class="search-slot focused">
+            <span class="search-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                <circle cx="7" cy="7" r="4.6" stroke="#2C6245" stroke-width="1.5"/>
+                <path d="M10.6 10.6L13.8 13.8" stroke="#2C6245" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+              <span>確定申告<span class="search-caret"></span></span>
+            </span>
+            <span class="search-clear">×</span>
+          </div>
+          <button class="btn-primary">＋ 新しい付箋</button>
+        </div>
+
+        <div class="sub-meta-bar">「確定申告」に一致する付箋はありません（全6枚から検索）</div>
+
+        <div class="empty-stage">
+          <!-- Quiet leaf & search glass mark -->
+          <svg class="empty-art" width="88" height="78" viewBox="0 0 88 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 16 58 C 14 34 26 16 54 11 C 53 35 41 54 16 58 Z" fill="#EFECE4" stroke="#9EA69D" stroke-width="1.2"/>
+            <circle cx="53" cy="43" r="14" fill="#F6F4EF" stroke="#6E776E" stroke-width="1.5"/>
+            <path d="M 63.5 53.5 L 73 63" stroke="#6E776E" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M 48 43 H 58" stroke="#9EA69D" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+
+          <div class="empty-h">見つかりませんでした</div>
+          <p class="empty-p">
+            「確定申告」を含む付箋はありません。言葉を変えるか、検索を解除してください。
+          </p>
+          <button class="btn-secondary">
+            <span>検索をクリア</span>
+            <span class="k-muted">Esc</span>
+          </button>
+          <div class="empty-link">ゴミ箱の付箋（3枚）も見る</div>
+        </div>
+
+        <footer class="win-footer">
+          <div class="kbd-legend">
+            <span class="kbd-pair"><span class="k">Esc</span> 検索をクリア</span>
+            <span class="kbd-pair"><span class="k">Alt+Shift+S</span> 新しい付箋</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+    <!-- ===========================================================
+         EMPTY 3: ゴミ箱が空のとき
+         =========================================================== -->
+    <div class="win-col">
+      <div class="col-label">
+        <strong>03　ゴミ箱が空のとき</strong>
+        <span>剥がした付箋 0 件</span>
+      </div>
+
+      <section class="app-win" aria-label="ゴミ箱が空のとき">
+        <div class="win-top">
+          <div class="win-brand">
+            <svg width="17" height="17" viewBox="0 0 256 256">
+              <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#CFE4C3"/>
+              <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#2C6245"/>
+            </svg>
+            <span>WaftLeaf</span>
+          </div>
+          <div class="win-ctrls"><span>—</span><span>×</span></div>
+        </div>
+
+        <nav class="win-tabs">
+          <div class="tab-list">
+            <div class="tab-item">付箋 <span class="tab-cnt">6</span></div>
+            <div class="tab-item active">ゴミ箱 <span class="tab-cnt">0</span></div>
+            <div class="tab-item">設定</div>
+          </div>
+          <div class="tab-shortcut">Alt+Shift+W</div>
+        </nav>
+
+        <div class="trash-top">
+          <span>剥がした付箋は <strong>12時間</strong> ここに残ります</span>
+        </div>
+
+        <div class="empty-stage">
+          <!-- Quiet breeze lines above an empty tray -->
+          <svg class="empty-art" width="92" height="78" viewBox="0 0 92 78" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 18 30 C 30 24 44 24 56 29 C 64 32 72 31 76 26" stroke="#9EA69D" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M 24 40 C 36 36 48 36 60 40" stroke="#B7BEB5" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M 20 56 H 72 C 72 62 67 66 60 66 H 32 C 25 66 20 62 20 56 Z" fill="#EFECE4" stroke="#9EA69D" stroke-width="1.2"/>
+          </svg>
+
+          <div class="empty-h">ゴミ箱は空です</div>
+          <p class="empty-p">
+            付箋を剥がすと一時的にここへ移り、12時間以内ならいつでも元の場所へ戻せます。
+          </p>
+          <div class="empty-hint" style="margin-top:0;">
+            <span>保持時間は</span>
+            <span class="empty-link" style="margin-top:0;">設定</span>
+            <span>から 1時間〜7日 に変更できます</span>
+          </div>
+        </div>
+
+        <footer class="win-footer">
+          <div class="kbd-legend">
+            <span class="kbd-pair"><span class="k">Tab</span> タブを切り替え</span>
+            <span class="kbd-pair"><span class="k">Esc</span> 閉じる</span>
+          </div>
+        </footer>
+      </section>
+    </div>
+
+  </div>
+
+  <div class="notes-caption-row">
+    <div class="cap-box">
+      <strong>迷わない初回体験：</strong> 付箋が 0 枚のときは中央の主ボタン「最初の付箋を作る」と、どこからでも呼び出せる <span class="k">Alt+Shift+S</span> を並べて学習コストを下げる。
+    </div>
+    <div class="cap-box">
+      <strong>剥がした付箋への導線：</strong> 検索に当たらないときは <span class="k">Esc</span> で即解除できるほか、ゴミ箱に付箋が残っている場合のみ「ゴミ箱の付箋も見る」リンクを添える。
+    </div>
+    <div class="cap-box">
+      <strong>静かな安心感：</strong> ゴミ箱が空のときは不要な「空にする」操作を隠し、剥がしても 12時間 戻せる仕様と保持時間の変更先（設定）だけを穏やかに伝える。
+    </div>
+  </div>
+</div>
+</body>
+</html>

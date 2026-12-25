@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="WaftLeaf Icon Proposal B 16px">
+  <defs>
+    <linearGradient id="b16-pad-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#589873"/>
+      <stop offset="100%" stop-color="#438460"/>
+    </linearGradient>
+    <linearGradient id="b16-leaf" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="b16-pad-clip">
+      <path d="M1 11.5 A5 3.5 0 0 1 6 8 L13 8 A1 1 0 0 1 14 9 L14 9.5 A5 3.5 0 0 1 9 13 L2 13 A1 1 0 0 1 1 12 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Grounded leaf-pad with crisp 2px base thickness snapped to pixel grid -->
+  <path d="M1 11.5 A5 3.5 0 0 1 6 8 L13 8 A1 1 0 0 1 14 9 L14 11.5 A5 3.5 0 0 1 9 15 L2 15 A1 1 0 0 1 1 14 Z"
+        fill="#357352"/>
+  <path d="M1 11.5 A5 3.5 0 0 1 6 8 L13 8 A1 1 0 0 1 14 9 L14 9.5 A5 3.5 0 0 1 9 13 L2 13 A1 1 0 0 1 1 12 Z"
+        fill="url(#b16-pad-top)"/>
+
+  <!-- Crisp unblurred hovering shadow band -->
+  <g clip-path="url(#b16-pad-clip)">
+    <ellipse cx="8.5" cy="9.6" rx="4.2" ry="1.0" fill="#163624" opacity="0.18"/>
+  </g>
+
+  <!-- Detached gliding leaf-sheet across crisp wedge air gap -->
+  <path d="M1.8 6.4 L1.7 5.7 C1.4 3.5 4.0 2.2 7.2 2.0 L14.1 1.5 Q14.9 1.4 14.9 2.2 L14.8 2.9 C14.6 5.2 11.9 6.6 8.6 6.8 L2.6 7.2 Q1.9 7.2 1.8 6.4 Z"
+        fill="url(#b16-leaf)"/>
+</svg>

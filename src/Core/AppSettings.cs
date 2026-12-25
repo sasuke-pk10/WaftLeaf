@@ -1,0 +1,85 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace WaftLeaf.Core;
+
+public enum HotkeyAction { NewNote, Board, ToggleAll, LastNote, NextNote, Hide, Peel }
+
+public static class HotkeyActionExtensions
+{
+    /// <summary>どのアプリを使っていても効くか。そうでないものは、付箋に書いている間だけ効く。</summary>
+    public static bool IsGlobal(this HotkeyAction a) => a is HotkeyAction.NewNote or HotkeyAction.Board or HotkeyAction.ToggleAll or HotkeyAction.LastNote;
+}
+
+public enum TrashRetention { OneHour, TwelveHours, OneDay, SevenDays }
+
+public enum PaperBrightness { FollowSystem, Light, Dark }
+
+public static class TrashRetentionExtensions
+{
+    public static TimeSpan ToTimeSpan(this TrashRetention r) => r switch
+    {
+        TrashRetention.OneHour => TimeSpan.FromHours(1),
+        TrashRetention.OneDay => TimeSpan.FromDays(1),
+        TrashRetention.SevenDays => TimeSpan.FromDays(7),
+        _ => TimeSpan.FromHours(12),
+    };
+}
+
+public sealed class AppSettings
+{
+    public static readonly IReadOnlyDictionary<HotkeyAction, Hotkey> DefaultHotkeys = new Dictionary<HotkeyAction, Hotkey>
+    {
+        [HotkeyAction.NewNote] = new(KeyMods.Alt | KeyMods.Shift, 'S'),
+        [HotkeyAction.Board] = new(KeyMods.Alt | KeyMods.Shift, 'W'),
+        [HotkeyAction.ToggleAll] = new(KeyMods.Alt | KeyMods.Shift, 'Q'),
+        [HotkeyAction.LastNote] = new(KeyMods.Alt | KeyMods.Shift, 'Z'),
+        [HotkeyAction.NextNote] = new(KeyMods.Ctrl, Hotkey.Tab),
+        [HotkeyAction.Hide] = new(KeyMods.Ctrl, 'W'),
+        [HotkeyAction.Peel] = new(KeyMods.Ctrl, 'D'),
+    };
+
+    public Dictionary<HotkeyAction, Hotkey> Hotkeys { get; } = new(DefaultHotkeys);
+    public TrashRetention TrashRetention { get; set; } = TrashRetention.TwelveHours;
+    public bool CheckUpdates { get; set; } = true;
+    public PaperBrightness Brightness { get; set; } = PaperBrightness.FollowSystem;
+    public string? LastPaper { get; set; }
+}
+
+public sealed class SettingsFile(string directory)
+{
+    readonly string _path = Path.Combine(directory, "settings.json");
+
+    /// <summary>項目ごとに読む。1つが読めなくても、ほかの設定は生かす。</summary>
+    public AppSettings Load()
+    {
+        var s = new AppSettings();
+        if (!File.Exists(_path)) return s;
+        JsonObject? root;
+        try { root = JsonNode.Parse(File.ReadAllBytes(_path)) as JsonObject; }
+        catch (JsonException) { return s; }
+
+        if (Enum.TryParse<TrashRetention>(Text(root, "trashRetention"), out var r) && Enum.IsDefined(r)) s.TrashRetention = r;
+        if (bool.TryParse(Text(root, "checkUpdates"), out var c)) s.CheckUpdates = c;
+        if (Enum.TryParse<PaperBrightness>(Text(root, "brightness"), out var b) && Enum.IsDefined(b)) s.Brightness = b;
+        s.LastPaper = Text(root, "lastPaper");
+        foreach (var action in Enum.GetValues<HotkeyAction>())
+            if (Hotkey.Parse(Text(root?["hotkeys"] as JsonObject, action.ToString())) is { } key && key.Fits(action)) s.Hotkeys[action] = key;
+        return s;
+    }
+
+    public void Save(AppSettings s)
+    {
+        Directory.CreateDirectory(directory);
+        AtomicFile.Write(_path, JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            TrashRetention = s.TrashRetention.ToString(),
+            s.CheckUpdates,
+            Brightness = s.Brightness.ToString(),
+            s.LastPaper,
+            Hotkeys = s.Hotkeys.ToDictionary(p => p.Key.ToString(), p => p.Value.ToString()),
+        }, Json.Options));
+    }
+
+    static string? Text(JsonObject? o, string key) => (o?[key] as JsonValue)?.ToString();
+}

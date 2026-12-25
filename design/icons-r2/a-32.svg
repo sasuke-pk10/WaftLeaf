@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="WaftLeaf Icon Proposal A 32px">
+  <defs>
+    <linearGradient id="a32-base" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#3B7A58"/>
+      <stop offset="100%" stop-color="#2F694A"/>
+    </linearGradient>
+    <linearGradient id="a32-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#52926E"/>
+      <stop offset="100%" stop-color="#3C7C59"/>
+    </linearGradient>
+    <linearGradient id="a32-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="a32-pad-clip">
+      <path d="M7 15.5 A8.5 8.5 0 0 1 15.5 7 L27.5 7 A1.5 1.5 0 0 1 29 8.5 L29 19 A8.5 8.5 0 0 1 20.5 27.5 L8.5 27.5 A1.5 1.5 0 0 1 7 26 Z"/>
+    </clipPath>
+    <filter id="a32-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="0.85"/>
+    </filter>
+  </defs>
+
+  <path d="M7 15.5 A8.5 8.5 0 0 1 15.5 7 L27.5 7 A1.5 1.5 0 0 1 29 8.5 L29 20.5 A8.5 8.5 0 0 1 20.5 29 L8.5 29 A1.5 1.5 0 0 1 7 27.5 Z"
+        fill="url(#a32-base)"/>
+  <path d="M7 15.5 A8.5 8.5 0 0 1 15.5 7 L27.5 7 A1.5 1.5 0 0 1 29 8.5 L29 19 A8.5 8.5 0 0 1 20.5 27.5 L8.5 27.5 A1.5 1.5 0 0 1 7 26 Z"
+        fill="url(#a32-pad)"/>
+
+  <g clip-path="url(#a32-pad-clip)">
+    <path d="M4.0 20.2 L2.8 11.4 C2.1 6.4 5.8 3.6 10.8 3.3 L19.1 2.7 Q20.5 2.6 20.6 4.0 C20.7 6.8 20.6 9.5 19.9 12.4 C19.0 16.3 16.5 20.4 12.4 20.8 L5.4 21.3 Q4.2 21.4 4.0 20.2 Z"
+          transform="translate(1.2 2.0)" fill="#163624" opacity="0.30" filter="url(#a32-shadow)"/>
+  </g>
+
+  <path d="M4.0 20.2 L2.8 11.4 C2.1 6.4 5.8 3.6 10.8 3.3 L19.1 2.7 Q20.5 2.6 20.6 4.0 C20.7 6.8 20.6 9.5 19.9 12.4 C19.0 16.3 16.5 20.4 12.4 20.8 L5.4 21.3 Q4.2 21.4 4.0 20.2 Z"
+        fill="url(#a32-top)"/>
+</svg>

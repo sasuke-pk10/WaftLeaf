@@ -1,0 +1,238 @@
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using WaftLeaf.App.Paper;
+using WaftLeaf.Core;
+
+namespace WaftLeaf.App.Notes;
+
+public partial class NoteWindow : Window
+{
+    public const double MinPaperWidth = 180, MinPaperHeight = 120;
+    static readonly TimeSpan LiftTime = TimeSpan.FromMilliseconds(230);
+
+    readonly Desk _desk;
+    readonly Guid _id;
+    PaperKind _kind;
+    PaperTone _tone;
+    PaperSprite? _lifted;
+    bool _confirming, _ready;
+
+    public NoteWindow(Desk desk, Note note)
+    {
+        (_desk, _id) = (desk, note.Id);
+        _kind = Papers.Get(note.Paper);
+        _tone = _kind.Tone(desk.IsDark);
+        InitializeComponent();
+        desk.Platform.MakeNote(this);
+
+        var frame = ShadeSize;
+        (MinWidth, MinHeight) = (MinPaperWidth + frame.Width, MinPaperHeight + frame.Height);
+        (Width, Height) = (note.Place.Width + frame.Width, note.Place.Height + frame.Height);
+        Position = new(note.Place.X, note.Place.Y);
+        Editor.Text = note.Text;
+        BuildSwatches();
+        ApplyPaper();
+        ApplyHotkeys();
+
+        Editor.TextChanged += (_, _) =>
+        {
+            ApplyWord();
+            if (_ready) _desk.SetText(_id, Editor.Text ?? "");
+        };
+        ApplyWord();
+        HideButton.Click += (_, _) => _desk.Hide(_id);
+        PeelButton.Click += (_, _) => AskPeel();
+        ConfirmYes.Click += (_, _) => _desk.Peel(_id);
+        ConfirmNo.Click += (_, _) => CancelPeel();
+        Handle.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e); };
+        Grip.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginResizeDrag(WindowEdge.SouthEast, e); };
+        AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+        PositionChanged += (_, _) => SavePlace();
+        Paper.SizeChanged += (_, _) =>
+        {
+            ApplyShape();
+            Hint.IsVisible = Paper.Bounds.Width >= 230;
+            SavePlace();
+        };
+        Activated += (_, _) => { Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
+        Deactivated += (_, _) => { Classes.Remove("writing"); _desk.SaveNow(); _desk.OnWritingChanged(); };
+        Opened += (_, _) => { _ready = true; Editor.CaretIndex = Editor.Text?.Length ?? 0; Editor.Focus(); };
+    }
+
+    public Guid NoteId => _id;
+    public bool IsConfirming => _confirming;
+
+    Size ShadeSize => new(Root.Margin.Left + Root.Margin.Right, Root.Margin.Top + Root.Margin.Bottom);
+
+    /// <summary>紙の左上（画面の物理ピクセル）。影の余白は含まない。</summary>
+    public PixelPoint PaperOrigin => Position + new PixelVector((int)Math.Round(Root.Margin.Left * RenderScaling), (int)Math.Round(Root.Margin.Top * RenderScaling));
+
+    /// <summary>演出の間だけ本物を見えなくする。入力は受け続ける。</summary>
+    public bool ShowsPaper { set => Root.Opacity = value ? 1 : 0; }
+
+    /// <summary>いまの見た目を写し取る。確認中なら、葉先が持ち上がった状態から続けられる絵を渡す。</summary>
+    public PaperSprite TakeSprite()
+    {
+        if (_lifted is { } lifted)
+        {
+            _lifted = null;
+            return lifted;
+        }
+        return Capture();
+    }
+
+    PaperSprite Capture()
+    {
+        // 操作の部品は紙に印刷されていないので、写し取る間だけ外す
+        Control[] fittings = [Tools, Rib, Hint];
+        foreach (var c in fittings) c.IsVisible = false;
+        try { return PaperSprite.Capture(Paper, RenderScaling, Sheet.CornerRadius, _tone.Back); }
+        finally { foreach (var c in fittings) c.IsVisible = true; }
+    }
+
+    public void Write(string text)
+    {
+        Editor.Text = text;
+        Editor.CaretIndex = text.Length;
+    }
+
+    public void SetPaper(string key)
+    {
+        _kind = Papers.Get(key);
+        ApplyPaper();
+    }
+
+    public void AskPeel()
+    {
+        if (_confirming || IsComposing) return;
+        _confirming = true;
+        ConfirmNote.IsVisible = Paper.Bounds.Height >= 150;
+        ConfirmNote.Text = $"{_desk.RetentionText}はゴミ箱に残り、元に戻せます";
+        _lifted = Capture();
+        Paper.Opacity = 0;
+        Shade.IsVisible = false;
+        Lift.IsVisible = true;
+        Confirm.IsVisible = true;
+        ConfirmYes.Focus();
+        AnimateLift(0, Motion.Lifted.Lifted);
+    }
+
+    public void CancelPeel()
+    {
+        if (!_confirming) return;
+        _confirming = false;
+        Confirm.IsVisible = false;
+        AnimateLift(Motion.Lifted.Lifted, 0, () =>
+        {
+            Paper.Opacity = 1;
+            Shade.IsVisible = true;
+            Lift.IsVisible = false;
+            Lift.Set(null, default);
+            _lifted?.Dispose();
+            _lifted = null;
+        });
+        Editor.Focus();
+    }
+
+    void AnimateLift(float from, float to, Action? done = null)
+    {
+        var sprite = _lifted;
+        var clock = Stopwatch.StartNew();
+        void Step(TimeSpan _)
+        {
+            if (sprite is null || !ReferenceEquals(sprite, _lifted) || _confirming != to > 0) return;
+            var t = _desk.Platform.ReduceMotion ? 1 : Math.Min(1, clock.Elapsed / LiftTime);
+            // 行き過ぎてから戻る、葉先のしなり
+            var e = to > from ? 1 + 2.1 * Math.Pow(t - 1, 3) + 1.1 * Math.Pow(t - 1, 2) : 1 - Math.Pow(1 - t, 3);
+            Lift.Set(sprite, Motion.Lifted with { Lifted = (float)(from + (to - from) * e) });
+            if (t < 1) RequestAnimationFrame(Step);
+            else done?.Invoke();
+        }
+        Step(default);
+    }
+
+    // 変換を確定する Enter を「剥がす」と取り違えないよう、変換中は確認を開かない。
+    bool IsComposing => Editor.GetVisualDescendants().OfType<TextPresenter>().Any(p => !string.IsNullOrEmpty(p.PreeditText));
+
+    void OnKey(object? sender, KeyEventArgs e)
+    {
+        if (_confirming)
+        {
+            if (e.Key == Key.Enter) _desk.Peel(_id);
+            else if (e.Key == Key.Escape) CancelPeel();
+            else if (e.Key is Key.Tab or Key.Left or Key.Right or Key.Space) return;
+            e.Handled = true;
+            return;
+        }
+        if (KeyMap.ToHotkey(e) is not { } pressed) return;
+        var keys = _desk.Settings.Hotkeys;
+        var next = keys[HotkeyAction.NextNote];
+        if (pressed == keys[HotkeyAction.Hide]) _desk.Hide(_id);
+        else if (pressed == keys[HotkeyAction.Peel]) AskPeel();
+        else if (pressed == next) _desk.FocusNext(_id, false);
+        else if (pressed == next with { Mods = next.Mods ^ KeyMods.Shift }) _desk.FocusNext(_id, true);
+        else return;
+        e.Handled = true;
+    }
+
+    void SavePlace()
+    {
+        if (_ready) _desk.SetPlace(_id, new(Position.X, Position.Y, Paper.Bounds.Width, Paper.Bounds.Height));
+    }
+
+    void BuildSwatches()
+    {
+        foreach (var kind in Papers.All)
+        {
+            var dot = new Button { Classes = { "swatch" }, Focusable = false, Tag = kind };
+            ToolTip.SetTip(dot, kind.Name);
+            Avalonia.Automation.AutomationProperties.SetName(dot, $"紙の色: {kind.Name}");
+            dot.Click += (_, _) => _desk.SetPaper(_id, kind.Key);
+            Swatches.Children.Add(dot);
+        }
+    }
+
+    public void ApplyHotkeys()
+    {
+        var keys = _desk.Settings.Hotkeys;
+        ToolTip.SetTip(HideButton, $"隠す ({keys[HotkeyAction.Hide]})");
+        ToolTip.SetTip(PeelButton, $"剥がす ({keys[HotkeyAction.Peel]})");
+        Hint.Text = $"{keys[HotkeyAction.Hide]} 隠す · {keys[HotkeyAction.Peel]} 剥がす";
+    }
+
+    public void ApplyPaper()
+    {
+        _tone = _kind.Tone(_desk.IsDark);
+        RequestedThemeVariant = _desk.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
+        Sheet.Background = new SolidColorBrush(_tone.Front);
+        Sheet.BorderBrush = new SolidColorBrush(_tone.Edge);
+        Resources["Ink"] = new SolidColorBrush(_tone.Ink);
+        Resources["Faint"] = new SolidColorBrush(_tone.Faint);
+        Resources["Rib"] = new SolidColorBrush(_tone.Rib);
+        foreach (var dot in Swatches.Children.OfType<Button>())
+        {
+            var kind = (PaperKind)dot.Tag!;
+            dot.Background = new SolidColorBrush(kind.Tone(_desk.IsDark).Front);
+            dot.BorderBrush = new SolidColorBrush(kind.Tone(_desk.IsDark).Edge);
+            dot.Classes.Set("chosen", kind == _kind);
+        }
+        ApplyShape();
+    }
+
+    // 1語だけの付箋は、離れていても読めるよう大きく見せる。書いている間に大きさが変わると邪魔なので、離れてから変える
+    void ApplyWord() => Editor.Classes.Set("word", NoteText.IsWord(Editor.Text ?? ""));
+
+    void ApplyShape()
+    {
+        var corners = LeafShape.For(Paper.Bounds.Width, Paper.Bounds.Height);
+        Sheet.CornerRadius = Shade.CornerRadius = corners;
+        Shade.BoxShadow = BoxShadows.Parse(_desk.IsDark ? "0 1 3 0 #66000000, 0 4 10 0 #59000000" : "0 1 3 0 #331A241E, 0 4 10 0 #2B1A241E");
+    }
+}

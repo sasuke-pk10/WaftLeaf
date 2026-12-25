@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1.0">
+<title>WaftLeaf — Proposal B: 設計室のトレーシング付箋と仮留めテープ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'IBM Plex Sans JP', 'Yu Gothic UI', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+
+    /* Vellum Sheet Surfaces */
+    --sheet-white: #F7F9FB;
+    --sheet-blueprint: #EBF3FA;
+    --sheet-mint: #EBF4EF;
+    --sheet-graphite: #1E252E;
+
+    /* Ink */
+    --ink-dark: #0F1720;
+    --ink-sub: #465363;
+    --ink-light: #EDF2F7;
+    --ink-light-sub: #A5B4C5;
+
+    /* Drafting Tape & Signal Accents */
+    --tape-cobalt: #1959A8;
+    --tape-ochre: #BA7B12;
+    --tape-pine: #1B7052;
+    --tape-slate: #4B5B6E;
+    --signal-peel: #B83227;
+
+    /* Instrument Chrome */
+    --chrome-bg: #171E27;
+    --chrome-panel: #1F2834;
+    --chrome-border: #324052;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink-dark);
+    -webkit-font-smoothing: antialiased;
+    background: #131922;
+  }
+
+  .desktop {
+    position: relative;
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    background: #131922;
+  }
+
+  .wallpaper-svg {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 1000px;
+    pointer-events: none;
+  }
+
+  /* Ambient Background App: Bright Light-Mode Spec Document (proves crisp visibility on BOTH light window & dark desktop) */
+  .bg-doc {
+    position: absolute;
+    left: 332px;
+    top: 22px;
+    width: 1054px;
+    height: 892px;
+    background: #F4F6F9;
+    border: 1px solid #C5D0DC;
+    border-radius: 6px;
+    box-shadow: 0 26px 56px rgba(4, 8, 14, 0.55);
+    overflow: hidden;
+    z-index: 2;
+  }
+  .bg-doc-top {
+    height: 38px;
+    background: #E8EDF3;
+    border-bottom: 1px solid #CFD8E3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    font-size: 12px;
+    color: #4D5B6B;
+  }
+  .bg-doc-url {
+    background: #FFFFFF;
+    border: 1px solid #CED7E2;
+    border-radius: 4px;
+    padding: 4px 14px;
+    width: 440px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #5C6B7D;
+  }
+  .bg-doc-body {
+    padding: 36px 58px;
+    color: #4A596A;
+    opacity: 0.65;
+  }
+  .bg-doc-h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1F2D3D;
+    margin-bottom: 12px;
+  }
+  .bg-doc-p {
+    font-size: 13px;
+    line-height: 1.9;
+    margin-bottom: 16px;
+    max-width: 720px;
+  }
+  .bg-doc-table {
+    width: 680px;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 12px;
+  }
+  .bg-doc-table th, .bg-doc-table td {
+    border: 1px solid #CFD8E3;
+    padding: 8px 12px;
+    text-align: left;
+  }
+  .bg-doc-table th {
+    background: #E9EEF5;
+    color: #2A3A4C;
+  }
+
+  /* ============================================================
+     MANAGEMENT WINDOW (2-Column Architectural Flat-File Cabinet)
+     ============================================================ */
+  .manager-window {
+    position: absolute;
+    left: 36px;
+    top: 36px;
+    width: 626px;
+    height: 650px;
+    background: var(--sheet-white);
+    border: 1px solid #52677F;
+    border-radius: 3px;
+    box-shadow:
+      0 26px 56px rgba(4, 9, 16, 0.56),
+      0 2px 8px rgba(4, 9, 16, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 12;
+  }
+
+  .mw-header {
+    background: var(--chrome-bg);
+    color: var(--ink-light);
+    padding: 10px 14px 0 14px;
+    border-bottom: 2px solid var(--tape-cobalt);
+  }
+
+  .mw-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .mw-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .mw-brand-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .mw-brand-code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #8CA3BC;
+    border: 1px solid #304156;
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  .mw-win-btns {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: #8FA3B8;
+  }
+
+  .mw-mode-bar {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .mw-tabs {
+    display: flex;
+    gap: 2px;
+  }
+
+  .mw-tab {
+    padding: 7px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #9FB2C6;
+    background: #212B37;
+    border-top-left-radius: 2px;
+    border-top-right-radius: 2px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mw-tab.active {
+    background: var(--tape-cobalt);
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  .mw-tab-num {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.85;
+  }
+
+  .mw-shortcut-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #8FA3B8;
+    padding-bottom: 7px;
+  }
+
+  /* 2-Column Split Interior */
+  .mw-columns {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+
+  /* Left Column: Search + Active Notes List */
+  .mw-col-main {
+    width: 374px;
+    background: var(--sheet-white);
+    border-right: 1px solid #D1DBE6;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mw-search-row {
+    padding: 10px 12px;
+    border-bottom: 1px solid #D9E2EC;
+    display: flex;
+    gap: 8px;
+  }
+
+  .mw-search-box {
+    flex: 1;
+    height: 30px;
+    background: #FFFFFF;
+    border: 1px solid #BDCAD8;
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 9px;
+    font-size: 12px;
+    color: var(--ink-sub);
+  }
+
+  .mw-new-btn {
+    height: 30px;
+    padding: 0 10px;
+    background: var(--tape-cobalt);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .mw-notes-list {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+  }
+
+  .mw-sheet-item {
+    background: #FFFFFF;
+    border: 1px solid #CFD9E4;
+    border-radius: 2px;
+    padding: 8px 10px 8px 12px;
+    position: relative;
+  }
+
+  .mw-sheet-item.editing {
+    border-color: var(--tape-cobalt);
+    background: #F2F7FC;
+  }
+
+  .mw-sheet-item.hidden-note {
+    background: #F3F6F9;
+    border-style: dashed;
+  }
+
+  .mw-sheet-tape-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+  }
+
+  .mw-sheet-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 3px;
+  }
+
+  .mw-sheet-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mw-sheet-title.empty {
+    color: var(--ink-sub);
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .mw-state-pill {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .mw-state-pill.on { background: #E3F2EB; color: #14593F; }
+  .mw-state-pill.edit { background: #DDEBF8; color: #124A8D; }
+  .mw-state-pill.off { background: #E6ECF2; color: #4A596A; }
+
+  .mw-sheet-snippet {
+    font-size: 11px;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mw-sheet-meta {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #546476;
+  }
+
+  .mw-shortcut-strip {
+    margin-top: auto;
+    padding: 8px 12px;
+    background: #ECF1F6;
+    border-top: 1px solid #D1DBE6;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  .mw-shortcut-strip code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--ink-dark);
+    background: #FFFFFF;
+    border: 1px solid #C5D1DF;
+    padding: 0 4px;
+    border-radius: 2px;
+    margin-right: 4px;
+  }
+
+  /* Right Column: Docked Trash + Quick Settings */
+  .mw-col-side {
+    flex: 1;
+    background: #EEF3F8;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mw-side-block {
+    padding: 12px;
+    border-bottom: 1px solid #D1DBE6;
+  }
+
+  .mw-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .mw-side-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    letter-spacing: 0.02em;
+  }
+
+  .mw-side-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-sub);
+  }
+
+  .mw-trash-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD6E2;
+    border-radius: 2px;
+    padding: 8px 9px;
+    margin-bottom: 7px;
+  }
+
+  .mw-trash-card:last-child {
+    margin-bottom: 0;
+  }
+
+  .mw-trash-snippet {
+    font-size: 11.5px;
+    color: var(--ink-dark);
+    margin-bottom: 6px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .mw-trash-bar {
+    height: 3px;
+    background: #E2E9F0;
+    border-radius: 1px;
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+
+  .mw-trash-fill {
+    height: 100%;
+    background: var(--tape-cobalt);
+  }
+
+  .mw-trash-fill.low {
+    background: var(--signal-peel);
+  }
+
+  .mw-trash-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mw-trash-time {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #364759;
+  }
+
+  .mw-trash-time.urgent {
+    color: var(--signal-peel);
+  }
+
+  .mw-restore-btn {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--tape-cobalt);
+    background: #EDF4FC;
+    border: 1px solid rgba(25, 89, 168, 0.35);
+    border-radius: 2px;
+    padding: 2px 7px;
+  }
+
+  /* Settings block inside Right Column */
+  .mw-settings-block {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+
+  .mw-set-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-dark);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .mw-ret-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+
+  .mw-ret-opt {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 4px 0;
+    background: #FFFFFF;
+    border: 1px solid #C5D1DF;
+    border-radius: 2px;
+    color: var(--ink-sub);
+  }
+
+  .mw-ret-opt.active {
+    background: var(--chrome-bg);
+    color: #FFFFFF;
+    border-color: var(--chrome-bg);
+    font-weight: 600;
+  }
+
+  .mw-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--ink-dark);
+  }
+
+  .mw-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--tape-pine);
+  }
+
+  .mw-switch-track {
+    width: 28px;
+    height: 14px;
+    background: var(--tape-pine);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .mw-switch-track::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 10px;
+    height: 10px;
+    background: #FFFFFF;
+    border-radius: 1px;
+  }
+
+  .mw-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .mw-side-btn {
+    height: 29px;
+    background: #FFFFFF;
+    border: 1px solid #B5C3D2;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-dark);
+  }
+
+  /* ============================================================
+     DRAFTING VELLUM STICKY NOTES (製図付箋 + 仮留めテープ)
+     ============================================================ */
+  .vellum-wrap {
+    position: absolute;
+    z-index: 22;
+  }
+
+  .vellum-tape {
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    width: 74px;
+    height: 18px;
+    z-index: 5;
+    border-radius: 1px;
+    /* Crisp diagonal drafting-tape hatch (Skia-compatible linear pattern, no blur) */
+    background-image: repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 3px,
+      transparent 3px,
+      transparent 7px
+    );
+    box-shadow: 0 2px 4px rgba(5, 10, 18, 0.25);
+  }
+
+  .vellum {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 2px;
+    border: 1px solid #96A9BC;
+    box-shadow:
+      0 18px 34px rgba(5, 10, 18, 0.42),
+      0 2px 6px rgba(5, 10, 18, 0.26);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* --- NOTE 1: Hover + Controls + Long 200+ char bullet note --- */
+  .b-note-hover {
+    left: 690px;
+    top: 44px;
+    width: 326px;
+    height: 344px;
+    z-index: 25;
+  }
+
+  .b-note-hover .vellum {
+    background: var(--sheet-white);
+    color: var(--ink-dark);
+  }
+
+  .b-note-hover .vellum-tape {
+    background-color: var(--tape-cobalt);
+    transform: rotate(-2deg);
+  }
+
+  .v-hover-bar {
+    height: 36px;
+    background: #E9EFF6;
+    border-bottom: 1px solid #CAD6E2;
+    padding: 0 10px 0 104px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .v-swatches {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .v-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 1px;
+    border: 1px solid rgba(15, 23, 32, 0.3);
+  }
+
+  .v-swatch.active {
+    outline: 2px solid var(--ink-dark);
+    outline-offset: 1px;
+  }
+
+  .v-acts {
+    display: flex;
+    gap: 4px;
+  }
+
+  .v-act-btn {
+    height: 23px;
+    padding: 0 7px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-dark);
+    background: #FFFFFF;
+    border: 1px solid #B3C2D2;
+    border-radius: 2px;
+  }
+
+  .v-act-btn.danger {
+    color: var(--signal-peel);
+    border-color: rgba(184, 50, 39, 0.45);
+    background: #FDF1F0;
+  }
+
+  .v-body {
+    padding: 14px 18px 14px 16px;
+    font-size: 13px;
+    line-height: 1.66;
+    flex: 1;
+    position: relative;
+  }
+
+  .v-title {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: var(--ink-dark);
+  }
+
+  .v-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .v-list li {
+    padding-left: 14px;
+    position: relative;
+    font-size: 12.5px;
+    line-height: 1.58;
+  }
+
+  .v-list li::before {
+    content: "▪";
+    position: absolute;
+    left: 0;
+    color: var(--tape-cobalt);
+    font-size: 10px;
+    top: 2px;
+  }
+
+  .v-scroll-rail {
+    position: absolute;
+    right: 6px;
+    top: 46px;
+    bottom: 14px;
+    width: 3px;
+    background: #DCE4EE;
+  }
+
+  .v-scroll-thumb {
+    width: 100%;
+    height: 114px;
+    background: #7A90A8;
+  }
+
+  /* --- NOTE 2: Editing (入力中 — Crop marks & subtle dot-grid) --- */
+  .b-note-editing {
+    left: 1046px;
+    top: 48px;
+    width: 304px;
+    height: 248px;
+    z-index: 26;
+  }
+
+  .b-note-editing .vellum {
+    background-color: var(--sheet-blueprint);
+    background-image: radial-gradient(rgba(25, 89, 168, 0.22) 1px, transparent 1px);
+    background-size: 16px 16px;
+    border: 1.5px solid var(--tape-cobalt);
+    color: #0D2033;
+  }
+
+  .b-note-editing .vellum-tape {
+    background-color: var(--tape-pine);
+    transform: rotate(1.5deg);
+    left: 24px;
+  }
+
+  /* Registration crop marks (トンボ) visible ONLY during editing */
+  .crop {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-color: var(--tape-cobalt);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .crop.tl { top: 6px; left: 6px; border-width: 1.5px 0 0 1.5px; }
+  .crop.tr { top: 6px; right: 6px; border-width: 1.5px 1.5px 0 0; }
+  .crop.bl { bottom: 32px; left: 6px; border-width: 0 0 1.5px 1.5px; }
+  .crop.br { bottom: 32px; right: 6px; border-width: 0 1.5px 1.5px 0; }
+
+  .b-caret {
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    background: var(--tape-cobalt);
+    vertical-align: -2px;
+    margin-left: 1px;
+  }
+
+  .v-edit-bar {
+    height: 28px;
+    background: #DCEAF7;
+    border-top: 1px solid #BBD1E8;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #16447D;
+  }
+
+  /* --- NOTE 3: Normal 1-Word Dark Graphite Sheet (通常・1語だけ・黒鉛フィルム) --- */
+  .b-note-single {
+    left: 44px;
+    top: 734px;
+    width: 234px;
+    height: 132px;
+    z-index: 24;
+  }
+
+  .b-note-single .vellum {
+    background: var(--sheet-graphite);
+    color: var(--ink-light);
+    border: 1px solid #4E6178;
+    box-shadow:
+      0 18px 34px rgba(2, 6, 12, 0.56),
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  }
+
+  .b-note-single .vellum-tape {
+    background-color: var(--tape-ochre);
+    left: 78px;
+    transform: rotate(-1.5deg);
+  }
+
+  .b-note-single .v-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 22px;
+  }
+
+  .single-word {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink-light);
+  }
+
+  .single-coord {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-light-sub);
+    align-self: flex-end;
+  }
+
+  /* --- NOTE 4: Confirm Peel (剥がす確認 — Top-Left tape & corner lifted, inline confirm inside sheet) --- */
+  .b-note-confirm {
+    left: 690px;
+    top: 416px;
+    width: 318px;
+    height: 254px;
+    z-index: 27;
+  }
+
+  .b-confirm-sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 18px 28px rgba(4, 9, 16, 0.45));
+  }
+
+  .b-confirm-body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--sheet-mint);
+    color: #0E281D;
+    border: 1px solid #88A89A;
+    border-radius: 2px;
+    /* Top-left diagonal peel cut matching SVG flap */
+    clip-path: polygon(74px 0, 100% 0, 100% 100%, 0 100%, 0 74px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 16px 14px 16px;
+  }
+
+  .b-confirm-oldtext {
+    padding-left: 64px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: rgba(14, 40, 29, 0.56);
+  }
+
+  .b-confirm-box {
+    background: #FFFFFF;
+    border: 1px solid rgba(184, 50, 39, 0.45);
+    border-left: 3px solid var(--signal-peel);
+    border-radius: 2px;
+    padding: 11px 12px;
+  }
+
+  .b-confirm-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    margin-bottom: 3px;
+  }
+
+  .b-confirm-sub {
+    font-size: 10.5px;
+    color: var(--ink-sub);
+    margin-bottom: 10px;
+  }
+
+  .b-confirm-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .b-btn-peel {
+    flex: 1;
+    height: 29px;
+    background: var(--signal-peel);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .b-btn-cancel {
+    flex: 1;
+    height: 29px;
+    background: #F4F7FA;
+    color: var(--ink-dark);
+    border: 1px solid #B5C4D4;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .b-kcap {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  .b-kcap.w { background: rgba(255, 255, 255, 0.22); }
+  .b-kcap.d { background: #E3EAF2; color: #223040; }
+
+  .b-confirm-fold-svg {
+    position: absolute;
+    top: -12px;
+    left: -10px;
+    width: 112px;
+    height: 112px;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  /* --- NOTE 5: Mid-Peel (剥がれる途中 — Geometric diagonal peel from top-left tape) --- */
+  .b-note-midpeel {
+    position: absolute;
+    left: 1040px;
+    top: 322px;
+    width: 334px;
+    height: 326px;
+    z-index: 28;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     UPDATE NOTIFICATION (更新のお知らせ — 付箋の仲間)
+     ============================================================ */
+  .b-update-leaf {
+    position: absolute;
+    left: 984px;
+    top: 710px;
+    width: 324px;
+    height: 196px;
+    z-index: 30;
+  }
+
+  .b-update-leaf .vellum {
+    background: var(--sheet-white);
+    border: 1px solid #7492B3;
+  }
+
+  .b-update-leaf .vellum-tape {
+    left: 20px;
+    width: 96px;
+    background-color: var(--tape-cobalt);
+    transform: rotate(-1.2deg);
+  }
+
+  .b-upd-inner {
+    padding: 18px 16px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  .b-upd-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .b-upd-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--tape-cobalt);
+    background: #E5F0FB;
+    border: 1px solid rgba(25, 89, 168, 0.28);
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+
+  .b-upd-ver {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .b-upd-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    margin-bottom: 4px;
+  }
+
+  .b-upd-copy {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #364556;
+  }
+
+  .b-upd-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .b-upd-primary {
+    height: 30px;
+    padding: 0 13px;
+    background: var(--tape-cobalt);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .b-upd-ghost {
+    height: 30px;
+    padding: 0 12px;
+    background: #FFFFFF;
+    color: var(--ink-dark);
+    border: 1px solid #B5C4D4;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+
+  /* ============================================================
+     TRAY RIGHT-CLICK MENU (Dark Instrument Menu matching dark taskbar)
+     ============================================================ */
+  .b-tray-menu {
+    position: absolute;
+    left: 1338px;
+    top: 660px;
+    width: 238px;
+    background: #1B232E;
+    color: var(--ink-light);
+    border: 1px solid #3C4D63;
+    border-top: 3px solid var(--tape-cobalt);
+    border-radius: 3px;
+    box-shadow: 0 22px 44px rgba(2, 6, 12, 0.62);
+    padding: 6px 0;
+    z-index: 40;
+  }
+
+  .b-tray-head {
+    padding: 5px 14px 7px 14px;
+    border-bottom: 1px solid #2C394A;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #93A7BC;
+  }
+
+  .b-tray-head strong {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: #FFFFFF;
+  }
+
+  .b-tray-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 14px;
+    font-size: 12px;
+    color: #E3EBF4;
+  }
+
+  .b-tray-item.active {
+    background: #25384F;
+    color: #FFFFFF;
+    font-weight: 600;
+  }
+
+  .b-tray-item.danger {
+    color: #F49E96;
+  }
+
+  .b-tray-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .b-tray-kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #90A5BC;
+  }
+
+  .b-tray-item.active .b-tray-kbd {
+    color: #C7DFF9;
+  }
+
+  .b-tray-div {
+    height: 1px;
+    background: #2C394A;
+    margin: 4px 10px;
+  }
+
+  /* ============================================================
+     WINDOWS 11 DARK TASKBAR (height 48px)
+     ============================================================ */
+  .taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    background: #161C24;
+    border-top: 1px solid #2A3544;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 50;
+    color: #DCE5F0;
+  }
+
+  .tb-left {
+    width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #9FB1C5;
+  }
+
+  .tb-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tb-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .tb-icon.active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .tb-icon.active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 16px;
+    height: 2.5px;
+    background: #5FA0EA;
+  }
+
+  .tb-right {
+    width: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    color: #E2EAF2;
+  }
+
+  .tb-tray-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FFFFFF;
+  }
+
+  .tb-tray-btn.active {
+    background: #273B53;
+    outline: 1px solid #5B90CC;
+  }
+
+  .tb-clock {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: #DCE5F0;
+    padding-left: 4px;
+  }
+
+  .cursor-pointer {
+    position: absolute;
+    left: 994px;
+    top: 70px;
+    z-index: 45;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="desktop">
+  <!-- Dark Architectural Drafting-Board Wallpaper (pure SVG) -->
+  <svg class="wallpaper-svg" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="b-wp-glow" cx="76%" cy="24%" r="65%">
+        <stop offset="0%" stop-color="#1E2C3E"/>
+        <stop offset="60%" stop-color="#141B25"/>
+        <stop offset="100%" stop-color="#0E131B"/>
+      </radialGradient>
+      <pattern id="b-wp-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M48 0 L0 0 0 48" fill="none" stroke="#31455E" stroke-opacity="0.22" stroke-width="1"/>
+      </pattern>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#b-wp-glow)"/>
+    <rect width="1600" height="1000" fill="url(#b-wp-grid)"/>
+    <!-- Subtle right-edge drafting scale ruler ticks -->
+    <g stroke="#4E6885" stroke-opacity="0.32" stroke-width="1">
+      <line x1="1580" y1="0" x2="1580" y2="952"/>
+      <line x1="1568" y1="96" x2="1580" y2="96"/>
+      <line x1="1573" y1="144" x2="1580" y2="144"/>
+      <line x1="1568" y1="192" x2="1580" y2="192"/>
+      <line x1="1573" y1="240" x2="1580" y2="240"/>
+      <line x1="1568" y1="288" x2="1580" y2="288"/>
+      <line x1="1573" y1="336" x2="1580" y2="336"/>
+      <line x1="1568" y1="384" x2="1580" y2="384"/>
+      <line x1="1573" y1="432" x2="1580" y2="432"/>
+      <line x1="1568" y1="480" x2="1580" y2="480"/>
+    </g>
+    <!-- Subtle architectural diagonal reference line -->
+    <line x1="1260" y1="0" x2="1600" y2="340" stroke="#3B5470" stroke-opacity="0.25" stroke-width="1"/>
+  </svg>
+
+  <!-- Ambient Bright-Mode Document Window behind WaftLeaf -->
+  <div class="bg-doc">
+    <div class="bg-doc-top">
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span style="font-weight:600; color:#27384B;">設計仕様書 — 画面遷移とショートカット</span>
+      </div>
+      <div class="bg-doc-url">docs / desktop-app / shortcuts-spec.md</div>
+      <div style="display:flex; gap:14px;"><span>—</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="bg-doc-body">
+      <div class="bg-doc-h1">第3章 キーボード操作と常時最前面の挙動</div>
+      <p class="bg-doc-p">
+        作業中に手を止めずに書き留めるため、すべての付箋操作はキーボード単独で完結できるようにする。
+        付箋を隠す操作と剥がす操作は明確に分離し、剥がす操作では確認ステップと12時間のゴミ箱保持を設ける。
+      </p>
+      <table class="bg-doc-table">
+        <thead>
+          <tr><th>操作</th><th>ショートカット</th><th>対象</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>新しい付箋を作る</td><td>Alt+Shift+S</td><td>グローバル</td></tr>
+          <tr><td>一覧を開く</td><td>Alt+Shift+W</td><td>グローバル</td></tr>
+          <tr><td>全部隠す・出す</td><td>Alt+Shift+Q</td><td>グローバル</td></tr>
+          <tr><td>最後の付箋へ移動</td><td>Alt+Shift+Z</td><td>グローバル</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MANAGEMENT WINDOW (2-Column Flat-File Cabinet)
+       ============================================================ -->
+  <section class="manager-window" aria-label="WaftLeaf 管理ウィンドウ">
+    <div class="mw-header">
+      <div class="mw-title-row">
+        <div class="mw-brand">
+          <!-- Inline Proposal B App Icon (20x20) -->
+          <svg width="20" height="20" viewBox="0 0 256 256">
+            <rect x="40" y="54" width="160" height="168" rx="4" fill="#2A3A4E" stroke="#6F94BC" stroke-width="8"/>
+            <path d="M56 44 L214 44 L214 156 L154 214 L56 214 Z" fill="#F2F6FA"/>
+            <path d="M154 214 L154 156 L214 156 Z" fill="#7D9EC0"/>
+            <rect x="46" y="30" width="90" height="26" transform="rotate(-14 92 44)" fill="#2874CC"/>
+          </svg>
+          <span class="mw-brand-name">WaftLeaf</span>
+          <span class="mw-brand-code">SHEET MANAGER</span>
+        </div>
+        <div class="mw-win-btns"><span>—</span><span>×</span></div>
+      </div>
+
+      <div class="mw-mode-bar">
+        <div class="mw-tabs">
+          <div class="mw-tab active"><span class="mw-tab-num">01</span>付箋 (5)</div>
+          <div class="mw-tab"><span class="mw-tab-num">02</span>ゴミ箱 (2)</div>
+          <div class="mw-tab"><span class="mw-tab-num">03</span>設定</div>
+        </div>
+        <div class="mw-shortcut-label">Alt+Shift+W</div>
+      </div>
+    </div>
+
+    <div class="mw-columns">
+      <!-- Left Column: Active Notes -->
+      <div class="mw-col-main">
+        <div class="mw-search-row">
+          <div class="mw-search-box">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <circle cx="7" cy="7" r="4.6" stroke="#4D5E70" stroke-width="1.5"/>
+              <path d="M10.6 10.6L14 14" stroke="#4D5E70" stroke-width="1.5"/>
+            </svg>
+            <span>付箋を検索…</span>
+          </div>
+          <button class="mw-new-btn">＋ 新規</button>
+        </div>
+
+        <div class="mw-notes-list">
+          <div class="mw-sheet-item">
+            <div class="mw-sheet-tape-bar" style="background: var(--tape-cobalt);"></div>
+            <div class="mw-sheet-top">
+              <span class="mw-sheet-title">リリース前の最終確認リスト</span>
+              <span class="mw-state-pill on">表示中</span>
+            </div>
+            <div class="mw-sheet-snippet">本番環境の設定差分を洗い出し、バックアップ手順書の更新時刻を最新化…</div>
+            <div class="mw-sheet-meta"><span>WHITE / 218字</span><span>13:52</span></div>
+          </div>
+
+          <div class="mw-sheet-item editing">
+            <div class="mw-sheet-tape-bar" style="background: var(--tape-pine);"></div>
+            <div class="mw-sheet-top">
+              <span class="mw-sheet-title">来週の定例までに確認すること</span>
+              <span class="mw-state-pill edit">入力中</span>
+            </div>
+            <div class="mw-sheet-snippet">API のタイムアウト秒数を 15秒から 30秒へ延ばす件 / ログ出力先…</div>
+            <div class="mw-sheet-meta"><span>BLUEPRINT / 68字</span><span>NOW</span></div>
+          </div>
+
+          <div class="mw-sheet-item">
+            <div class="mw-sheet-tape-bar" style="background: var(--tape-ochre);"></div>
+            <div class="mw-sheet-top">
+              <span class="mw-sheet-title">請求書</span>
+              <span class="mw-state-pill on">表示中</span>
+            </div>
+            <div class="mw-sheet-snippet">1語メモ（黒鉛フィルム）</div>
+            <div class="mw-sheet-meta"><span>GRAPHITE / 3字</span><span>11:10</span></div>
+          </div>
+
+          <div class="mw-sheet-item hidden-note">
+            <div class="mw-sheet-tape-bar" style="background: var(--tape-slate);"></div>
+            <div class="mw-sheet-top">
+              <span class="mw-sheet-title">明日の朝、郵便局で簡易書留を出す</span>
+              <span class="mw-state-pill off">非表示</span>
+            </div>
+            <div class="mw-sheet-snippet">控えをスキャンして経費フォルダへ保存する</div>
+            <div class="mw-sheet-meta"><span>WHITE / 28字</span><span>昨日 18:40</span></div>
+          </div>
+
+          <div class="mw-sheet-item hidden-note">
+            <div class="mw-sheet-tape-bar" style="background: #9BB0C4;"></div>
+            <div class="mw-sheet-top">
+              <span class="mw-sheet-title empty">（空の付箋）</span>
+              <span class="mw-state-pill off">未記入</span>
+            </div>
+            <div class="mw-sheet-meta"><span>MINT / 0字</span><span>クリックして編集</span></div>
+          </div>
+        </div>
+
+        <div class="mw-shortcut-strip">
+          <div><code>Alt+Shift+S</code>新規</div>
+          <div><code>Alt+Shift+Q</code>全部隠す</div>
+          <div><code>Alt+Shift+Z</code>最後へ</div>
+          <div><code>Ctrl+W / D</code>隠す・剥がす</div>
+        </div>
+      </div>
+
+      <!-- Right Column: Trash (Remaining Time + Restore) & Quick Settings -->
+      <div class="mw-col-side">
+        <div class="mw-side-block">
+          <div class="mw-side-head">
+            <span class="mw-side-title">ゴミ箱</span>
+            <span class="mw-side-tag">標準 12h 保持</span>
+          </div>
+
+          <div class="mw-trash-card">
+            <div class="mw-trash-snippet">旧検証サーバー：ポート 8084 は来週廃止予定</div>
+            <div class="mw-trash-bar"><div class="mw-trash-fill" style="width: 96%;"></div></div>
+            <div class="mw-trash-foot">
+              <span class="mw-trash-time">残り 11:42</span>
+              <button class="mw-restore-btn">元に戻す</button>
+            </div>
+          </div>
+
+          <div class="mw-trash-card">
+            <div class="mw-trash-snippet">買い物メモ：単三電池、コピー用紙 A4</div>
+            <div class="mw-trash-bar"><div class="mw-trash-fill low" style="width: 19%;"></div></div>
+            <div class="mw-trash-foot">
+              <span class="mw-trash-time urgent">残り 02:18</span>
+              <button class="mw-restore-btn">元に戻す</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mw-settings-block">
+          <div class="mw-side-head" style="margin-bottom:2px;">
+            <span class="mw-side-title">設定</span>
+            <span class="mw-side-tag">v1.2.4</span>
+          </div>
+
+          <div>
+            <span class="mw-set-label">ゴミ箱の保持時間</span>
+            <div class="mw-ret-grid">
+              <span class="mw-ret-opt">1時間</span>
+              <span class="mw-ret-opt active">12時間</span>
+              <span class="mw-ret-opt">24時間</span>
+              <span class="mw-ret-opt">7日</span>
+            </div>
+          </div>
+
+          <div class="mw-set-row">
+            <span>Windows 起動時に自動起動</span>
+            <span class="mw-switch"><span class="mw-switch-track"></span>ON</span>
+          </div>
+
+          <div class="mw-action-grid">
+            <button class="mw-side-btn">更新を確認</button>
+            <button class="mw-side-btn">書き出し</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STICKY NOTE 1: Hover controls + Long 200+ chars with bullets
+       ============================================================ -->
+  <article class="vellum-wrap b-note-hover" aria-label="付箋（ホバー操作・長文箇条書き）">
+    <div class="vellum-tape"></div>
+    <div class="vellum">
+      <div class="v-hover-bar">
+        <div class="v-swatches" title="紙とテープを変える">
+          <span class="v-swatch active" style="background: var(--sheet-white); border-color: var(--tape-cobalt);"></span>
+          <span class="v-swatch" style="background: var(--sheet-blueprint);"></span>
+          <span class="v-swatch" style="background: var(--sheet-mint);"></span>
+          <span class="v-swatch" style="background: var(--sheet-graphite);"></span>
+        </div>
+        <div class="v-acts">
+          <button class="v-act-btn">隠す</button>
+          <button class="v-act-btn danger">剥がす</button>
+        </div>
+      </div>
+      <div class="v-body">
+        <div class="v-title">リリース前の最終確認リスト</div>
+        <ul class="v-list">
+          <li>本番環境の設定差分を洗い出し、バックアップ手順書の更新時刻を最新化しておく。</li>
+          <li>Windows の高 DPI 環境（125%・150%）で付箋の輪郭線や文字の滲みが出ないか実機で目視確認する。</li>
+          <li>長文（200字以上）や箇条書きを貼り付けた際に、本文が欠けず滑らかにスクロールできるか検証する。</li>
+          <li>更新通知から「あとで」を押したあと、翌日まで再通知されないことを確認して完了報告を送る。</li>
+        </ul>
+      </div>
+      <div class="v-scroll-rail"><div class="v-scroll-thumb"></div></div>
+    </div>
+  </article>
+
+  <!-- Mouse cursor hovering on Note 1's peel button -->
+  <svg class="cursor-pointer" width="18" height="24" viewBox="0 0 18 24">
+    <path d="M1 1 L1 18.5 L5.4 14.4 L8.6 21.5 L11.4 20.2 L8.3 13.2 L14.5 13.2 Z" fill="#FFFFFF" stroke="#0F1720" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- ============================================================
+       STICKY NOTE 2: Editing State (入力中 — トンボ & ドット方眼)
+       ============================================================ -->
+  <article class="vellum-wrap b-note-editing" aria-label="付箋（入力中）">
+    <div class="vellum-tape"></div>
+    <div class="vellum">
+      <span class="crop tl"></span>
+      <span class="crop tr"></span>
+      <span class="crop bl"></span>
+      <span class="crop br"></span>
+      <div class="v-body" style="padding-top: 22px;">
+        <div class="v-title">来週の定例までに確認すること</div>
+        <ul class="v-list">
+          <li>API のタイムアウト秒数を 15秒から 30秒へ延ばす件</li>
+          <li>テスト環境のログ出力先を<span class="b-caret"></span></li>
+        </ul>
+      </div>
+      <div class="v-edit-bar">
+        <span>● EDITING</span>
+        <span>Ctrl+W 隠す · Ctrl+D 剥がす</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 3: Normal / Single Word (通常・1語だけ・黒鉛フィルム)
+       ============================================================ -->
+  <article class="vellum-wrap b-note-single" aria-label="付箋（通常・1語だけ）">
+    <div class="vellum-tape"></div>
+    <div class="vellum">
+      <div class="v-body">
+        <span class="single-word">請求書</span>
+        <span class="single-coord">03</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 4: Confirm Peel (剥がす確認 — 左上の仮留めテープごと角が浮く)
+       ============================================================ -->
+  <article class="vellum-wrap b-note-confirm" aria-label="付箋（剥がす確認）">
+    <div class="b-confirm-sheet">
+      <div class="b-confirm-body">
+        <div class="b-confirm-oldtext">
+          先週の設計メモ：トレイアイコンは明暗どちらのタスクバーでも単色で視認できるようにする。
+        </div>
+        <div class="b-confirm-box">
+          <div class="b-confirm-q">この付箋を剥がしますか？</div>
+          <div class="b-confirm-sub">剥がした後も 12時間はゴミ箱から復元できます</div>
+          <div class="b-confirm-btns">
+            <button class="b-btn-peel"><span class="b-kcap w">Enter</span>剥がす</button>
+            <button class="b-btn-cancel"><span class="b-kcap d">Esc</span>やめる</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top-left lifted corner + detaching drafting tape -->
+      <svg class="b-confirm-fold-svg" viewBox="0 0 112 112" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="b-fold-back" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#D2E2D9"/>
+            <stop offset="55%" stop-color="#AEC7BA"/>
+            <stop offset="100%" stop-color="#8FAEA0"/>
+          </linearGradient>
+          <filter id="b-fold-sh" x="-25%" y="-25%" width="160%" height="160%">
+            <feDropShadow dx="4" dy="5" stdDeviation="4" flood-color="#0B1F16" flood-opacity="0.3"/>
+          </filter>
+        </defs>
+        <!-- Cast crease shadow on note face -->
+        <path d="M84 12 L10 86 L76 80 Z" fill="#0B1F16" fill-opacity="0.16"/>
+        <!-- Turned-back underside triangle (lifted top-left corner folded inward to ~74,74) -->
+        <path d="M84 12 L10 86 C42 82 64 78 75 73 C81 56 83 34 84 12 Z"
+              fill="url(#b-fold-back)" stroke="#6C8E7F" stroke-width="1" filter="url(#b-fold-sh)"/>
+        <!-- Faint reverse grid lines on underside -->
+        <path d="M36 79 L78 37 M56 76 L81 51" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="1"/>
+        <!-- Specular crease edge -->
+        <path d="M84 12 L10 86" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.4"/>
+        <!-- Detached pine drafting tape curling back with the lifted corner -->
+        <g transform="rotate(38 66 56)">
+          <rect x="40" y="46" width="52" height="15" rx="1" fill="#1B7052" fill-opacity="0.94"/>
+          <path d="M48 46 L43 61 M62 46 L57 61 M76 46 L71 61" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 5: Mid-Peel (剥がれる途中 — Crisp diagonal sheet peel)
+       ============================================================ -->
+  <div class="b-note-midpeel" aria-label="付箋（剥がれる途中）">
+    <svg width="334" height="326" viewBox="0 0 334 326" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="b-peel-shadow" x="-20%" y="-20%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="8"/>
+        </filter>
+        <linearGradient id="b-peel-front" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#EBF3FA"/>
+          <stop offset="68%" stop-color="#F7FAFD"/>
+          <stop offset="100%" stop-color="#DCE7F2"/>
+        </linearGradient>
+        <linearGradient id="b-peel-back" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#9EB5CC"/>
+          <stop offset="48%" stop-color="#C3D4E5"/>
+          <stop offset="100%" stop-color="#8AA4BF"/>
+        </linearGradient>
+        <pattern id="b-rev-grid" width="14" height="14" patternUnits="userSpaceOnUse">
+          <path d="M14 0 L0 0 0 14" fill="none" stroke="#FFFFFF" stroke-opacity="0.26" stroke-width="0.8"/>
+        </pattern>
+      </defs>
+
+      <!-- Cast shadow displaced onto the bright doc & dark desktop below -->
+      <path d="M58 58 L284 42 L296 244 L44 268 Z"
+            fill="#060B12" fill-opacity="0.44" filter="url(#b-peel-shadow)" transform="translate(16, 26)"/>
+
+      <!-- Remaining front face still anchored toward bottom-right -->
+      <path d="M168 38 L292 26 L306 238 L36 258 L28 164 C78 134 128 92 168 38 Z"
+            fill="url(#b-peel-front)" stroke="#6E849C" stroke-width="1.2"/>
+
+      <!-- Crisp text still visible on unpeeled lower-right half -->
+      <g transform="rotate(-4.5 180 155)" fill="#0F1720">
+        <text x="116" y="132" font-family="'IBM Plex Sans JP', sans-serif" font-size="12.5" font-weight="600" opacity="0.62">検証アカウントのメモ</text>
+        <text x="92" y="158" font-family="'IBM Plex Sans JP', sans-serif" font-size="12" opacity="0.78">▪ staging の仮トークンは</text>
+        <text x="104" y="180" font-family="'IBM Plex Sans JP', sans-serif" font-size="12" opacity="0.78">金曜 18時に自動失効</text>
+        <text x="92" y="206" font-family="'IBM Plex Sans JP', sans-serif" font-size="12" opacity="0.82">▪ 確認後に剥がす</text>
+      </g>
+
+      <!-- Fold shadow cast across the front face -->
+      <path d="M28 164 L168 38 L194 82 L68 196 Z" fill="#0B1522" fill-opacity="0.16"/>
+
+      <!-- Large curled UNDERSIDE (裏面) peeling down and right from top-left -->
+      <path d="M28 164 C84 124 134 78 168 38 C202 88 228 134 242 184 C172 192 98 186 28 164 Z"
+            fill="url(#b-peel-back)" stroke="#5C7691" stroke-width="1.2"/>
+      <path d="M28 164 C84 124 134 78 168 38 C202 88 228 134 242 184 C172 192 98 186 28 164 Z"
+            fill="url(#b-rev-grid)"/>
+
+      <!-- Specular catch-light along the sharp fold axis -->
+      <path d="M29 163 C85 123 135 78 168 39" fill="none" stroke="#FFFFFF" stroke-opacity="0.82" stroke-width="2"/>
+
+      <!-- Peeled cobalt drafting tape fluttering at the folded tip -->
+      <g transform="rotate(34 218 176)">
+        <rect x="182" y="164" width="66" height="17" rx="1" fill="#1959A8" fill-opacity="0.94"/>
+        <path d="M192 164 L186 181 M208 164 L202 181 M224 164 L218 181" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       UPDATE NOTIFICATION (更新のお知らせ — 付箋の仲間)
+       ============================================================ -->
+  <aside class="vellum-wrap b-update-leaf" aria-label="更新のお知らせ">
+    <div class="vellum-tape"></div>
+    <div class="vellum">
+      <div class="b-upd-inner">
+        <div>
+          <div class="b-upd-meta">
+            <span class="b-upd-tag">UPDATE AVAILABLE</span>
+            <span class="b-upd-ver">v1.2.4 → v1.3.0</span>
+          </div>
+          <div class="b-upd-title">新しい WaftLeaf が届きました</div>
+          <p class="b-upd-copy">剥がすときのめくれ描画を高速化し、ゴミ箱からの復元をさらに軽快にしました。保存中の付箋は引き継がれます。</p>
+        </div>
+        <div class="b-upd-btns">
+          <button class="b-upd-primary">更新して再起動</button>
+          <button class="b-upd-ghost">あとで</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       TRAY RIGHT-CLICK MENU (Dark Instrument Menu)
+       ============================================================ -->
+  <nav class="b-tray-menu" aria-label="トレイメニュー">
+    <div class="b-tray-head">
+      <strong>WaftLeaf</strong>
+      <span>4 ACTIVE</span>
+    </div>
+    <div class="b-tray-item active">
+      <span class="b-tray-left">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2.5V13.5M2.5 8H13.5" stroke="currentColor" stroke-width="1.6"/>
+        </svg>
+        <span>新しい付箋</span>
+      </span>
+      <span class="b-tray-kbd">Alt+Shift+S</span>
+    </div>
+    <div class="b-tray-item">
+      <span class="b-tray-left">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 4H13.5M2.5 8H13.5M2.5 12H9.5" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+        <span>一覧</span>
+      </span>
+      <span class="b-tray-kbd">Alt+Shift+W</span>
+    </div>
+    <div class="b-tray-item">
+      <span class="b-tray-left">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 8C4.2 5.2 6.1 4 8 4C9.9 4 11.8 5.2 13.5 8C11.8 10.8 9.9 12 8 12C6.1 12 4.2 10.8 2.5 8Z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M3 13L13 3" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span>全部隠す</span>
+      </span>
+      <span class="b-tray-kbd">Alt+Shift+Q</span>
+    </div>
+    <div class="b-tray-div"></div>
+    <div class="b-tray-item">
+      <span class="b-tray-left">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M13 8A5 5 0 1 1 11.4 4.3M13 3V6H10" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span>更新を確認</span>
+      </span>
+    </div>
+    <div class="b-tray-item">
+      <span class="b-tray-left">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 2V3.8M8 12.2V14M2 8H3.8M12.2 8H14" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span>設定</span>
+      </span>
+    </div>
+    <div class="b-tray-div"></div>
+    <div class="b-tray-item danger">
+      <span class="b-tray-left">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+          <path d="M6 3H3V13H6M10 5.5L13 8L10 10.5M6.5 8H12.5" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span>終了</span>
+      </span>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       WINDOWS 11 DARK TASKBAR
+       ============================================================ -->
+  <footer class="taskbar">
+    <div class="tb-left">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <path d="M11.5 9.8A4.8 4.8 0 0 1 6.2 4.5A4.8 4.8 0 1 0 11.5 9.8Z" fill="#7FB0E3"/>
+      </svg>
+      <span>14°C くもり</span>
+    </div>
+
+    <div class="tb-center">
+      <!-- Start -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="#5BA4EE">
+          <rect x="2" y="2" width="7.2" height="7.2" rx="1"/>
+          <rect x="10.8" y="2" width="7.2" height="7.2" rx="1"/>
+          <rect x="2" y="10.8" width="7.2" height="7.2" rx="1"/>
+          <rect x="10.8" y="10.8" width="7.2" height="7.2" rx="1"/>
+        </svg>
+      </div>
+      <!-- Browser/Doc -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2.5" y="3" width="15" height="14" rx="2" fill="#DCE6F2"/>
+          <rect x="5" y="6.5" width="10" height="2" fill="#2A65A8"/>
+          <rect x="5" y="10.5" width="7" height="1.6" fill="#6D849E"/>
+        </svg>
+      </div>
+      <!-- Terminal -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="3" width="16" height="14" rx="2" fill="#283545" stroke="#536B87" stroke-width="1"/>
+          <path d="M5.5 7.5L8.5 10L5.5 12.5M10 12.5H14" stroke="#96C5F4" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <!-- WaftLeaf Active App Icon -->
+      <div class="tb-icon active">
+        <svg width="22" height="22" viewBox="0 0 256 256">
+          <rect x="40" y="54" width="160" height="168" rx="4" fill="#2A3A4E" stroke="#6F94BC" stroke-width="8"/>
+          <path d="M56 44 L214 44 L214 156 L154 214 L56 214 Z" fill="#F2F6FA"/>
+          <path d="M154 214 L154 156 L214 156 Z" fill="#7D9EC0"/>
+          <rect x="46" y="30" width="90" height="26" transform="rotate(-14 92 44)" fill="#2874CC"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M3 7.5L6 4.5L9 7.5" stroke="currentColor" stroke-width="1.3"/>
+      </svg>
+      <!-- WaftLeaf Tray Icon (b/tray.svg monochrome currentColor on dark taskbar) -->
+      <div class="tb-tray-btn active" title="WaftLeaf">
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <path fill="currentColor" d="M2.2 2.9 L7.4 1.2 L8.1 3.2 L2.9 4.9 Z"/>
+          <path fill="currentColor" fill-rule="evenodd" d="M3 4.8 L3 14.5 L9.8 14.5 L14 10.3 L14 3.5 L8.8 3.5 L9.2 5 L12.5 5 L12.5 9.2 L9 9.2 L9 13 L4.5 13 L4.5 4.8 Z"/>
+        </svg>
+      </div>
+      <span style="font-size:12px; font-weight:600;">あ</span>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <path d="M2.5 6.5C5.6 3.8 10.4 3.8 13.5 6.5M4.8 9.2C6.6 7.6 9.4 7.6 11.2 9.2M7.2 11.8C7.7 11.4 8.3 11.4 8.8 11.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <div class="tb-clock">
+        <div>21:14</div>
+        <div>2026/10/14</div>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

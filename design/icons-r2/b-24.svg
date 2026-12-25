@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="WaftLeaf Icon Proposal B 24px">
+  <defs>
+    <linearGradient id="b24-wall" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#3D7D5A"/>
+      <stop offset="100%" stop-color="#33704F"/>
+    </linearGradient>
+    <linearGradient id="b24-pad-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#589873"/>
+      <stop offset="100%" stop-color="#438460"/>
+    </linearGradient>
+    <linearGradient id="b24-leaf" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="b24-pad-clip">
+      <path d="M2 17.5 A7.5 5.5 0 0 1 9.5 12 L20 12 A1 1 0 0 1 21 13 L21 14.5 A7.5 5.5 0 0 1 13.5 20 L3 20 A1 1 0 0 1 2 19 Z"/>
+    </clipPath>
+    <filter id="b24-shadow" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="0.8"/>
+    </filter>
+  </defs>
+
+  <path d="M2 17.5 A7.5 5.5 0 0 1 9.5 12 L20 12 A1 1 0 0 1 21 13 L21 16.5 A7.5 5.5 0 0 1 13.5 22 L3 22 A1 1 0 0 1 2 21 Z"
+        fill="url(#b24-wall)"/>
+  <path d="M2 17.5 A7.5 5.5 0 0 1 9.5 12 L20 12 A1 1 0 0 1 21 13 L21 14.5 A7.5 5.5 0 0 1 13.5 20 L3 20 A1 1 0 0 1 2 19 Z"
+        fill="url(#b24-pad-top)"/>
+
+  <g clip-path="url(#b24-pad-clip)">
+    <ellipse cx="12.8" cy="14.2" rx="6.5" ry="1.8" fill="#163624" opacity="0.22" filter="url(#b24-shadow)"/>
+  </g>
+
+  <path d="M2.7 10.0 L2.6 9.0 C2.1 5.6 5.9 3.6 10.7 3.3 L21.0 2.6 Q22.0 2.5 21.9 3.6 L21.8 4.6 C21.5 8.1 17.5 10.1 12.7 10.4 L3.8 11.0 Q2.8 11.1 2.7 10.0 Z"
+        fill="url(#b24-leaf)"/>
+</svg>

@@ -1,0 +1,29 @@
+using Avalonia.Controls;
+using WaftLeaf.Core;
+
+namespace WaftLeaf.App.Platform.Dev;
+
+/// <summary>Windows 以外で、見た目と動きを確かめるための実装。どこでも効くキーと自動起動は働かない。</summary>
+sealed class DevPlatform : IPlatform
+{
+    sealed class NoStore : IUpdateSource
+    {
+        public bool FromStore => false;
+        public Task<UpdateCheck> CheckAsync() => Task.FromResult(UpdateCheck.NotFromStore);
+        public Task<UpdateInstall> InstallAsync() => Task.FromResult(UpdateInstall.Failed);
+    }
+
+    public IUpdateSource Updates { get; } = new NoStore();
+    public bool ReduceMotion => false;
+    public bool IsQuiet => false;
+    public bool LaunchedAtLogin => false;
+    public Window? DialogOwner { get; set; }
+    public bool TaskbarIsLight => true;
+    public IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed) => [];
+    public void MakeNote(Window window) { }
+    public void MakeOverlay(Window window) { }
+    public void TakeFocus(Window window) => window.Activate();
+    public void ReturnFocus() { }
+    public Task<LaunchAtLogin> GetLaunchAtLoginAsync() => Task.FromResult(LaunchAtLogin.Unavailable);
+    public Task<LaunchAtLogin> SetLaunchAtLoginAsync(bool on) => Task.FromResult(LaunchAtLogin.Unavailable);
+}

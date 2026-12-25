@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1.0">
+<title>WaftLeaf v2 — 付箋の見本（明・暗背景）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'Zen Maru Gothic', 'Yu Gothic UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+    /* 6 Botanical Paper Palette */
+    --p-kasumi-bg: #FAF9F5;
+    --p-kasumi-ink: #222521;
+    --p-kasumi-sub: #5A605A;
+    --p-kasumi-bd: rgba(34, 37, 33, 0.14);
+
+    --p-wakaba-bg: #E4F0D8;
+    --p-wakaba-ink: #1D2C1A;
+    --p-wakaba-sub: #475A44;
+    --p-wakaba-bd: rgba(29, 44, 26, 0.16);
+
+    --p-icho-bg: #FCF0C2;
+    --p-icho-ink: #30260D;
+    --p-icho-sub: #62532B;
+    --p-icho-bd: rgba(48, 38, 13, 0.16);
+
+    --p-usubeni-bg: #FBE3DF;
+    --p-usubeni-ink: #381C19;
+    --p-usubeni-sub: #6B4742;
+    --p-usubeni-bd: rgba(56, 28, 25, 0.16);
+
+    --p-tsuyukusa-bg: #DFEEF7;
+    --p-tsuyukusa-ink: #152836;
+    --p-tsuyukusa-sub: #445B6B;
+    --p-tsuyukusa-bd: rgba(21, 40, 54, 0.16);
+
+    --p-yogiri-bg: #242B28;
+    --p-yogiri-ink: #EDF1EC;
+    --p-yogiri-sub: #A4AFA8;
+    --p-yogiri-bd: rgba(237, 241, 236, 0.16);
+
+    /* Restrained Accents */
+    --accent-forest: #2C6245;
+    --accent-forest-soft: #3D7D5B;
+    --accent-persimmon: #A63A24;
+    --accent-persimmon-dark: #D4654F;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    background: #EAE8E2;
+  }
+
+  .sheet {
+    position: relative;
+    width: 1600px;
+    height: 1000px;
+    display: flex;
+  }
+
+  /* Split Canvas: Left = Light Desktop, Right = Dark Desktop */
+  .half {
+    position: relative;
+    width: 800px;
+    height: 1000px;
+    padding: 16px 26px 14px 26px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .half.light {
+    background: linear-gradient(155deg, #ECEAE3 0%, #E5E2D9 52%, #DCD9CF 100%);
+    color: #222521;
+    border-right: 1px solid rgba(34, 37, 33, 0.12);
+  }
+
+  .half.dark {
+    background: linear-gradient(155deg, #191D1C 0%, #141817 55%, #101312 100%);
+    color: #E7ECE7;
+  }
+
+  /* Header Row */
+  .half-header {
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .half-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .half-env {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.68;
+  }
+
+  .sec-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .half.light .sec-label { color: #575C56; }
+  .half.dark .sec-label { color: #96A199; }
+
+  .sec-sub {
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    opacity: 0.85;
+  }
+
+  /* =========================================================
+     BAND 1: ALL 6 PAPER COLORS (紙の全6色)
+     ========================================================= */
+  .palette-band {
+    margin-bottom: 14px;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
+
+  .swatch-leaf {
+    height: 76px;
+    border-radius: 15px 3px 15px 3px;
+    padding: 9px 11px 8px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .half.light .swatch-leaf {
+    box-shadow: 0 6px 14px rgba(24, 28, 24, 0.09), 0 1px 3px rgba(24, 28, 24, 0.06);
+  }
+
+  .half.dark .swatch-leaf {
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.36), 0 1px 3px rgba(0, 0, 0, 0.24);
+  }
+
+  .sw-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .sw-sample {
+    font-size: 10.5px;
+    line-height: 1.35;
+    opacity: 0.84;
+  }
+
+  .sw-hex {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    opacity: 0.64;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .paper-kasumi    { background: var(--p-kasumi-bg);    color: var(--p-kasumi-ink);    border-color: var(--p-kasumi-bd); }
+  .paper-wakaba    { background: var(--p-wakaba-bg);    color: var(--p-wakaba-ink);    border-color: var(--p-wakaba-bd); }
+  .paper-icho      { background: var(--p-icho-bg);      color: var(--p-icho-ink);      border-color: var(--p-icho-bd); }
+  .paper-usubeni   { background: var(--p-usubeni-bg);   color: var(--p-usubeni-ink);   border-color: var(--p-usubeni-bd); }
+  .paper-tsuyukusa { background: var(--p-tsuyukusa-bg); color: var(--p-tsuyukusa-ink); border-color: var(--p-tsuyukusa-bd); }
+  .paper-yogiri    { background: var(--p-yogiri-bg);    color: var(--p-yogiri-ink);    border-color: var(--p-yogiri-bd); }
+
+  /* =========================================================
+     BAND 2: CORE NOTE STATES (Hover / Editing / 1-Word / Empty / Normal)
+     Placed on a realistic app surface (Pure White on Left, Dark Editor on Right)
+     ========================================================= */
+  .states-stage {
+    position: relative;
+    height: 332px;
+    border-radius: 10px;
+    padding: 12px 14px 12px 14px;
+    margin-bottom: 14px;
+  }
+
+  .half.light .states-stage {
+    background: #FFFFFF;
+    border: 1px solid rgba(34, 37, 33, 0.11);
+    box-shadow: 0 2px 8px rgba(24, 28, 24, 0.04);
+  }
+
+  .half.dark .states-stage {
+    background: #1F2423;
+    border: 1px solid rgba(237, 241, 236, 0.08);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 288px 228px 180px;
+    gap: 12px;
+    height: 286px;
+  }
+
+  .stage-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+  }
+
+  .item-cap {
+    font-size: 9.5px;
+    font-weight: 500;
+    margin-bottom: 4px;
+    letter-spacing: 0.02em;
+  }
+
+  .half.light .item-cap { color: #676D66; }
+  .half.dark .item-cap { color: #8D9890; }
+
+  .item-wrap {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Core Leaf-Slip Card */
+  .leaf-note {
+    position: relative;
+    border-radius: 22px 4px 22px 4px;
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .leaf-note.small-clamp {
+    /* Clamped radius for compact note (min dim ~92-104px -> 15px / 3px) */
+    border-radius: 15px 3px 15px 3px;
+  }
+
+  .half.light .leaf-note {
+    box-shadow:
+      0 12px 26px rgba(22, 28, 23, 0.12),
+      0 2px 6px rgba(22, 28, 23, 0.07);
+  }
+
+  .half.dark .leaf-note {
+    box-shadow:
+      0 14px 30px rgba(0, 0, 0, 0.44),
+      0 2px 7px rgba(0, 0, 0, 0.28);
+  }
+
+  /* Hover Action Bar (minimal, frameless, paper stays hero) */
+  .hover-bar {
+    height: 34px;
+    padding: 0 11px 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(29, 44, 26, 0.09);
+    background: rgba(255, 255, 255, 0.36);
+  }
+
+  .paper-yogiri .hover-bar {
+    border-bottom-color: rgba(237, 241, 236, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .hb-swatches {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .hb-sw {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px 1.5px 6px 1.5px;
+    border: 1px solid rgba(34, 37, 33, 0.22);
+  }
+
+  .paper-yogiri .hb-sw {
+    border-color: rgba(237, 241, 236, 0.26);
+  }
+
+  .hb-sw.active {
+    outline: 1.5px solid var(--accent-forest);
+    outline-offset: 1.5px;
+  }
+
+  .paper-yogiri .hb-sw.active {
+    outline-color: #82C29B;
+  }
+
+  .hb-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .hb-btn {
+    height: 22px;
+    padding: 0 7px;
+    border-radius: 7px 2px 7px 2px;
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    color: inherit;
+    opacity: 0.78;
+  }
+
+  .hb-btn.hovered {
+    background: rgba(29, 44, 26, 0.09);
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  .paper-yogiri .hb-btn.hovered {
+    background: rgba(237, 241, 236, 0.12);
+  }
+
+  .hb-btn.peel {
+    color: var(--accent-persimmon);
+    opacity: 0.9;
+  }
+
+  .paper-yogiri .hb-btn.peel {
+    color: #E37C67;
+  }
+
+  /* Note Body — clean, unobstructed by any watermark vein */
+  .note-body {
+    padding: 13px 18px 14px 16px;
+    font-size: 12px;
+    line-height: 1.66;
+    flex: 1;
+    position: relative;
+  }
+
+  .note-h {
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    line-height: 1.4;
+  }
+
+  .note-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .note-list li {
+    padding-left: 12px;
+    position: relative;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .note-list li::before {
+    content: "・";
+    position: absolute;
+    left: 0;
+    opacity: 0.65;
+  }
+
+  /* Minimal Scroll Thumb */
+  .scroll-rail {
+    position: absolute;
+    right: 6px;
+    top: 42px;
+    bottom: 18px;
+    width: 3px;
+    border-radius: 99px;
+    background: rgba(29, 44, 26, 0.08);
+  }
+
+  .scroll-thumb {
+    width: 100%;
+    height: 92px;
+    border-radius: 99px;
+    background: rgba(29, 44, 26, 0.28);
+  }
+
+  .paper-yogiri .scroll-rail { background: rgba(237, 241, 236, 0.08); }
+  .paper-yogiri .scroll-thumb { background: rgba(237, 241, 236, 0.30); }
+
+  /* Editing State — Quiet Left Midrib Line (中肋) */
+  .leaf-note.editing {
+    border-width: 1.5px;
+    border-color: rgba(44, 98, 69, 0.55);
+  }
+
+  .paper-yogiri.editing {
+    border-color: rgba(130, 194, 155, 0.55);
+  }
+
+  .midrib {
+    position: absolute;
+    left: 6px;
+    top: 18px;
+    bottom: 30px;
+    width: 2.5px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #2C6245 0%, #6FA183 100%);
+  }
+
+  .paper-yogiri .midrib {
+    background: linear-gradient(180deg, #82C29B 0%, #4E8565 100%);
+  }
+
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 13px;
+    background: #2C6245;
+    vertical-align: -2px;
+    margin-left: 1px;
+    border-radius: 1px;
+  }
+
+  .paper-yogiri .caret {
+    background: #82C29B;
+  }
+
+  .edit-foot {
+    height: 26px;
+    padding: 0 14px 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5px;
+    opacity: 0.68;
+    border-top: 1px solid rgba(34, 37, 33, 0.07);
+  }
+
+  .paper-yogiri .edit-foot {
+    border-top-color: rgba(237, 241, 236, 0.08);
+  }
+
+  .mono-key {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 1-Word & Empty Notes */
+  .single-body {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .empty-body {
+    flex: 1;
+    padding: 14px 16px;
+    font-size: 11.5px;
+    opacity: 0.52;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  /* Cursor pointer */
+  .cursor-svg {
+    position: absolute;
+    pointer-events: none;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
+  }
+
+  /* =========================================================
+     BAND 3: PEEL CONFIRM + 3-FRAME SOFT MATTE PEELING SEQUENCE
+     ========================================================= */
+  .peel-band {
+    margin-bottom: 14px;
+  }
+
+  .peel-row {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  /* Peel Confirm Card (SVG-backed organic rolled corner, zero hard 45deg cut!) */
+  .confirm-box {
+    position: relative;
+    width: 248px;
+    height: 194px;
+    flex-shrink: 0;
+  }
+
+  .confirm-svg-bg {
+    position: absolute;
+    inset: 0;
+    width: 248px;
+    height: 194px;
+    overflow: visible;
+  }
+
+  .confirm-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    padding: 14px 14px 13px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .confirm-old {
+    padding-right: 64px;
+    font-size: 11px;
+    line-height: 1.5;
+    opacity: 0.44;
+  }
+
+  /* Lightweight veil inside paper — no boxy white card border */
+  .confirm-veil {
+    border-radius: 12px 3px 12px 3px;
+    padding: 9px 11px 10px 11px;
+  }
+
+  .confirm-veil.on-light-paper {
+    background: rgba(255, 252, 250, 0.78);
+    color: #381C19;
+  }
+
+  .confirm-veil.on-dark-paper {
+    background: rgba(18, 22, 20, 0.72);
+    color: #EDF1EC;
+  }
+
+  .confirm-q {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .confirm-sub {
+    font-size: 10px;
+    opacity: 0.74;
+    margin-bottom: 8px;
+  }
+
+  .confirm-btns {
+    display: flex;
+    gap: 7px;
+  }
+
+  .btn-peel-yes {
+    flex: 1;
+    height: 28px;
+    border-radius: 9px 3px 9px 3px;
+    background: var(--accent-persimmon);
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: none;
+  }
+
+  .on-dark-paper .btn-peel-yes {
+    background: #C44C35;
+  }
+
+  .btn-peel-no {
+    flex: 1;
+    height: 28px;
+    border-radius: 9px 3px 9px 3px;
+    background: transparent;
+    color: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid rgba(56, 28, 25, 0.22);
+  }
+
+  .on-dark-paper .btn-peel-no {
+    border-color: rgba(237, 241, 236, 0.24);
+  }
+
+  .key-hint {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 400;
+    opacity: 0.82;
+  }
+
+  /* 3-Frame Peeling Strip */
+  .frames-3 {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .frame-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .frame-stage {
+    width: 152px;
+    height: 174px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .half.light .frame-stage {
+    background: rgba(255, 255, 255, 0.44);
+    border: 1px solid rgba(34, 37, 33, 0.08);
+  }
+
+  .half.dark .frame-stage {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(237, 241, 236, 0.07);
+  }
+
+  .frame-cap {
+    margin-top: 5px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .half.light .frame-cap { color: #5A605A; }
+  .half.dark .frame-cap { color: #96A199; }
+
+  /* =========================================================
+     BAND 4: UPDATE NOTIFICATION + TRAY MENU
+     ========================================================= */
+  .bottom-row {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    flex: 1;
+  }
+
+  .update-col {
+    width: 374px;
+  }
+
+  .update-leaf {
+    width: 374px;
+    height: 174px;
+    border-radius: 20px 4px 20px 4px;
+    padding: 14px 18px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  .half.light .update-leaf {
+    background: #FAF9F5;
+    color: #222521;
+    border: 1px solid rgba(34, 37, 33, 0.14);
+    box-shadow: 0 12px 26px rgba(22, 28, 23, 0.12), 0 2px 6px rgba(22, 28, 23, 0.06);
+  }
+
+  .half.dark .update-leaf {
+    background: #242B28;
+    color: #EDF1EC;
+    border: 1px solid rgba(237, 241, 236, 0.16);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.44), 0 2px 7px rgba(0, 0, 0, 0.28);
+  }
+
+  .upd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .upd-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-forest);
+  }
+
+  .half.dark .upd-kicker {
+    color: #82C29B;
+  }
+
+  .upd-ver {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.62;
+  }
+
+  .upd-title {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .upd-desc {
+    font-size: 11.5px;
+    line-height: 1.55;
+    opacity: 0.78;
+  }
+
+  .upd-btns {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-upd-now {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 10px 3px 10px 3px;
+    background: var(--accent-forest);
+    color: #FFFFFF;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: none;
+  }
+
+  .half.dark .btn-upd-now {
+    background: #3B7C59;
+  }
+
+  .btn-upd-later {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 10px 3px 10px 3px;
+    background: transparent;
+    color: inherit;
+    opacity: 0.74;
+    font-size: 11.5px;
+    font-weight: 500;
+    border: none;
+  }
+
+  /* Tray Menu (Neutral paper light & dark, crisp JetBrains Mono shortcuts) */
+  .tray-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tray-menu {
+    width: 282px;
+    border-radius: 14px 4px 14px 4px;
+    padding: 6px 0;
+  }
+
+  .half.light .tray-menu {
+    background: #FAF9F5;
+    color: #222521;
+    border: 1px solid rgba(34, 37, 33, 0.14);
+    box-shadow: 0 14px 32px rgba(22, 28, 23, 0.16), 0 2px 6px rgba(22, 28, 23, 0.08);
+  }
+
+  .half.dark .tray-menu {
+    background: #222725;
+    color: #EDF1EC;
+    border: 1px solid rgba(237, 241, 236, 0.14);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52), 0 2px 8px rgba(0, 0, 0, 0.32);
+  }
+
+  .tm-head {
+    padding: 4px 14px 6px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    border-bottom: 1px solid rgba(34, 37, 33, 0.08);
+    margin-bottom: 3px;
+  }
+
+  .half.dark .tm-head {
+    border-bottom-color: rgba(237, 241, 236, 0.09);
+  }
+
+  .tm-head strong {
+    font-size: 11.5px;
+  }
+
+  .tm-head span {
+    opacity: 0.62;
+  }
+
+  .tm-item {
+    height: 26px;
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+  }
+
+  .tm-item.hover {
+    background: rgba(44, 98, 69, 0.10);
+    font-weight: 700;
+  }
+
+  .half.dark .tm-item.hover {
+    background: rgba(130, 194, 155, 0.14);
+  }
+
+  .tm-item.danger {
+    color: var(--accent-persimmon);
+  }
+
+  .half.dark .tm-item.danger {
+    color: #E37C67;
+  }
+
+  .tm-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tm-kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-style: normal;
+    opacity: 0.62;
+  }
+
+  .tm-div {
+    height: 1px;
+    margin: 4px 12px;
+    background: rgba(34, 37, 33, 0.08);
+  }
+
+  .half.dark .tm-div {
+    background: rgba(237, 241, 236, 0.09);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- =================================================================
+       LEFT HALF: LIGHT BACKGROUND (明るい背景)
+       ================================================================= -->
+  <section class="half light" aria-label="明るい背景での見本">
+    <header class="half-header">
+      <div class="half-title">
+        <svg width="16" height="16" viewBox="0 0 256 256">
+          <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#CFE4C3"/>
+          <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#2C6245"/>
+        </svg>
+        <span>WaftLeaf v2 — 付箋の見本</span>
+      </div>
+      <span class="half-env">明るい背景 · ライトデスクトップ</span>
+    </header>
+
+    <!-- Band 1: All 6 Paper Colors -->
+    <div class="palette-band">
+      <div class="sec-label">
+        <span>紙の全6色（通常状態）</span>
+        <span class="sec-sub">霞・若葉・銀杏・薄紅・露草・夜霧（暗紙）</span>
+      </div>
+      <div class="palette-grid">
+        <div class="swatch-leaf paper-kasumi">
+          <div class="sw-name">霞</div>
+          <div class="sw-sample">白紙の定番</div>
+          <div class="sw-hex">#FAF9F5</div>
+        </div>
+        <div class="swatch-leaf paper-wakaba">
+          <div class="sw-name">若葉</div>
+          <div class="sw-sample">やわらかな緑</div>
+          <div class="sw-hex">#E4F0D8</div>
+        </div>
+        <div class="swatch-leaf paper-icho">
+          <div class="sw-name">銀杏</div>
+          <div class="sw-sample">目につく黄</div>
+          <div class="sw-hex">#FCF0C2</div>
+        </div>
+        <div class="swatch-leaf paper-usubeni">
+          <div class="sw-name">薄紅</div>
+          <div class="sw-sample">穏やかな桜</div>
+          <div class="sw-hex">#FBE3DF</div>
+        </div>
+        <div class="swatch-leaf paper-tsuyukusa">
+          <div class="sw-name">露草</div>
+          <div class="sw-sample">涼やかな青</div>
+          <div class="sw-hex">#DFEEF7</div>
+        </div>
+        <div class="swatch-leaf paper-yogiri">
+          <div class="sw-name">夜霧</div>
+          <div class="sw-sample">暗環境向け</div>
+          <div class="sw-hex">#242B28</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Band 2: Core States over White App Surface -->
+    <div class="states-stage">
+      <div class="sec-label" style="margin-bottom:8px;">
+        <span>付箋の状態（白いウィンドウ上での輪郭と可読性）</span>
+        <span class="sec-sub">葉脈の飾りを本文から外し、紙面を純粋に保つ</span>
+      </div>
+      <div class="stage-grid">
+        <!-- Col 1: Hover + 200+ chars -->
+        <div class="item-wrap">
+          <div class="item-cap">マウスを乗せた状態 · 200字以上の長文</div>
+          <article class="leaf-note paper-wakaba" style="height:268px;">
+            <div class="hover-bar">
+              <div class="hb-swatches">
+                <span class="hb-sw" style="background:#FAF9F5;"></span>
+                <span class="hb-sw active" style="background:#E4F0D8;"></span>
+                <span class="hb-sw" style="background:#FCF0C2;"></span>
+                <span class="hb-sw" style="background:#FBE3DF;"></span>
+                <span class="hb-sw" style="background:#DFEEF7;"></span>
+                <span class="hb-sw" style="background:#242B28;"></span>
+              </div>
+              <div class="hb-actions">
+                <span class="hb-btn hovered">隠す</span>
+                <span class="hb-btn peel">剥がす</span>
+              </div>
+            </div>
+            <div class="note-body" style="padding-right:20px;">
+              <div class="note-h">リリース前の最終確認リスト</div>
+              <ul class="note-list">
+                <li>本番環境の設定差分をすべて洗い出し、バックアップ手順書と切り戻し手順の更新時刻を最新化しておく。</li>
+                <li>Windows の高 DPI 環境（125%・150%・200%）で付箋の非対称な角丸や文字の滲みが出ないか実機で目視確認する。</li>
+                <li>200字以上の長文や箇条書きを貼り付けた際、本文が欠けずに滑らかにスクロールできるか境界条件まで検証する。</li>
+                <li>更新通知から「あとで」を押したあと翌日まで再通知されないことを確認し、完了報告を共有する。</li>
+              </ul>
+            </div>
+            <div class="scroll-rail"><div class="scroll-thumb"></div></div>
+            <svg class="cursor-svg" style="left:212px; top:22px;" width="14" height="19" viewBox="0 0 18 24">
+              <path d="M1 1 L1 18.5 L5.4 14.4 L8.6 21.5 L11.4 20.2 L8.3 13.2 L14.5 13.2 Z" fill="#FFFFFF" stroke="#1D2C1A" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </article>
+        </div>
+
+        <!-- Col 2: Editing + Empty -->
+        <div class="stage-col">
+          <div class="item-wrap">
+            <div class="item-cap">入力中（左端の中肋ライン）</div>
+            <article class="leaf-note paper-kasumi editing" style="height:158px;">
+              <div class="midrib"></div>
+              <div class="note-body" style="padding-left:20px; padding-bottom:6px;">
+                <div class="note-h">来週の定例までに確認</div>
+                <ul class="note-list">
+                  <li>API のタイムアウト秒数を 15秒から 30秒へ延ばす件</li>
+                  <li>ログ出力先の変更<span class="caret"></span></li>
+                </ul>
+              </div>
+              <div class="edit-foot">
+                <span>入力中</span>
+                <span class="mono-key">Ctrl+W 隠す · Ctrl+D 剥がす</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="item-wrap">
+            <div class="item-cap">空の付箋</div>
+            <article class="leaf-note paper-tsuyukusa small-clamp" style="height:82px;">
+              <div class="empty-body">
+                <span><span class="caret" style="margin-right:3px; opacity:0.6;"></span>思いついたことを書く…</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Col 3: 1-Word + Calm Normal -->
+        <div class="stage-col">
+          <div class="item-wrap">
+            <div class="item-cap">通常 · 1語だけ（角丸クランプ）</div>
+            <article class="leaf-note paper-icho small-clamp" style="height:92px;">
+              <div class="single-body">請求書</div>
+            </article>
+          </div>
+
+          <div class="item-wrap">
+            <div class="item-cap">通常（静止・装飾なし）</div>
+            <article class="leaf-note paper-usubeni" style="height:148px;">
+              <div class="note-body">
+                <div class="note-h">郵便局メモ</div>
+                <ul class="note-list">
+                  <li>明日の朝、簡易書留を出す</li>
+                  <li>控えをスキャンして保存</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Band 3: Peel Confirm + 3-Frame Soft Matte Peeling -->
+    <div class="peel-band">
+      <div class="sec-label">
+        <span>剥がす確認 · 剥がれる途中の3コマ（柔らかい紙のめくれ）</span>
+        <span class="sec-sub">硬い折り目・金属光沢を排したマットな曲面</span>
+      </div>
+      <div class="peel-row">
+        <!-- Soft Curved Peel Confirm (薄紅) -->
+        <div class="confirm-box">
+          <svg class="confirm-svg-bg" viewBox="0 0 248 194" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="l-conf-shadow" x="-16%" y="-16%" width="136%" height="142%">
+                <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#221916" flood-opacity="0.16"/>
+              </filter>
+              <!-- Soft matte rolled underside (no bright specular ridge!) -->
+              <linearGradient id="l-curl-matte" x1="88%" y1="12%" x2="22%" y2="82%">
+                <stop offset="0%" stop-color="#EED2CC"/>
+                <stop offset="46%" stop-color="#F6DFDA"/>
+                <stop offset="100%" stop-color="#E3C1BA"/>
+              </linearGradient>
+              <filter id="l-curl-blur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5"/>
+              </filter>
+            </defs>
+            <!-- Softly curving note body (organic rolled shoulder at top-right, NO straight 45deg cut) -->
+            <path d="M 22 0 L 182 0 C 202 2 222 14 236 32 C 244 42 248 53 248 66 L 248 172 A 22 22 0 0 1 226 194 L 4 194 A 4 4 0 0 1 0 190 L 0 22 A 22 22 0 0 1 22 0 Z"
+                  fill="#FBE3DF" stroke="rgba(56,28,25,0.16)" stroke-width="1" filter="url(#l-conf-shadow)"/>
+            <!-- Soft diffuse shadow cast by the gently lifted paper corner onto the paper surface -->
+            <path d="M 183 3 C 185 36 198 56 245 66 C 220 62 198 50 183 3 Z"
+                  fill="#4A2721" fill-opacity="0.16" filter="url(#l-curl-blur)" transform="translate(-3, 5)"/>
+            <!-- Supple rolled paper flap (matte paper reverse) -->
+            <path d="M 182 0 C 188 30 198 48 208 53 C 221 59 236 62 248 66 C 244 48 232 28 214 14 C 203 5 193 1 182 0 Z"
+                  fill="url(#l-curl-matte)" stroke="rgba(96,54,46,0.16)" stroke-width="0.9"/>
+          </svg>
+
+          <div class="confirm-content">
+            <div class="confirm-old">
+              先週の設計メモ：トレイは明暗どちらでも単色で視認できるようにする。
+            </div>
+            <div class="confirm-veil on-light-paper">
+              <div class="confirm-q">この付箋を剥がしますか？</div>
+              <div class="confirm-sub">12時間はゴミ箱に残り、元に戻せます</div>
+              <div class="confirm-btns">
+                <span class="btn-peel-yes">剥がす <span class="key-hint">Enter</span></span>
+                <span class="btn-peel-no">やめる <span class="key-hint">Esc</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Frame Soft Matte Peeling Sequence (銀杏) -->
+        <div class="frames-3">
+          <!-- Frame 1: 20% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="146" height="168" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="l-f1-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="5.5"/></filter>
+                  <linearGradient id="l-icho-front1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FDF4CE"/>
+                    <stop offset="100%" stop-color="#F7E8B2"/>
+                  </linearGradient>
+                  <linearGradient id="l-icho-back1" x1="85%" y1="10%" x2="15%" y2="90%">
+                    <stop offset="0%" stop-color="#EFE0AA"/>
+                    <stop offset="50%" stop-color="#F7EBC1"/>
+                    <stop offset="100%" stop-color="#E4D398"/>
+                  </linearGradient>
+                </defs>
+                <!-- Grounded soft shadow -->
+                <path d="M 32 22 L 100 22 C 114 28 122 42 124 58 L 124 130 A 14 14 0 0 1 110 144 L 22 144 L 22 34 A 14 14 0 0 1 32 22 Z"
+                      fill="#2A2210" fill-opacity="0.16" filter="url(#l-f1-sh)" transform="translate(3, 6)"/>
+                <!-- Paper front -->
+                <path d="M 32 20 L 92 20 C 106 23 118 34 123 50 C 125 57 125 63 125 68 L 125 130 A 14 14 0 0 1 111 144 L 22 144 A 3 3 0 0 1 19 141 L 19 34 A 14 14 0 0 1 32 20 Z"
+                      fill="url(#l-icho-front1)" stroke="rgba(48,38,13,0.16)" stroke-width="0.9"/>
+                <!-- Subtle text lines -->
+                <g fill="#30260D" opacity="0.72">
+                  <rect x="31" y="42" width="48" height="4.5" rx="2.2"/>
+                  <rect x="31" y="55" width="60" height="3.2" rx="1.6" opacity="0.52"/>
+                  <rect x="31" y="65" width="52" height="3.2" rx="1.6" opacity="0.46"/>
+                  <rect x="31" y="75" width="38" height="3.2" rx="1.6" opacity="0.4"/>
+                </g>
+                <!-- Soft shadow under roll -->
+                <path d="M 92 22 C 94 46 102 60 123 68 C 108 62 98 48 92 22 Z" fill="#3A2D0E" fill-opacity="0.15" filter="url(#l-f1-sh)" transform="translate(-2, 3)"/>
+                <!-- Soft rolled matte back -->
+                <path d="M 92 20 C 96 42 103 55 111 59 C 117 62 121 64 125 68 C 122 50 112 31 92 20 Z"
+                      fill="url(#l-icho-back1)" stroke="rgba(78,63,24,0.16)" stroke-width="0.8"/>
+              </svg>
+            </div>
+            <div class="frame-cap">1. めくれ始め <span class="mono-key">20%</span></div>
+          </div>
+
+          <!-- Frame 2: 55% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="146" height="168" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="l-f2-sh" x="-30%" y="-30%" width="170%" height="170%"><feGaussianBlur stdDeviation="8.5"/></filter>
+                  <linearGradient id="l-icho-front2" x1="0%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#FDF4CE"/>
+                    <stop offset="100%" stop-color="#F4E3A8"/>
+                  </linearGradient>
+                  <linearGradient id="l-icho-back2" x1="20%" y1="88%" x2="88%" y2="16%">
+                    <stop offset="0%" stop-color="#E6D69D"/>
+                    <stop offset="48%" stop-color="#F6EBC2"/>
+                    <stop offset="100%" stop-color="#E1CF92"/>
+                  </linearGradient>
+                </defs>
+                <!-- Detached floating air shadow -->
+                <path d="M 32 34 C 52 24 88 24 114 34 C 122 66 116 106 94 134 C 66 142 36 138 22 126 C 18 94 22 60 32 34 Z"
+                      fill="#2A2210" fill-opacity="0.16" filter="url(#l-f2-sh)" transform="translate(11, 15)"/>
+                <!-- Gently arched paper front -->
+                <path d="M 30 28 C 48 20 76 18 112 22 C 115 36 115 50 112 64 C 82 76 56 96 42 126 C 28 124 18 118 14 108 C 12 80 18 52 30 28 Z"
+                      fill="url(#l-icho-front2)" stroke="rgba(48,38,13,0.16)" stroke-width="0.9"/>
+                <g transform="rotate(-4 52 60)" fill="#30260D" opacity="0.56">
+                  <rect x="27" y="46" width="44" height="4.2" rx="2"/>
+                  <rect x="27" y="58" width="52" height="3" rx="1.5" opacity="0.55"/>
+                  <rect x="27" y="68" width="38" height="3" rx="1.5" opacity="0.45"/>
+                </g>
+                <!-- Soft shadow along rolling curve -->
+                <path d="M 42 126 C 54 94 78 72 112 64 C 92 84 68 106 42 126 Z" fill="#3A2D0E" fill-opacity="0.12" filter="url(#l-f2-sh)"/>
+                <!-- Supple matte paper underside (soft curve, no specular line) -->
+                <path d="M 42 126 C 52 94 76 72 112 64 C 112 96 100 124 78 142 C 62 138 50 133 42 126 Z"
+                      fill="url(#l-icho-back2)" stroke="rgba(78,63,24,0.15)" stroke-width="0.85"/>
+                <!-- Whisper-faint paper fiber curve (only 12% opacity) -->
+                <path d="M 58 124 C 74 108 90 92 104 78" fill="none" stroke="#6E5B29" stroke-opacity="0.12" stroke-width="1" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="frame-cap">2. たわみ・浮く <span class="mono-key">55%</span></div>
+          </div>
+
+          <!-- Frame 3: 85% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="146" height="168" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="l-f3-sh" x="-35%" y="-35%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+                  <linearGradient id="l-icho-back3" x1="15%" y1="85%" x2="85%" y2="15%">
+                    <stop offset="0%" stop-color="#E8D8A3"/>
+                    <stop offset="52%" stop-color="#F7ECC6"/>
+                    <stop offset="100%" stop-color="#E2D196"/>
+                  </linearGradient>
+                </defs>
+                <!-- Wide distant floating shadow -->
+                <ellipse cx="86" cy="134" rx="34" ry="16" transform="rotate(-12 86 134)"
+                         fill="#2A2210" fill-opacity="0.11" filter="url(#l-f3-sh)"/>
+                <!-- Drifting curled leaf-slip catching the breeze (waft) -->
+                <g opacity="0.68" transform="translate(8, 12) rotate(8 74 84)">
+                  <!-- Remaining curved front edge peeking -->
+                  <path d="M 32 42 C 48 34 68 32 90 36 C 72 52 56 72 44 96 C 32 86 28 64 32 42 Z"
+                        fill="#FAF0C7" stroke="rgba(48,38,13,0.14)" stroke-width="0.8"/>
+                  <!-- Softly curled matte reverse dominating -->
+                  <path d="M 44 96 C 54 68 72 48 104 38 C 110 72 100 104 76 124 C 60 118 50 108 44 96 Z"
+                        fill="url(#l-icho-back3)" stroke="rgba(78,63,24,0.15)" stroke-width="0.85"/>
+                  <path d="M 58 102 C 72 86 86 70 98 54" fill="none" stroke="#6E5B29" stroke-opacity="0.12" stroke-width="1" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div class="frame-cap">3. 風に乗る <span class="mono-key">85%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Band 4: Update Notification + Tray Menu (Light) -->
+    <div class="bottom-row">
+      <div class="update-col">
+        <div class="sec-label"><span>更新のお知らせ（付箋の仲間）</span></div>
+        <aside class="update-leaf">
+          <div>
+            <div class="upd-top">
+              <span class="upd-kicker">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 13 C3 7.5 7 3.5 13.5 2.5 C12.5 9 8.5 13 3 13 Z" fill="currentColor"/>
+                </svg>
+                更新のお知らせ
+              </span>
+              <span class="upd-ver">v1.3.0</span>
+            </div>
+            <div class="upd-title">新しい WaftLeaf が届きました</div>
+            <p class="upd-desc">紙がめくれる動きと影をやわらかく整えました。書き留めた付箋はそのまま残ります。</p>
+          </div>
+          <div class="upd-btns">
+            <span class="btn-upd-now">更新して再起動</span>
+            <span class="btn-upd-later">あとで</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="tray-col">
+        <div class="sec-label" style="width:282px;"><span>トレイメニュー（ライト）</span></div>
+        <nav class="tray-menu">
+          <div class="tm-head"><strong>WaftLeaf</strong><span>4枚を表示中</span></div>
+          <div class="tm-item hover">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>新しい付箋</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+S</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.2H13.5M2.5 8H13.5M2.5 11.8H9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+              <span>一覧</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+W</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 8C4.2 5.4 6.1 4.2 8 4.2C9.9 4.2 11.8 5.4 13.5 8C11.8 10.6 9.9 11.8 8 11.8C6.1 11.8 4.2 10.6 2.5 8Z" stroke="currentColor" stroke-width="1.25"/><path d="M3 13L13 3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              <span>全部隠す</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+Q</span>
+          </div>
+          <div class="tm-div"></div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M12.8 8A4.8 4.8 0 1 1 11.3 4.5M12.8 3.2V6H10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>更新を確認</span>
+            </span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.25"/><path d="M8 2.4V3.9M8 12.1V13.6M2.4 8H3.9M12.1 8H13.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              <span>設定</span>
+            </span>
+          </div>
+          <div class="tm-div"></div>
+          <div class="tm-item danger">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M6 3H3.5C2.9 3 2.5 3.4 2.5 4V12C2.5 12.6 2.9 13 3.5 13H6M10 5.5L13 8L10 10.5M6.5 8H12.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>終了</span>
+            </span>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================
+       RIGHT HALF: DARK BACKGROUND (暗い背景)
+       ================================================================= -->
+  <section class="half dark" aria-label="暗い背景での見本">
+    <header class="half-header">
+      <div class="half-title">
+        <svg width="16" height="16" viewBox="0 0 256 256">
+          <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#82C29B"/>
+          <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#3B7C59"/>
+        </svg>
+        <span>暗い背景での見え方</span>
+      </div>
+      <span class="half-env">ダークデスクトップ · 暗い紙「夜霧」を含む</span>
+    </header>
+
+    <!-- Band 1: All 6 Paper Colors on Dark -->
+    <div class="palette-band">
+      <div class="sec-label">
+        <span>紙の全6色（暗背景上）</span>
+        <span class="sec-sub">明紙は眩しすぎず、暗紙「夜霧」は縁取りで沈まない</span>
+      </div>
+      <div class="palette-grid">
+        <div class="swatch-leaf paper-kasumi">
+          <div class="sw-name">霞</div>
+          <div class="sw-sample">白紙の定番</div>
+          <div class="sw-hex">#FAF9F5</div>
+        </div>
+        <div class="swatch-leaf paper-wakaba">
+          <div class="sw-name">若葉</div>
+          <div class="sw-sample">やわらかな緑</div>
+          <div class="sw-hex">#E4F0D8</div>
+        </div>
+        <div class="swatch-leaf paper-icho">
+          <div class="sw-name">銀杏</div>
+          <div class="sw-sample">目につく黄</div>
+          <div class="sw-hex">#FCF0C2</div>
+        </div>
+        <div class="swatch-leaf paper-usubeni">
+          <div class="sw-name">薄紅</div>
+          <div class="sw-sample">穏やかな桜</div>
+          <div class="sw-hex">#FBE3DF</div>
+        </div>
+        <div class="swatch-leaf paper-tsuyukusa">
+          <div class="sw-name">露草</div>
+          <div class="sw-sample">涼やかな青</div>
+          <div class="sw-hex">#DFEEF7</div>
+        </div>
+        <div class="swatch-leaf paper-yogiri">
+          <div class="sw-name">夜霧</div>
+          <div class="sw-sample">暗環境向け</div>
+          <div class="sw-hex">#242B28</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Band 2: Core States over Dark Editor Surface -->
+    <div class="states-stage">
+      <div class="sec-label" style="margin-bottom:8px;">
+        <span>付箋の状態（暗いウィンドウ上での輪郭と可読性）</span>
+        <span class="sec-sub">夜霧のホバー・入力中・長文と、明紙の調和</span>
+      </div>
+      <div class="stage-grid">
+        <!-- Col 1: Dark Paper Hover + 200+ chars -->
+        <div class="item-wrap">
+          <div class="item-cap">マウスを乗せた状態 · 暗い紙（夜霧）· 200字以上</div>
+          <article class="leaf-note paper-yogiri" style="height:268px;">
+            <div class="hover-bar">
+              <div class="hb-swatches">
+                <span class="hb-sw" style="background:#FAF9F5;"></span>
+                <span class="hb-sw" style="background:#E4F0D8;"></span>
+                <span class="hb-sw" style="background:#FCF0C2;"></span>
+                <span class="hb-sw" style="background:#FBE3DF;"></span>
+                <span class="hb-sw" style="background:#DFEEF7;"></span>
+                <span class="hb-sw active" style="background:#242B28;"></span>
+              </div>
+              <div class="hb-actions">
+                <span class="hb-btn hovered">隠す</span>
+                <span class="hb-btn peel">剥がす</span>
+              </div>
+            </div>
+            <div class="note-body" style="padding-right:20px;">
+              <div class="note-h">夜間メンテナンスの確認手順</div>
+              <ul class="note-list">
+                <li>本番データベースの自動スナップショットが完了した時刻をログで確認し、手元の作業記録へ必ず控えておく。</li>
+                <li>マイグレーション実行前にアプリ側のバックグラウンドワーカーを一時停止し、滞留ジョブがゼロになるまで待機する。</li>
+                <li>切り戻し用の設定ファイルと旧コンテナのタグ番号を手元に控え、想定外のエラー時も5分以内に戻せる状態を保つ。</li>
+                <li>再開後はエラー率と応答時間を10分間観察し、異常がないことを確かめてから完了連絡を共有チャンネルへ送る。</li>
+              </ul>
+            </div>
+            <div class="scroll-rail"><div class="scroll-thumb"></div></div>
+            <svg class="cursor-svg" style="left:212px; top:22px;" width="14" height="19" viewBox="0 0 18 24">
+              <path d="M1 1 L1 18.5 L5.4 14.4 L8.6 21.5 L11.4 20.2 L8.3 13.2 L14.5 13.2 Z" fill="#FFFFFF" stroke="#141817" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </article>
+        </div>
+
+        <!-- Col 2: Editing (Dark Paper) + Empty (Dark Paper) -->
+        <div class="stage-col">
+          <div class="item-wrap">
+            <div class="item-cap">入力中（夜霧・中肋ライン）</div>
+            <article class="leaf-note paper-yogiri editing" style="height:158px;">
+              <div class="midrib"></div>
+              <div class="note-body" style="padding-left:20px; padding-bottom:6px;">
+                <div class="note-h">デバッグ時の仮メモ</div>
+                <ul class="note-list">
+                  <li>Skia のシャドウ半径を 150% DPI で再測定する</li>
+                  <li>再起動後の位置復元<span class="caret"></span></li>
+                </ul>
+              </div>
+              <div class="edit-foot">
+                <span>入力中</span>
+                <span class="mono-key">Ctrl+W 隠す · Ctrl+D 剥がす</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="item-wrap">
+            <div class="item-cap">空の付箋（夜霧）</div>
+            <article class="leaf-note paper-yogiri small-clamp" style="height:82px;">
+              <div class="empty-body">
+                <span><span class="caret" style="margin-right:3px; opacity:0.7;"></span>思いついたことを書く…</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Col 3: 1-Word + Calm Normal on Dark -->
+        <div class="stage-col">
+          <div class="item-wrap">
+            <div class="item-cap">通常 · 1語だけ（露草）</div>
+            <article class="leaf-note paper-tsuyukusa small-clamp" style="height:92px;">
+              <div class="single-body">請求書</div>
+            </article>
+          </div>
+
+          <div class="item-wrap">
+            <div class="item-cap">通常（若葉・暗背景）</div>
+            <article class="leaf-note paper-wakaba" style="height:148px;">
+              <div class="note-body">
+                <div class="note-h">明日の朝の予定</div>
+                <ul class="note-list">
+                  <li>9:30 デザイン確認</li>
+                  <li>11:00 ビルド署名テスト</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Band 3: Peel Confirm (夜霧) + 3-Frame Soft Matte Peeling (露草) -->
+    <div class="peel-band">
+      <div class="sec-label">
+        <span>剥がす確認（夜霧） · 剥がれる途中の3コマ（露草）</span>
+        <span class="sec-sub">暗い背景でもマットな葉裏と浮遊感が伝わる</span>
+      </div>
+      <div class="peel-row">
+        <!-- Soft Curved Peel Confirm (夜霧) -->
+        <div class="confirm-box">
+          <svg class="confirm-svg-bg" viewBox="0 0 248 194" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <filter id="d-conf-shadow" x="-16%" y="-16%" width="136%" height="142%">
+                <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#000000" flood-opacity="0.46"/>
+              </filter>
+              <!-- Soft matte dark-paper reverse (lighter velvety charcoal-sage) -->
+              <linearGradient id="d-curl-matte" x1="88%" y1="12%" x2="22%" y2="82%">
+                <stop offset="0%" stop-color="#35403B"/>
+                <stop offset="48%" stop-color="#414E48"/>
+                <stop offset="100%" stop-color="#2D3632"/>
+              </linearGradient>
+              <filter id="d-curl-blur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="4.5"/>
+              </filter>
+            </defs>
+            <path d="M 22 0 L 182 0 C 202 2 222 14 236 32 C 244 42 248 53 248 66 L 248 172 A 22 22 0 0 1 226 194 L 4 194 A 4 4 0 0 1 0 190 L 0 22 A 22 22 0 0 1 22 0 Z"
+                  fill="#242B28" stroke="rgba(237,241,236,0.16)" stroke-width="1" filter="url(#d-conf-shadow)"/>
+            <path d="M 183 3 C 185 36 198 56 245 66 C 220 62 198 50 183 3 Z"
+                  fill="#0A0D0C" fill-opacity="0.42" filter="url(#d-curl-blur)" transform="translate(-3, 5)"/>
+            <path d="M 182 0 C 188 30 198 48 208 53 C 221 59 236 62 248 66 C 244 48 232 28 214 14 C 203 5 193 1 182 0 Z"
+                  fill="url(#d-curl-matte)" stroke="rgba(237,241,236,0.14)" stroke-width="0.9"/>
+          </svg>
+
+          <div class="confirm-content" style="color:#EDF1EC;">
+            <div class="confirm-old">
+              旧検証サーバーの仮鍵：確認が終わったら剥がして整理する。
+            </div>
+            <div class="confirm-veil on-dark-paper">
+              <div class="confirm-q">この付箋を剥がしますか？</div>
+              <div class="confirm-sub">12時間はゴミ箱に残り、元に戻せます</div>
+              <div class="confirm-btns">
+                <span class="btn-peel-yes">剥がす <span class="key-hint">Enter</span></span>
+                <span class="btn-peel-no">やめる <span class="key-hint">Esc</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Frame Soft Matte Peeling Sequence (露草) -->
+        <div class="frames-3">
+          <!-- Frame 1: 20% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="146" height="168" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="d-f1-sh" x="-25%" y="-25%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+                  <linearGradient id="d-tsuyu-front1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#E5F2FA"/>
+                    <stop offset="100%" stop-color="#D6E8F3"/>
+                  </linearGradient>
+                  <linearGradient id="d-tsuyu-back1" x1="85%" y1="10%" x2="15%" y2="90%">
+                    <stop offset="0%" stop-color="#C6DCEB"/>
+                    <stop offset="50%" stop-color="#D7E8F3"/>
+                    <stop offset="100%" stop-color="#B9D2E3"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 32 22 L 100 22 C 114 28 122 42 124 58 L 124 130 A 14 14 0 0 1 110 144 L 22 144 L 22 34 A 14 14 0 0 1 32 22 Z"
+                      fill="#000000" fill-opacity="0.40" filter="url(#d-f1-sh)" transform="translate(3, 6)"/>
+                <path d="M 32 20 L 92 20 C 106 23 118 34 123 50 C 125 57 125 63 125 68 L 125 130 A 14 14 0 0 1 111 144 L 22 144 A 3 3 0 0 1 19 141 L 19 34 A 14 14 0 0 1 32 20 Z"
+                      fill="url(#d-tsuyu-front1)" stroke="rgba(21,40,54,0.16)" stroke-width="0.9"/>
+                <g fill="#152836" opacity="0.72">
+                  <rect x="31" y="42" width="48" height="4.5" rx="2.2"/>
+                  <rect x="31" y="55" width="60" height="3.2" rx="1.6" opacity="0.52"/>
+                  <rect x="31" y="65" width="52" height="3.2" rx="1.6" opacity="0.46"/>
+                  <rect x="31" y="75" width="38" height="3.2" rx="1.6" opacity="0.4"/>
+                </g>
+                <path d="M 92 22 C 94 46 102 60 123 68 C 108 62 98 48 92 22 Z" fill="#152836" fill-opacity="0.16" filter="url(#d-f1-sh)" transform="translate(-2, 3)"/>
+                <path d="M 92 20 C 96 42 103 55 111 59 C 117 62 121 64 125 68 C 122 50 112 31 92 20 Z"
+                      fill="url(#d-tsuyu-back1)" stroke="rgba(35,66,88,0.16)" stroke-width="0.8"/>
+              </svg>
+            </div>
+            <div class="frame-cap">1. めくれ始め <span class="mono-key">20%</span></div>
+          </div>
+
+          <!-- Frame 2: 55% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="146" height="168" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="d-f2-sh" x="-30%" y="-30%" width="170%" height="170%"><feGaussianBlur stdDeviation="9"/></filter>
+                  <linearGradient id="d-tsuyu-front2" x1="0%" y1="0%" x2="80%" y2="100%">
+                    <stop offset="0%" stop-color="#E5F2FA"/>
+                    <stop offset="100%" stop-color="#CEE3F0"/>
+                  </linearGradient>
+                  <linearGradient id="d-tsuyu-back2" x1="20%" y1="88%" x2="88%" y2="16%">
+                    <stop offset="0%" stop-color="#BDD4E4"/>
+                    <stop offset="48%" stop-color="#D6E7F2"/>
+                    <stop offset="100%" stop-color="#B3CCE0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M 32 34 C 52 24 88 24 114 34 C 122 66 116 106 94 134 C 66 142 36 138 22 126 C 18 94 22 60 32 34 Z"
+                      fill="#000000" fill-opacity="0.42" filter="url(#d-f2-sh)" transform="translate(11, 15)"/>
+                <path d="M 30 28 C 48 20 76 18 112 22 C 115 36 115 50 112 64 C 82 76 56 96 42 126 C 28 124 18 118 14 108 C 12 80 18 52 30 28 Z"
+                      fill="url(#d-tsuyu-front2)" stroke="rgba(21,40,54,0.16)" stroke-width="0.9"/>
+                <g transform="rotate(-4 52 60)" fill="#152836" opacity="0.56">
+                  <rect x="27" y="46" width="44" height="4.2" rx="2"/>
+                  <rect x="27" y="58" width="52" height="3" rx="1.5" opacity="0.55"/>
+                  <rect x="27" y="68" width="38" height="3" rx="1.5" opacity="0.45"/>
+                </g>
+                <path d="M 42 126 C 54 94 78 72 112 64 C 92 84 68 106 42 126 Z" fill="#152836" fill-opacity="0.14" filter="url(#d-f2-sh)"/>
+                <path d="M 42 126 C 52 94 76 72 112 64 C 112 96 100 124 78 142 C 62 138 50 133 42 126 Z"
+                      fill="url(#d-tsuyu-back2)" stroke="rgba(35,66,88,0.16)" stroke-width="0.85"/>
+                <path d="M 58 124 C 74 108 90 92 104 78" fill="none" stroke="#284B63" stroke-opacity="0.12" stroke-width="1" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="frame-cap">2. たわみ・浮く <span class="mono-key">55%</span></div>
+          </div>
+
+          <!-- Frame 3: 85% -->
+          <div class="frame-card">
+            <div class="frame-stage">
+              <svg width="146" height="168" viewBox="0 0 146 168" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <filter id="d-f3-sh" x="-35%" y="-35%" width="180%" height="180%"><feGaussianBlur stdDeviation="11"/></filter>
+                  <linearGradient id="d-tsuyu-back3" x1="15%" y1="85%" x2="85%" y2="15%">
+                    <stop offset="0%" stop-color="#BFD6E6"/>
+                    <stop offset="52%" stop-color="#D7E8F3"/>
+                    <stop offset="100%" stop-color="#B5CDE0"/>
+                  </linearGradient>
+                </defs>
+                <ellipse cx="86" cy="134" rx="34" ry="16" transform="rotate(-12 86 134)"
+                         fill="#000000" fill-opacity="0.34" filter="url(#d-f3-sh)"/>
+                <g opacity="0.68" transform="translate(8, 12) rotate(8 74 84)">
+                  <path d="M 32 42 C 48 34 68 32 90 36 C 72 52 56 72 44 96 C 32 86 28 64 32 42 Z"
+                        fill="#DFEEF7" stroke="rgba(21,40,54,0.14)" stroke-width="0.8"/>
+                  <path d="M 44 96 C 54 68 72 48 104 38 C 110 72 100 104 76 124 C 60 118 50 108 44 96 Z"
+                        fill="url(#d-tsuyu-back3)" stroke="rgba(35,66,88,0.15)" stroke-width="0.85"/>
+                  <path d="M 58 102 C 72 86 86 70 98 54" fill="none" stroke="#284B63" stroke-opacity="0.12" stroke-width="1" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div class="frame-cap">3. 風に乗る <span class="mono-key">85%</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Band 4: Update Notification + Tray Menu (Dark) -->
+    <div class="bottom-row">
+      <div class="update-col">
+        <div class="sec-label"><span>更新のお知らせ（暗背景・夜霧）</span></div>
+        <aside class="update-leaf">
+          <div>
+            <div class="upd-top">
+              <span class="upd-kicker">
+                <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                  <path d="M3 13 C3 7.5 7 3.5 13.5 2.5 C12.5 9 8.5 13 3 13 Z" fill="currentColor"/>
+                </svg>
+                更新のお知らせ
+              </span>
+              <span class="upd-ver">v1.3.0</span>
+            </div>
+            <div class="upd-title">新しい WaftLeaf が届きました</div>
+            <p class="upd-desc">紙がめくれる動きと影をやわらかく整えました。書き留めた付箋はそのまま残ります。</p>
+          </div>
+          <div class="upd-btns">
+            <span class="btn-upd-now">更新して再起動</span>
+            <span class="btn-upd-later">あとで</span>
+          </div>
+        </aside>
+      </div>
+
+      <div class="tray-col">
+        <div class="sec-label" style="width:282px;"><span>トレイメニュー（ダーク）</span></div>
+        <nav class="tray-menu">
+          <div class="tm-head"><strong>WaftLeaf</strong><span>4枚を表示中</span></div>
+          <div class="tm-item hover">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              <span>新しい付箋</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+S</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 4.2H13.5M2.5 8H13.5M2.5 11.8H9.5" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/></svg>
+              <span>一覧</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+W</span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2.5 8C4.2 5.4 6.1 4.2 8 4.2C9.9 4.2 11.8 5.4 13.5 8C11.8 10.6 9.9 11.8 8 11.8C6.1 11.8 4.2 10.6 2.5 8Z" stroke="currentColor" stroke-width="1.25"/><path d="M3 13L13 3" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              <span>全部隠す</span>
+            </span>
+            <span class="tm-kbd">Alt+Shift+Q</span>
+          </div>
+          <div class="tm-div"></div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M12.8 8A4.8 4.8 0 1 1 11.3 4.5M12.8 3.2V6H10" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>更新を確認</span>
+            </span>
+          </div>
+          <div class="tm-item">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.25"/><path d="M8 2.4V3.9M8 12.1V13.6M2.4 8H3.9M12.1 8H13.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+              <span>設定</span>
+            </span>
+          </div>
+          <div class="tm-div"></div>
+          <div class="tm-item danger">
+            <span class="tm-left">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M6 3H3.5C2.9 3 2.5 3.4 2.5 4V12C2.5 12.6 2.9 13 3.5 13H6M10 5.5L13 8L10 10.5M6.5 8H12.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>終了</span>
+            </span>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>

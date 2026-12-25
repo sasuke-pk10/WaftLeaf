@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="WaftLeaf Icon Proposal C 32px">
+  <defs>
+    <linearGradient id="c32-base" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#3A7957"/>
+      <stop offset="100%" stop-color="#2F694A"/>
+    </linearGradient>
+    <linearGradient id="c32-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#52926E"/>
+      <stop offset="100%" stop-color="#3C7C59"/>
+    </linearGradient>
+    <linearGradient id="c32-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="c32-pad-clip">
+      <path d="M6.4 24.4 L7.9 14.7 C8.7 9.7 13.0 7.0 18.4 7.7 L28.0 9.1 Q29.4 9.3 29.2 10.7 L28.2 17.0 C27.4 22.6 23.0 28.0 17.3 27.2 L7.7 25.8 Q6.2 25.6 6.4 24.4 Z"/>
+    </clipPath>
+    <filter id="c32-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="0.9"/>
+    </filter>
+  </defs>
+
+  <path d="M6.2 25.9 L7.9 14.7 C8.7 9.7 13.0 7.0 18.4 7.7 L28.0 9.1 Q29.4 9.3 29.2 10.7 L28.0 18.5 C27.2 24.1 22.8 29.5 17.1 28.7 L7.5 27.3 Q6.0 27.1 6.2 25.9 Z"
+        fill="url(#c32-base)"/>
+  <path d="M6.4 24.4 L7.9 14.7 C8.7 9.7 13.0 7.0 18.4 7.7 L28.0 9.1 Q29.4 9.3 29.2 10.7 L28.2 17.0 C27.4 22.6 23.0 28.0 17.3 27.2 L7.7 25.8 Q6.2 25.6 6.4 24.4 Z"
+        fill="url(#c32-pad)"/>
+
+  <g clip-path="url(#c32-pad-clip)">
+    <path d="M5.4 24.8 L4.7 12.0 L19.8 4.0 L22.2 6.0 C21.7 9.5 20.6 12.8 19.5 15.8 C18.3 19.0 16.3 23.0 12.4 24.2 L6.5 25.2 Z"
+          fill="#163624" opacity="0.32" filter="url(#c32-shadow)"/>
+  </g>
+
+  <path d="M4.9 23.7 C4.0 20.3 3.2 17.0 3.5 13.0 C3.9 7.3 6.8 3.7 12.0 3.3 L18.6 2.8 Q19.9 2.7 19.8 4.0 C19.6 7.0 18.7 10.7 17.8 14.3 C16.8 18.1 15.1 22.1 11.7 23.2 L6.4 24.9 Q5.2 25.2 4.9 23.7 Z"
+        fill="url(#c32-top)"/>
+</svg>

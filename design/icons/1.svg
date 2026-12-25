@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf Icon Proposal 1: Peeling Corner Leaf-Slip">
+  <defs>
+    <linearGradient id="p1-paper" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FCF9EC"/>
+      <stop offset="60%" stop-color="#F2F4E3"/>
+      <stop offset="100%" stop-color="#E1EBD5"/>
+    </linearGradient>
+    <linearGradient id="p1-underside" x1="10%" y1="15%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#44855F"/>
+      <stop offset="55%" stop-color="#2D6646"/>
+      <stop offset="100%" stop-color="#1E4B32"/>
+    </linearGradient>
+    <clipPath id="p1-body-clip">
+      <path d="M28 110 A82 82 0 0 1 110 28 L136 28 L228 120 L228 146 A82 82 0 0 1 146 228 L38 228 Q28 228 28 218 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Main WaftLeaf sheet (TL & BR large curves, BL sharp, TR peeled inward) -->
+  <path d="M28 110 A82 82 0 0 1 110 28 L136 28 L228 120 L228 146 A82 82 0 0 1 146 228 L38 228 Q28 228 28 218 Z"
+        fill="url(#p1-paper)" stroke="#245339" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Crisp vector fold shadow strictly inside the sheet (no blur) -->
+  <path d="M136 28 C126 76 130 112 142 128 C170 134 200 130 228 120 Z"
+        fill="#1E4B32" fill-opacity="0.14" clip-path="url(#p1-body-clip)"/>
+
+  <!-- Curled top-right leaf-tip revealing deep botanical underside -->
+  <path d="M136 28 C134 64 138 92 146 110 C166 118 194 122 228 120 Z"
+        fill="url(#p1-underside)" stroke="#245339" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- Crisp inner-crease sunlight accent -->
+  <path d="M144 36 L220 112" stroke="#A7D4AA" stroke-opacity="0.55" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Memo lines anchoring the sticky-note identity -->
+  <rect x="58" y="144" width="98" height="14" rx="7" fill="#245339"/>
+  <rect x="58" y="174" width="68" height="14" rx="7" fill="#4D8262"/>
+</svg>

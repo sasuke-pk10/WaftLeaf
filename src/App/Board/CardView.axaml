@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="WaftLeaf.App.Board.CardView" Focusable="True" ClipToBounds="False" FocusAdorner="{x:Null}" Margin="7">
+  <Border x:Name="Card" Classes="card">
+    <Panel>
+      <Border x:Name="Rib" Width="2.5" CornerRadius="2" HorizontalAlignment="Left" Margin="6,16" Background="{DynamicResource Rib}" />
+      <TextBlock x:Name="Word" FontSize="20" FontWeight="Bold" Margin="16,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+      <DockPanel Margin="16,13,14,10">
+        <Panel DockPanel.Dock="Bottom" Height="28">
+          <StackPanel x:Name="StateRow" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+            <Path x:Name="HiddenMark" Classes="icon" Data="{StaticResource HiddenIcon}" Stroke="{DynamicResource Faint}" />
+            <TextBlock x:Name="State" Classes="meta" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock x:Name="Meta" Classes="meta" HorizontalAlignment="Right" VerticalAlignment="Center" />
+          <DockPanel x:Name="TrashRow" LastChildFill="False">
+            <TextBlock x:Name="Left" Classes="meta" VerticalAlignment="Center" />
+            <Border Width="84" Height="3" CornerRadius="2" Margin="10,0" Background="{DynamicResource Hover}">
+              <Border x:Name="Bar" CornerRadius="2" HorizontalAlignment="Left" />
+            </Border>
+            <Button x:Name="Discard" DockPanel.Dock="Right" Classes="icon" Focusable="False" AutomationProperties.Name="完全に消す" ToolTip.Tip="完全に消す">
+              <Path Classes="icon" Data="{StaticResource CloseIcon}" Stroke="{DynamicResource Faint}" />
+            </Button>
+            <Button x:Name="Restore" DockPanel.Dock="Right" Classes="plain" Height="28" Focusable="False" Content="元に戻す" />
+          </DockPanel>
+        </Panel>
+        <StackPanel x:Name="Words" Spacing="3">
+          <TextBlock x:Name="Title" FontSize="13" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="Body" FontSize="11.5" LineHeight="18" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+      <Border x:Name="Ask" Classes="confirm" VerticalAlignment="Bottom" Margin="8" Padding="9,8">
+        <StackPanel Spacing="7">
+          <TextBlock x:Name="Question" Foreground="{DynamicResource Text1}" FontSize="12" FontWeight="Bold" />
+          <UniformGrid Columns="2" ColumnSpacing="6">
+            <Button x:Name="Yes" Classes="danger" Height="26" Padding="0" FontSize="11.5" HorizontalAlignment="Stretch" Focusable="False" />
+            <Button x:Name="No" Classes="plain" Height="26" Padding="0" FontSize="11.5" HorizontalAlignment="Stretch" Focusable="False" Content="やめる  Esc" />
+          </UniformGrid>
+        </StackPanel>
+      </Border>
+    </Panel>
+  </Border>
+</UserControl>

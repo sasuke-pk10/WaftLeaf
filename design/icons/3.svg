@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf Icon Proposal 3: Fanned Leaf-Pad">
+  <defs>
+    <linearGradient id="p3-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#316C4B"/>
+      <stop offset="100%" stop-color="#1B462E"/>
+    </linearGradient>
+    <linearGradient id="p3-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6BB082"/>
+      <stop offset="100%" stop-color="#3D7F58"/>
+    </linearGradient>
+    <linearGradient id="p3-top" x1="10%" y1="5%" x2="90%" y2="95%">
+      <stop offset="0%" stop-color="#FDF4BF"/>
+      <stop offset="55%" stop-color="#F6E291"/>
+      <stop offset="100%" stop-color="#E4C154"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Grounded bottom leaf-sheet (deep botanical green) -->
+  <g transform="translate(4, 6) rotate(13 54 204)">
+    <path d="M50 122 A62 62 0 0 1 112 60 L192 60 Q198 60 198 66 L198 146 A62 62 0 0 1 136 208 L56 208 Q50 208 50 202 Z"
+          fill="url(#p3-back)" stroke="#183F29" stroke-width="6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Middle lifting leaf-sheet (fresh sage) -->
+  <g transform="translate(-2, -2) rotate(1 54 204)">
+    <path d="M50 122 A62 62 0 0 1 112 60 L192 60 Q198 60 198 66 L198 146 A62 62 0 0 1 136 208 L56 208 Q50 208 50 202 Z"
+          fill="url(#p3-mid)" stroke="#1D4A31" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Top gliding leaf-sheet lifting free from the pad (warm sunlit ginkgo) -->
+  <g transform="translate(-10, -10) rotate(-10 54 204)">
+    <path d="M50 122 A62 62 0 0 1 112 60 L192 60 Q198 60 198 66 L198 146 A62 62 0 0 1 136 208 L56 208 Q50 208 50 202 Z"
+          fill="url(#p3-top)" stroke="#1F4D34" stroke-width="8.5" stroke-linejoin="round"/>
+    <!-- Crisp memo bars tilted in harmony with the lifting sheet -->
+    <rect x="78" y="124" width="84" height="13.5" rx="6.75" fill="#1F4D34"/>
+    <rect x="78" y="150" width="58" height="13.5" rx="6.75" fill="#437B5A"/>
+  </g>
+</svg>

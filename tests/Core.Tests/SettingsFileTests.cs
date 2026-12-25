@@ -1,0 +1,34 @@
+using WaftLeaf.Core;
+
+namespace WaftLeaf.Core.Tests;
+
+public sealed class SettingsFileTests : IDisposable
+{
+    readonly string _dir = Directory.CreateTempSubdirectory("waftleaf").FullName;
+    public void Dispose() => Directory.Delete(_dir, true);
+
+    [Fact]
+    public void 変更した設定が読み直しても残る()
+    {
+        var s = new AppSettings { TrashRetention = TrashRetention.SevenDays, CheckUpdates = false };
+        s.Hotkeys[HotkeyAction.NewNote] = Hotkey.Parse("Ctrl+Shift+F9")!.Value;
+        new SettingsFile(_dir).Save(s);
+
+        var loaded = new SettingsFile(_dir).Load();
+        Assert.Equal((TrashRetention.SevenDays, false), (loaded.TrashRetention, loaded.CheckUpdates));
+        Assert.Equal("Ctrl+Shift+F9", loaded.Hotkeys[HotkeyAction.NewNote].ToString());
+        Assert.Equal("Alt+Shift+W", loaded.Hotkeys[HotkeyAction.Board].ToString());
+    }
+
+    [Theory]
+    [InlineData("壊れた")]
+    [InlineData("""{"trashRetention":"Forever","hotkeys":{"NewNote":"S"}}""")]
+    [InlineData("null")]
+    public void 読めない値があっても_標準の設定で起動できる(string content)
+    {
+        File.WriteAllText(Path.Combine(_dir, "settings.json"), content);
+        var s = new SettingsFile(_dir).Load();
+        Assert.Equal(TimeSpan.FromHours(12), s.TrashRetention.ToTimeSpan());
+        Assert.Equal("Alt+Shift+S", s.Hotkeys[HotkeyAction.NewNote].ToString());
+    }
+}

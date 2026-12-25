@@ -1,0 +1,274 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Platform;
+using Avalonia.Threading;
+using WaftLeaf.App.Notes;
+using WaftLeaf.App.Paper;
+using WaftLeaf.App.Platform;
+using WaftLeaf.App.Stage;
+using WaftLeaf.Core;
+
+namespace WaftLeaf.App;
+
+/// <summary>
+/// 付箋への操作の入口。どの操作も、まず内容を確定して保存し、その後に動きを見せる。
+/// 見えている付箋だけがウィンドウを持ち、隠した付箋は何枚あってもデータだけになる。
+/// </summary>
+public sealed class Desk : IDisposable
+{
+    const double NewWidth = 260, NewHeight = 210;
+    static readonly TimeSpan Stagger = TimeSpan.FromMilliseconds(35);
+
+    readonly NoteFile _file;
+    readonly SettingsFile _settingsFile;
+    readonly AutoSaver _saver;
+    readonly Dictionary<Guid, NoteWindow> _windows = [];
+    readonly DispatcherTimer _purge;
+    readonly StageWindow _stage;
+
+    public Desk(string directory, IPlatform platform, TimeProvider time)
+    {
+        (Platform, Time) = (platform, time);
+        _file = new(directory);
+        _settingsFile = new(directory);
+        Settings = _settingsFile.Load();
+        var loaded = _file.Load();
+        (Book, LoadStatus) = (loaded.Book, loaded.Status);
+        _saver = new(time, () => _file.Save(Book, Time.GetLocalNow()), e =>
+        {
+            Log.Write("付箋を保存できない", e);
+            Dispatcher.UIThread.Post(() => SaveFailed?.Invoke());
+        });
+        if (LoadStatus != LoadStatus.TooNew) Book.Changed += _saver.Request;
+        _stage = new(platform);
+        _purge = new(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => PurgeTrash());
+    }
+
+    /// <summary>いまの紙が暗い版か。</summary>
+    public bool IsDark => Settings.Brightness switch
+    {
+        PaperBrightness.Light => false,
+        PaperBrightness.Dark => true,
+        _ => Application.Current?.PlatformSettings?.GetColorValues().ThemeVariant == PlatformThemeVariant.Dark,
+    };
+
+    public void ApplyBrightness()
+    {
+        foreach (var w in _windows.Values) w.ApplyPaper();
+        BrightnessChanged?.Invoke();
+    }
+
+    public event Action? BrightnessChanged;
+    public IPlatform Platform { get; }
+    public TimeProvider Time { get; }
+    public NoteBook Book { get; }
+    public AppSettings Settings { get; }
+    public LoadStatus LoadStatus { get; }
+    public IReadOnlyCollection<NoteWindow> OpenNotes => _windows.Values;
+    public event Action? SaveFailed;
+
+    /// <summary>いま書いている付箋。</summary>
+    public Guid? Writing => _windows.Values.FirstOrDefault(w => w.IsActive)?.NoteId;
+    public event Action? WritingChanged;
+    public void OnWritingChanged() => WritingChanged?.Invoke();
+
+    public void ApplyHotkeys()
+    {
+        foreach (var w in _windows.Values) w.ApplyHotkeys();
+    }
+
+    public string RetentionText => Settings.TrashRetention switch
+    {
+        TrashRetention.OneHour => "1時間",
+        TrashRetention.OneDay => "24時間",
+        TrashRetention.SevenDays => "7日間",
+        _ => "12時間",
+    };
+
+    public void Start()
+    {
+        PurgeTrash();
+        _purge.Start();
+        Call(Book.Notes.Where(n => !n.IsHidden));
+    }
+
+    public void NewNote()
+    {
+        var screen = ScreenForNew();
+        var place = Placement.ForNew(screen, NewWidth, NewHeight, Book.Notes.Where(n => !n.IsHidden).Select(n => n.Place));
+        var note = Book.Add(Time.GetLocalNow(), "", Papers.Get(Settings.LastPaper).Key, place);
+        // 直後の打鍵を取りこぼさないよう、動きを待たずに本物を出して入力を受け始める
+        var window = Open(note);
+        Platform.TakeFocus(window);
+        Fly([(window, MotionKind.Paste)]);
+    }
+
+    public void Hide(Guid id)
+    {
+        Book.SetHidden(id, true);
+        SaveNow();
+        Leave(id, MotionKind.Hide);
+    }
+
+    public void Peel(Guid id)
+    {
+        Book.Peel(id, Time.GetLocalNow());
+        SaveNow();
+        Leave(id, MotionKind.Peel);
+    }
+
+    public void Restore(Guid id)
+    {
+        if (Book.Restore(id, Time.GetLocalNow()) is { } note) Call([note]);
+        SaveNow();
+    }
+
+    /// <summary>隠れていれば出し、見えていれば手前に出して、入力できるようにする。</summary>
+    public void Reveal(Guid id)
+    {
+        if (_windows.TryGetValue(id, out var open))
+        {
+            Platform.TakeFocus(open);
+            return;
+        }
+        Book.SetHidden(id, false);
+        if (Book.Find(id) is not { PeeledAt: null } note) return;
+        Call([note]);
+        Platform.TakeFocus(_windows[id]);
+    }
+
+    /// <summary>フォーカスを移さずに出す。</summary>
+    public void Show(Guid id)
+    {
+        Book.SetHidden(id, false);
+        if (Book.Find(id) is { PeeledAt: null } note) Call([note]);
+    }
+
+    public void FocusLast()
+    {
+        if (Book.LastUsed() is { } note) Reveal(note.Id);
+        else NewNote();
+    }
+
+    public void FocusNext(Guid from, bool backwards)
+    {
+        if (Book.NextVisible(from, backwards) is { } note) Reveal(note.Id);
+    }
+
+    public void ToggleAll()
+    {
+        if (Book.Notes.Count == 0) return;
+        var hidden = Book.ToggleAll();
+        SaveNow();
+        if (!hidden) { Call(Book.Notes); return; }
+        Fly([.. _windows.Values.Select(w => (w, MotionKind.Hide))]);
+        _windows.Clear();
+    }
+
+    public void DeleteForever(Guid id)
+    {
+        Book.DeleteForever(id);
+        SaveNow();
+    }
+
+    public void EmptyTrash()
+    {
+        Book.EmptyTrash();
+        SaveNow();
+    }
+
+    /// <summary>付箋のウィンドウではないもの（一覧の中の紙など）を、同じ動きで飛ばす。</summary>
+    public void Fling(PaperSprite sprite, MotionKind kind, PixelPoint origin, double scale)
+    {
+        if (Platform.ReduceMotion) sprite.Dispose();
+        else _stage.Play([new(sprite, kind, origin, scale, TimeSpan.Zero, null, null)]);
+    }
+
+    public void SetText(Guid id, string text) => Book.SetText(id, text, Time.GetLocalNow());
+    public void SetPlace(Guid id, NotePlace place) => Book.SetPlace(id, place);
+    public void Touch(Guid id) => Book.Touch(id);
+
+    public void SetPaper(Guid id, string key)
+    {
+        Book.SetPaper(id, key);
+        Settings.LastPaper = key;
+        SaveSettings();
+        if (_windows.TryGetValue(id, out var window)) window.SetPaper(key);
+    }
+
+    public void SaveNow() => _saver.Flush();
+
+    public void SaveSettings()
+    {
+        try { _settingsFile.Save(Settings); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Log.Write("設定を保存できない", e);
+            SaveFailed?.Invoke();
+        }
+    }
+
+    public void PurgeTrash() => Book.PurgeExpired(Time.GetLocalNow(), Settings.TrashRetention.ToTimeSpan());
+
+    void Call(IEnumerable<Note> notes)
+    {
+        var opened = notes.Where(n => !_windows.ContainsKey(n.Id)).ToList().Select(Open).ToList();
+        Fly([.. opened.Select(w => (w, MotionKind.Call))]);
+    }
+
+    NoteWindow Open(Note note)
+    {
+        var reachable = Placement.KeepReachable(note.Place, Screens());
+        if (reachable != note.Place) Book.SetPlace(note.Id, reachable);
+        var window = new NoteWindow(this, note with { Place = reachable });
+        _windows[note.Id] = window;
+        window.Closed += (_, _) => { if (_windows.GetValueOrDefault(window.NoteId) == window) _windows.Remove(window.NoteId); };
+        window.ShowsPaper = false;
+        window.Show();
+        return window;
+    }
+
+    void Leave(Guid id, MotionKind kind)
+    {
+        if (!_windows.Remove(id, out var window)) return;
+        var wasActive = window.IsActive;
+        Fly([(window, kind)]);
+        if (wasActive) Platform.ReturnFocus();
+    }
+
+    void Fly(IReadOnlyList<(NoteWindow Window, MotionKind Kind)> items)
+    {
+        var flights = new List<Flight>();
+        foreach (var (window, kind) in items)
+        {
+            var arriving = kind is MotionKind.Paste or MotionKind.Call;
+            if (Platform.ReduceMotion)
+            {
+                if (arriving) window.ShowsPaper = true;
+                else window.Close();
+                continue;
+            }
+            window.UpdateLayout();
+            flights.Add(new(window.TakeSprite(), kind, window.PaperOrigin, window.RenderScaling, Stagger * flights.Count,
+                arriving ? null : window.Close, arriving ? () => window.ShowsPaper = true : null));
+        }
+        _stage.Play(flights);
+    }
+
+    IReadOnlyList<ScreenArea> Screens() => [.. _stage.Screens.All.Select(ToArea)];
+
+    ScreenArea ScreenForNew()
+    {
+        var active = _windows.Values.FirstOrDefault(w => w.IsActive);
+        var screen = (active is null ? null : _stage.Screens.ScreenFromWindow(active)) ?? _stage.Screens.Primary ?? _stage.Screens.All.FirstOrDefault();
+        return screen is null ? new(0, 0, 1280, 720, 1) : ToArea(screen);
+    }
+
+    static ScreenArea ToArea(Screen s) => new(s.WorkingArea.X, s.WorkingArea.Y, s.WorkingArea.Width, s.WorkingArea.Height, s.Scaling);
+
+    public void Dispose()
+    {
+        _purge.Stop();
+        _saver.Dispose();
+    }
+}

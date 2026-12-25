@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="WaftLeaf Icon Proposal B: Grounded Stacked Pad with Detached Gliding Leaf">
+  <defs>
+    <!-- 120 deg matte top-left lighting -->
+    <linearGradient id="b-wall" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#3D7D5A"/>
+      <stop offset="100%" stop-color="#33704F"/>
+    </linearGradient>
+    <linearGradient id="b-pad-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#589873"/>
+      <stop offset="100%" stop-color="#438460"/>
+    </linearGradient>
+    <linearGradient id="b-leaf" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="b-pad-clip">
+      <path d="M4 35 A15 11 0 0 1 19 24 L40 24 A2 2 0 0 1 42 26 L42 28 A15 11 0 0 1 27 39 L6 39 A2 2 0 0 1 4 37 Z"/>
+    </clipPath>
+    <filter id="b-shadow" x="-30%" y="-60%" width="160%" height="220%">
+      <feGaussianBlur stdDeviation="1.9"/>
+    </filter>
+  </defs>
+
+  <!-- Grounded leaf-pad with 4px stacked-paper base wall -->
+  <path d="M4 35 A15 11 0 0 1 19 24 L40 24 A2 2 0 0 1 42 26 L42 32 A15 11 0 0 1 27 43 L6 43 A2 2 0 0 1 4 41 Z"
+        fill="url(#b-wall)"/>
+  <path d="M4 35 A15 11 0 0 1 19 24 L40 24 A2 2 0 0 1 42 26 L42 28 A15 11 0 0 1 27 39 L6 39 A2 2 0 0 1 4 37 Z"
+        fill="url(#b-pad-top)"/>
+
+  <!-- Soft hovering shadow cast onto the pad top face (120 deg light) -->
+  <g clip-path="url(#b-pad-clip)">
+    <ellipse cx="25.5" cy="28.5" rx="13.5" ry="3.8" fill="#163624" opacity="0.22" filter="url(#b-shadow)"/>
+  </g>
+
+  <!-- Detached top leaf-sheet gliding across a crisp wedge air gap -->
+  <path d="M5.3 20.4 L5.1 18.5 C4.1 11.8 11.5 7.8 21 7.2 L42 5.8 Q44.1 5.7 43.9 7.8 L43.7 9.8 C43.1 16.6 35.0 20.5 25.5 21.1 L7.5 22.3 Q5.5 22.4 5.3 20.4 Z"
+        fill="url(#b-leaf)"/>
+</svg>

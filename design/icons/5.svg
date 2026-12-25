@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf Icon Proposal 5: Wind-Cut Leaf Emblem">
+  <defs>
+    <linearGradient id="p5-green" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#43875F"/>
+      <stop offset="55%" stop-color="#2C6545"/>
+      <stop offset="100%" stop-color="#1E4B32"/>
+    </linearGradient>
+    <linearGradient id="p5-ginkgo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DC7E"/>
+      <stop offset="100%" stop-color="#E2B640"/>
+    </linearGradient>
+    <clipPath id="p5-clip">
+      <path d="M26 104 A78 78 0 0 1 104 26 L222 26 Q230 26 230 34 L230 152 A78 78 0 0 1 152 230 L34 230 Q26 230 26 222 L26 172 C72 172 108 164 146 158 A10.5 10.5 0 0 0 144 138 C106 144 70 152 26 152 L26 124 C76 124 126 114 176 108 A10.5 10.5 0 0 0 174 88 C124 94 74 104 26 104 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Unified botanical emblem silhouette -->
+  <path d="M26 104 A78 78 0 0 1 104 26 L222 26 Q230 26 230 34 L230 152 A78 78 0 0 1 152 230 L34 230 Q26 230 26 222 L26 172 C72 172 108 164 146 158 A10.5 10.5 0 0 0 144 138 C106 144 70 152 26 152 L26 124 C76 124 126 114 176 108 A10.5 10.5 0 0 0 174 88 C124 94 74 104 26 104 Z"
+        fill="url(#p5-green)"/>
+
+  <!-- Warm sunlit ginkgo crest sweeping across the upper wind-sail -->
+  <path d="M16 108 C68 104 124 92 176 86 C198 84 218 68 236 42 L236 16 L16 16 Z"
+        fill="url(#p5-ginkgo)" clip-path="url(#p5-clip)"/>
+
+  <!-- Crisp outer edge framing so both gold and emerald edges stay sharp on light and dark taskbars -->
+  <path d="M26 104 A78 78 0 0 1 104 26 L222 26 Q230 26 230 34 L230 152 A78 78 0 0 1 152 230 L34 230 Q26 230 26 222 L26 172 C72 172 108 164 146 158 A10.5 10.5 0 0 0 144 138 C106 144 70 152 26 152 L26 124 C76 124 126 114 176 108 A10.5 10.5 0 0 0 174 88 C124 94 74 104 26 104 Z"
+        fill="none" stroke="#1D4830" stroke-width="6.5" stroke-linejoin="round"/>
+</svg>

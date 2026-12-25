@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf Icon Proposal 6: Midrib-Spine Loose-Leaf">
+  <defs>
+    <linearGradient id="p6-spine" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3F815B"/>
+      <stop offset="100%" stop-color="#1E4B32"/>
+    </linearGradient>
+    <linearGradient id="p6-sheet" x1="15%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#FDF7DC"/>
+      <stop offset="60%" stop-color="#F2F2DC"/>
+      <stop offset="100%" stop-color="#E1EBD4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Left anchored midrib spine / adhesive strip (TL large leaf curve + BL sharp corner) -->
+  <path d="M26 116 C26 70 50 42 82 42 Q88 42 87 49 C82 106 81 164 85 222 Q85 230 77 230 L34 230 Q26 230 26 222 Z"
+        fill="url(#p6-spine)" stroke="#1A422C" stroke-width="6.5" stroke-linejoin="round"/>
+  <!-- Crisp sunlit spine highlight for dark taskbar legibility -->
+  <path d="M36 214 L36 116 C36 82 52 58 74 53"
+        fill="none" stroke="#89C49B" stroke-opacity="0.5" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Right loose-leaf note detaching and drifting upward-right across an open breeze gap (TR sharp + BR large curve) -->
+  <path d="M108 26 L222 24 Q230 24 230 32 L230 130 A80 80 0 0 1 150 210 L108 210 Q100 210 101 202 C104 144 105 90 101 34 Q101 26 108 26 Z"
+        fill="url(#p6-sheet)" stroke="#215037" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- Memo bars inside the lifting leaf-note -->
+  <rect x="128" y="88" width="72" height="14" rx="7" fill="#215037"/>
+  <rect x="128" y="118" width="50" height="14" rx="7" fill="#4B8162"/>
+</svg>

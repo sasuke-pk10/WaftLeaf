@@ -1,0 +1,87 @@
+using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+using System.Text;
+
+static class Win
+{
+    [DllImport("user32.dll")] public static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, int d, nint e);
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint f, nint e);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc p, nint l);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(nint h);
+    [DllImport("user32.dll")] static extern bool GetWindowRect(nint h, out RECT r);
+    [DllImport("user32.dll")] static extern int GetWindowLongW(nint h, int i);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(nint h, out uint pid);
+    [DllImport("user32.dll")] public static extern nint GetKeyboardLayout(uint thread);
+    [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(nint v);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(nint h, StringBuilder s, int n);
+
+    delegate bool EnumProc(nint h, nint l);
+    struct RECT { public int L, T, R, B; }
+
+    public sealed record Found(nint Handle, string Title, Rectangle Bounds, uint ExStyle);
+
+    /// <summary>WaftLeaf の見えているウィンドウ。</summary>
+    public static List<Found> Windows(string title)
+    {
+        var pids = Process.GetProcessesByName("WaftLeaf").Select(p => (uint)p.Id).ToHashSet();
+        var list = new List<Found>();
+        EnumWindows((h, _) =>
+        {
+            GetWindowThreadProcessId(h, out var pid);
+            if (!pids.Contains(pid) || !IsWindowVisible(h)) return true;
+            var s = new StringBuilder(200);
+            GetWindowTextW(h, s, 200);
+            GetWindowRect(h, out var r);
+            if (s.ToString() == title) list.Add(new(h, title, Rectangle.FromLTRB(r.L, r.T, r.R, r.B), (uint)GetWindowLongW(h, -20)));
+            return true;
+        }, 0);
+        return list;
+    }
+
+    public static nint LayoutOfForeground() => GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), out _));
+
+    public static void Move(int x, int y) => SetCursorPos(x, y);
+
+    public static void Click(int x, int y, bool right = false)
+    {
+        SetCursorPos(x, y);
+        Thread.Sleep(40);
+        mouse_event(right ? 8u : 2u, 0, 0, 0, 0);
+        Thread.Sleep(30);
+        mouse_event(right ? 16u : 4u, 0, 0, 0, 0);
+    }
+
+    public static void Drag(Point from, Point to)
+    {
+        SetCursorPos(from.X, from.Y);
+        Thread.Sleep(60);
+        mouse_event(2, 0, 0, 0, 0);
+        for (var i = 1; i <= 20; i++) { SetCursorPos(from.X + (to.X - from.X) * i / 20, from.Y + (to.Y - from.Y) * i / 20); Thread.Sleep(12); }
+        mouse_event(4, 0, 0, 0, 0);
+    }
+
+    public const byte Ctrl = 0x11, Shift = 0x10, Alt = 0x12, Enter = 0x0D, Esc = 0x1B, Tab = 0x09, Delete = 0x2E;
+
+    public static void Keys(params byte[] keys)
+    {
+        foreach (var k in keys) { keybd_event(k, 0, 0, 0); Thread.Sleep(20); }
+        foreach (var k in keys.Reverse()) { keybd_event(k, 0, 2, 0); Thread.Sleep(20); }
+    }
+
+    public static void Type(string letters)
+    {
+        foreach (var c in letters) Keys((byte)char.ToUpperInvariant(c));
+    }
+
+    public static void Shot(string path)
+    {
+        var area = System.Windows.Forms.Screen.PrimaryScreen!.Bounds;
+        using var b = new Bitmap(area.Width, area.Height);
+        using (var g = Graphics.FromImage(b)) g.CopyFromScreen(area.Location, default, area.Size);
+        b.Save(path, ImageFormat.Png);
+    }
+}

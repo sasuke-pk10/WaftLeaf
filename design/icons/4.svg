@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf Icon Proposal 4: Over-Window Floating Slip">
+  <defs>
+    <linearGradient id="p4-frame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#356F4F"/>
+      <stop offset="100%" stop-color="#1E4631"/>
+    </linearGradient>
+    <linearGradient id="p4-note" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#FDF8E4"/>
+      <stop offset="55%" stop-color="#F5EDC8"/>
+      <stop offset="100%" stop-color="#E4ECDA"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Grounded workspace window cradle (lower-left) with open air-gap carved beneath the floating note -->
+  <path d="M24 94 A22 22 0 0 1 46 72 L66 72 L66 178 Q66 190 78 190 L184 190 L184 210 A22 22 0 0 1 162 232 L46 232 A22 22 0 0 1 24 210 Z"
+        fill="url(#p4-frame)" stroke="#1A3D2A" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Crisp top-left edge highlight so dark workspace cradle stays legible on dark taskbars -->
+  <path d="M32 206 L32 95 A14 14 0 0 1 46 80 L58 80"
+        fill="none" stroke="#6EB087" stroke-opacity="0.55" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Always-on-top WaftLeaf note floating freely out of the top-right boundary -->
+  <path d="M84 84 A60 60 0 0 1 144 24 L226 24 Q232 24 232 30 L232 112 A60 60 0 0 1 172 172 L90 172 Q84 172 84 166 Z"
+        fill="url(#p4-note)" stroke="#215037" stroke-width="9.5" stroke-linejoin="round"/>
+
+  <!-- Memo bars inside the floating leaf-note -->
+  <rect x="114" y="80" width="88" height="14" rx="7" fill="#215037"/>
+  <rect x="114" y="110" width="60" height="14" rx="7" fill="#4B8262"/>
+</svg>

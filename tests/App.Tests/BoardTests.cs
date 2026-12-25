@@ -1,0 +1,194 @@
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using WaftLeaf.App.Board;
+using WaftLeaf.Core;
+
+namespace WaftLeaf.App.Tests;
+
+public class BoardTests
+{
+    static readonly (string Text, string Paper)[] Samples =
+    [
+        ("郵便局メモ\n明日の朝、簡易書留を出す。控えをスキャンして月次フォルダへ保存しておく。", "usubeni"),
+        ("請求書", "icho"),
+        ("夜間メンテナンス手順\n・DB スナップショット完了確認\n・ワーカー停止と滞留ゼロ確認\n・旧タグ番号を手元に控える", "yogiri"),
+        ("来週の定例までに確認\n・API のタイムアウト秒数を 15秒から 30秒へ延ばす件\n・ログ出力先の変更", "tsuyukusa"),
+        ("リリース前の最終確認リスト\n本番環境の設定差分を洗い出し、バックアップ手順書の更新時刻を最新化しておく。高 DPI 環境での実機確認も忘れずに行う。", "wakaba"),
+        ("", "kasumi"),
+    ];
+
+    static Shell Open(TestDesk t, BoardTab tab = BoardTab.Notes)
+    {
+        var shell = new Shell(t.Desk);
+        shell.ListenHotkeys();
+        foreach (var (text, paper) in Samples) t.Desk.Book.Add(DateTimeOffset.Now, text, paper, new(100, 100, 260, 210));
+        t.Desk.Book.SetHidden(t.Desk.Book.Notes[^1].Id, true);
+        shell.ShowBoard(tab);
+        TestDesk.Settle(30);
+        return shell;
+    }
+
+    static void Press(BoardWindow board, PhysicalKey key, RawInputModifiers mods = RawInputModifiers.None)
+    {
+        board.KeyPressQwerty(key, mods);
+        TestDesk.Settle(20);
+    }
+
+    [AvaloniaFact]
+    public void キーボードだけで_選んで剥がして_ゴミ箱から元に戻せる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        var board = shell.OpenBoard!;
+        board.Save("board-notes");
+        Press(board, PhysicalKey.ArrowRight);
+        Press(board, PhysicalKey.ArrowDown);
+        var target = board.Cards.Selected!;
+        Assert.Equal(t.Desk.Book.Notes[3].Id, target.Id);
+
+        Press(board, PhysicalKey.Delete);
+        board.Save("board-ask");
+        Assert.Empty(t.Desk.Book.Trash);
+        Press(board, PhysicalKey.Enter);
+        Assert.Equal(target.Id, Assert.Single(t.Desk.Book.Trash).Id);
+
+        Press(board, PhysicalKey.Tab, RawInputModifiers.Control);
+        Assert.Equal(BoardTab.Trash, board.Tab);
+        board.Save("board-trash");
+        Press(board, PhysicalKey.Enter);
+        Assert.Empty(t.Desk.Book.Trash);
+        Assert.Contains(t.Desk.OpenNotes, w => w.NoteId == target.Id);
+    }
+
+    [AvaloniaFact]
+    public void 剥がすのをEscでやめても_一覧は閉じない()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        Press(shell.OpenBoard!, PhysicalKey.Delete);
+        Press(shell.OpenBoard!, PhysicalKey.Escape);
+        Assert.NotNull(shell.OpenBoard);
+        Assert.Empty(t.Desk.Book.Trash);
+        Press(shell.OpenBoard!, PhysicalKey.Escape);
+        Assert.Null(shell.OpenBoard);
+    }
+
+    [AvaloniaFact]
+    public void 続けて剥がすと_次に来た紙が選ばれている()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        for (var i = 0; i < Samples.Length; i++)
+        {
+            Press(shell.OpenBoard!, PhysicalKey.Delete);
+            Press(shell.OpenBoard!, PhysicalKey.Enter);
+        }
+        Assert.Empty(t.Desk.Book.Notes);
+        shell.OpenBoard!.Save("board-empty");
+    }
+
+    [AvaloniaFact]
+    public void Spaceで_隠すと出すを切り替える()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        var id = shell.OpenBoard!.Cards.Selected!.Id;
+        Press(shell.OpenBoard!, PhysicalKey.Space);
+        Assert.True(t.Desk.Book.Find(id)!.IsHidden);
+        Press(shell.OpenBoard!, PhysicalKey.Space);
+        Assert.False(t.Desk.Book.Find(id)!.IsHidden);
+    }
+
+    [AvaloniaFact]
+    public void 検索して_Enterでそのまま開ける()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        Press(shell.OpenBoard!, PhysicalKey.F, RawInputModifiers.Control);
+        shell.OpenBoard!.KeyTextInput("請求");
+        TestDesk.Settle(20);
+        Assert.Equal(1, shell.OpenBoard!.Cards.Count);
+        Press(shell.OpenBoard!, PhysicalKey.Enter);
+        Assert.Equal("請求書", t.Desk.Book.Find(t.Only.NoteId)!.Text);
+    }
+
+    [AvaloniaFact]
+    public void 見つからないときは_Escで検索を消せる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        Press(shell.OpenBoard!, PhysicalKey.F, RawInputModifiers.Control);
+        shell.OpenBoard!.KeyTextInput("確定申告");
+        shell.OpenBoard!.Save("board-notfound");
+        Press(shell.OpenBoard!, PhysicalKey.Escape);
+        Assert.Equal(Samples.Length, shell.OpenBoard!.Cards.Count);
+    }
+
+    [AvaloniaFact]
+    public void 千枚あっても_作るウィンドウの部品は見えている分だけ()
+    {
+        using var t = new TestDesk();
+        for (var i = 0; i < 1000; i++) t.Desk.Book.Add(DateTimeOffset.Now, $"付箋 {i}", "icho", new(0, 0, 260, 210));
+        using var shell = Open(t);
+        Press(shell.OpenBoard!, PhysicalKey.End);
+        Assert.Equal("付箋 0", shell.OpenBoard!.Cards.Selected!.Text);
+        var built = Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(shell.OpenBoard!).OfType<CardView>().Count();
+        Assert.InRange(built, 4, 40);
+    }
+
+    [AvaloniaFact]
+    public void 新しいキーを押すだけで_ショートカットが変わり_次の起動にも残る()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t, BoardTab.Settings);
+        var box = shell.OpenBoard!.Settings.KeyOf(HotkeyAction.NewNote);
+        Listen(shell, box);
+        Assert.Empty(t.Platform.Registered);
+        Press(shell.OpenBoard!, PhysicalKey.K, RawInputModifiers.Alt | RawInputModifiers.Shift);
+        Assert.Equal("Alt+Shift+K", box.Shown);
+        Assert.Equal("Alt+Shift+K", t.Platform.Registered[HotkeyAction.NewNote].ToString());
+        Assert.Equal("Alt+Shift+K", new SettingsFile(t.Directory).Load().Hotkeys[HotkeyAction.NewNote].ToString());
+    }
+
+    [AvaloniaFact]
+    public void 使えないキーは変えずに理由を出し_もとのキーを登録し直す()
+    {
+        using var t = new TestDesk();
+        t.Platform.Taken.Add(Hotkey.Parse("Alt+Shift+Q")!.Value);
+        using var shell = Open(t, BoardTab.Settings);
+        var settings = shell.OpenBoard!.Settings;
+        Assert.Contains("ほかのアプリ", settings.KeyOf(HotkeyAction.ToggleAll).Note);
+        shell.OpenBoard!.Save("settings");
+
+        var box = settings.KeyOf(HotkeyAction.NewNote);
+        Listen(shell, box);
+        Press(shell.OpenBoard!, PhysicalKey.W, RawInputModifiers.Alt | RawInputModifiers.Shift);
+        Assert.Equal(("Alt+Shift+S", "「一覧を開く」と同じです"), (box.Shown, box.Note));
+        Assert.Equal(4, t.Platform.Registered.Count);
+
+        Listen(shell, box);
+        Press(shell.OpenBoard!, PhysicalKey.N, RawInputModifiers.Alt | RawInputModifiers.Control);
+        Assert.Contains("LiltSpace", box.Note);
+    }
+
+    [AvaloniaFact]
+    public void 暗い紙を選ぶと_机の付箋も一覧も暗くなる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        t.Desk.Settings.Brightness = PaperBrightness.Dark;
+        t.Desk.ApplyBrightness();
+        shell.OpenBoard!.Save("board-notes-dark");
+        shell.ShowBoard(BoardTab.Settings);
+        shell.OpenBoard!.Save("settings-dark");
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, shell.OpenBoard!.ActualThemeVariant);
+    }
+
+    static void Listen(Shell shell, HotkeyBox box)
+    {
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(box).OfType<Avalonia.Controls.Button>().First().Focus();
+        Press(shell.OpenBoard!, PhysicalKey.Enter);
+        Assert.True(box.IsListening);
+    }
+}

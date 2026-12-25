@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf App Icon Proposal A">
+  <defs>
+    <!-- Soft paper drop shadow -->
+    <filter id="a-shadow" x="-18%" y="-14%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#18222C" flood-opacity="0.22"/>
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#18222C" flood-opacity="0.16"/>
+    </filter>
+    <!-- Shadow under the curled corner flap -->
+    <filter id="a-curl-shadow" x="-30%" y="-30%" width="170%" height="170%">
+      <feDropShadow dx="-5" dy="-5" stdDeviation="5" flood-color="#1A211E" flood-opacity="0.26"/>
+    </filter>
+    <!-- Main paper stock gradient (Kihada pale warm paper) -->
+    <linearGradient id="a-paper" x1="0%" y1="0%" x2="95%" y2="100%">
+      <stop offset="0%" stop-color="#FAF4DC"/>
+      <stop offset="68%" stop-color="#F2E4B5"/>
+      <stop offset="100%" stop-color="#E7D49A"/>
+    </linearGradient>
+    <!-- Top glue band (Ten-nori) -->
+    <linearGradient id="a-glue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1F4A6E"/>
+      <stop offset="100%" stop-color="#2B5D87"/>
+    </linearGradient>
+    <!-- Turned underside of paper (Vermilion / deep clay-craft back) -->
+    <linearGradient id="a-back" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A2A1D"/>
+      <stop offset="55%" stop-color="#B83B2A"/>
+      <stop offset="100%" stop-color="#D15644"/>
+    </linearGradient>
+    <!-- Back stack sheet -->
+    <linearGradient id="a-stack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E4EFEA"/>
+      <stop offset="100%" stop-color="#C8DDD8"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle resting back slip (gives depth & stationery pad identity without a generic box) -->
+  <g transform="rotate(5.5 128 128)" filter="url(#a-shadow)">
+    <path d="M56 36 L196 36 L196 196 L168 224 L56 224 Z" fill="url(#a-stack)" stroke="#1E302D" stroke-opacity="0.16" stroke-width="2"/>
+  </g>
+
+  <!-- Main tilted press-proof slip with peeled lower-right corner -->
+  <g transform="rotate(-4.5 128 128)" filter="url(#a-shadow)">
+    <!-- Paper body with curved peel cutoff at lower-right -->
+    <path d="M46 32 L116 32 Q126 42 136 32 L206 32 L206 144 C196 176 174 202 134 222 L46 222 Z"
+          fill="url(#a-paper)" stroke="#262010" stroke-opacity="0.18" stroke-width="2"/>
+
+    <!-- Top Ten-nori glue band with subtle thumb notch -->
+    <path d="M46 32 L116 32 Q126 42 136 32 L206 32 L206 58 L46 58 Z"
+          fill="url(#a-glue)"/>
+    <!-- Blind-deboss perforation line -->
+    <line x1="56" y1="64" x2="196" y2="64" stroke="#262010" stroke-opacity="0.18" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+    <!-- Minimal editorial ruled ink lines representing jotted words -->
+    <rect x="66" y="88" width="96" height="9" rx="2" fill="#262010" fill-opacity="0.72"/>
+    <rect x="66" y="112" width="114" height="7" rx="2" fill="#262010" fill-opacity="0.34"/>
+    <rect x="66" y="132" width="76" height="7" rx="2" fill="#262010" fill-opacity="0.34"/>
+
+    <!-- Cast shadow right along the fold crease -->
+    <path d="M134 222 C142 186 154 156 206 144 C180 148 150 154 134 222 Z"
+          fill="#1F2421" fill-opacity="0.14"/>
+
+    <!-- Peeled underside flap (Vermilion back-coating) -->
+    <path d="M134 222 C142 182 152 156 206 144 C186 174 166 200 134 222 Z"
+          fill="url(#a-back)" filter="url(#a-curl-shadow)"/>
+    <!-- Crisp highlight along the curled ridge -->
+    <path d="M134 222 C142 184 153 158 205 144"
+          fill="none" stroke="#F6C8BE" stroke-opacity="0.55" stroke-width="2"/>
+  </g>
+</svg>

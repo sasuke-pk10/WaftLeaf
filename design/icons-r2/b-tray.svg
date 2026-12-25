@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="WaftLeaf Tray Proposal B">
+  <!-- Detached gliding top leaf-sheet -->
+  <path d="M1.8 6.2 L1.7 5.5 C1.4 3.4 4.0 2.1 7.2 1.9 L14.1 1.4 Q14.9 1.3 14.9 2.1 L14.8 2.8 C14.6 5.0 11.9 6.4 8.6 6.6 L2.6 7.0 Q1.9 7.0 1.8 6.2 Z"
+        fill="currentColor"/>
+  <!-- Grounded leaf-pad separated by crisp wedge air gap -->
+  <path d="M1 12.0 A5 3.5 0 0 1 6 8.5 L13 8.5 A1 1 0 0 1 14 9.5 L14 11.5 A5 3.5 0 0 1 9 15 L2 15 A1 1 0 0 1 1 14 Z"
+        fill="currentColor"/>
+</svg>

@@ -1,0 +1,165 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <FontFamily x:Key="Maru">avares://WaftLeaf/Assets/Fonts#Zen Maru Gothic</FontFamily>
+  <FontFamily x:Key="Mono">avares://WaftLeaf/Assets/Fonts#JetBrains Mono, avares://WaftLeaf/Assets/Fonts#Zen Maru Gothic</FontFamily>
+
+  <StreamGeometry x:Key="LeafIcon">M3 13 C3 7.5 7 3.5 13.5 2.5 C12.5 9 8.5 13 3 13 Z</StreamGeometry>
+  <StreamGeometry x:Key="SearchIcon">M2.4 7 A4.6 4.6 0 1 0 11.6 7 A4.6 4.6 0 1 0 2.4 7 M10.6 10.6 L13.8 13.8</StreamGeometry>
+  <StreamGeometry x:Key="PlusIcon">M8 3 V13 M3 8 H13</StreamGeometry>
+  <StreamGeometry x:Key="CloseIcon">M4 4 L12 12 M12 4 L4 12</StreamGeometry>
+  <StreamGeometry x:Key="MinimizeIcon">M3 8 H13</StreamGeometry>
+  <StreamGeometry x:Key="HiddenIcon">M2.5 8 C4.2 5.4 6.1 4.2 8 4.2 C9.9 4.2 11.8 5.4 13.5 8 C11.8 10.6 9.9 11.8 8 11.8 C6.1 11.8 4.2 10.6 2.5 8 Z M3 13 L13 3</StreamGeometry>
+
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="Desk">#F6F4EF</SolidColorBrush>
+      <SolidColorBrush x:Key="DeskFoot">#EFECE5</SolidColorBrush>
+      <SolidColorBrush x:Key="Hollow">#ECE9E1</SolidColorBrush>
+      <SolidColorBrush x:Key="Field">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="Line">#17222521</SolidColorBrush>
+      <SolidColorBrush x:Key="Frame">#29222521</SolidColorBrush>
+      <SolidColorBrush x:Key="Text1">#222521</SolidColorBrush>
+      <SolidColorBrush x:Key="Text2">#5E645E</SolidColorBrush>
+      <SolidColorBrush x:Key="Leaf">#2C6245</SolidColorBrush>
+      <SolidColorBrush x:Key="LeafHover">#235038</SolidColorBrush>
+      <SolidColorBrush x:Key="LeafText">#2C6245</SolidColorBrush>
+      <SolidColorBrush x:Key="Rust">#A63A24</SolidColorBrush>
+      <SolidColorBrush x:Key="RustHover">#8E301D</SolidColorBrush>
+      <SolidColorBrush x:Key="RustText">#A63A24</SolidColorBrush>
+      <SolidColorBrush x:Key="RustField">#FDF2EF</SolidColorBrush>
+      <SolidColorBrush x:Key="Chip">#FFFFFF</SolidColorBrush>
+      <SolidColorBrush x:Key="Track">#CECAC0</SolidColorBrush>
+      <SolidColorBrush x:Key="Hover">#14222521</SolidColorBrush>
+      <SolidColorBrush x:Key="Veil">#D9FFFCFA</SolidColorBrush>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="Desk">#1C1C1E</SolidColorBrush>
+      <SolidColorBrush x:Key="DeskFoot">#171719</SolidColorBrush>
+      <SolidColorBrush x:Key="Hollow">#141416</SolidColorBrush>
+      <SolidColorBrush x:Key="Field">#27272A</SolidColorBrush>
+      <SolidColorBrush x:Key="Line">#14F4F4F0</SolidColorBrush>
+      <SolidColorBrush x:Key="Frame">#26F4F4F0</SolidColorBrush>
+      <SolidColorBrush x:Key="Text1">#EDEDEA</SolidColorBrush>
+      <SolidColorBrush x:Key="Text2">#A6A6A2</SolidColorBrush>
+      <SolidColorBrush x:Key="Leaf">#357553</SolidColorBrush>
+      <SolidColorBrush x:Key="LeafHover">#3E8760</SolidColorBrush>
+      <SolidColorBrush x:Key="LeafText">#6EC292</SolidColorBrush>
+      <SolidColorBrush x:Key="Rust">#BA4630</SolidColorBrush>
+      <SolidColorBrush x:Key="RustHover">#CE523B</SolidColorBrush>
+      <SolidColorBrush x:Key="RustText">#F08C78</SolidColorBrush>
+      <SolidColorBrush x:Key="RustField">#331F1D</SolidColorBrush>
+      <SolidColorBrush x:Key="Chip">#303034</SolidColorBrush>
+      <SolidColorBrush x:Key="Track">#3A3A3F</SolidColorBrush>
+      <SolidColorBrush x:Key="Hover">#17F4F4F0</SolidColorBrush>
+      <SolidColorBrush x:Key="Veil">#E00E0E10</SolidColorBrush>
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource Text1}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="10,3,10,3" />
+    <Setter Property="Padding" Value="13,0" />
+    <Setter Property="Height" Value="31" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusAdorner">
+      <FocusAdornerTemplate>
+        <Border Margin="-3" BorderThickness="2" BorderBrush="{DynamicResource LeafText}" CornerRadius="12,5,12,5" />
+      </FocusAdornerTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter x:Name="PART_ContentPresenter" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}"
+                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}">
+          <ContentPresenter.Transitions>
+            <Transitions><BrushTransition Property="Background" Duration="0:0:0.12" /></Transitions>
+          </ContentPresenter.Transitions>
+        </ContentPresenter>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Hover}" /></Style>
+    <Style Selector="^:pressed"><Setter Property="RenderTransform" Value="scale(0.98)" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.42" /></Style>
+    <Style Selector="^.primary">
+      <Setter Property="Background" Value="{DynamicResource Leaf}" />
+      <Setter Property="Foreground" Value="White" />
+      <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource LeafHover}" /></Style>
+    </Style>
+    <Style Selector="^.danger">
+      <Setter Property="Background" Value="{DynamicResource Rust}" />
+      <Setter Property="Foreground" Value="White" />
+      <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource RustHover}" /></Style>
+    </Style>
+    <Style Selector="^.plain">
+      <Setter Property="Background" Value="{DynamicResource Field}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Frame}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Style Selector="^:pointerover"><Setter Property="Background" Value="{DynamicResource Hollow}" /></Style>
+    </Style>
+  </ControlTheme>
+  <ControlTheme x:Key="TabTheme" TargetType="RadioButton">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+          <Border x:Name="Bar" Height="2.5" CornerRadius="2" VerticalAlignment="Bottom" Background="{DynamicResource LeafText}" RenderTransform="scaleX(0)">
+            <Border.Transitions><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="0.16,1,0.3,1" /></Transitions></Border.Transitions>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Text1}" /></Style>
+    <Style Selector="^:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Text1}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Style Selector="^ /template/ Border#Bar"><Setter Property="RenderTransform" Value="scaleX(1)" /></Style>
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="SegmentTheme" TargetType="RadioButton">
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Chip" Height="26" Padding="10,0" CornerRadius="7,2,7,2" Background="Transparent">
+          <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="Foreground" Value="{DynamicResource Text1}" /></Style>
+    <Style Selector="^:checked">
+      <Setter Property="Foreground" Value="{DynamicResource Text1}" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Style Selector="^ /template/ Border#Chip">
+        <Setter Property="Background" Value="{DynamicResource Chip}" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #26000000" />
+      </Style>
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="SwitchTheme" TargetType="ToggleButton">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="Track" Width="38" Height="22" CornerRadius="11" Background="{DynamicResource Track}">
+          <Border.Transitions><Transitions><BrushTransition Property="Background" Duration="0:0:0.16" /></Transitions></Border.Transitions>
+          <Border x:Name="Knob" Width="16" Height="16" CornerRadius="8" Background="White" HorizontalAlignment="Left" Margin="3,0" RenderTransform="translateX(0px)">
+            <Border.Transitions><Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="0.2,0.9,0.3,1" /></Transitions></Border.Transitions>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:checked">
+      <Style Selector="^ /template/ Border#Track"><Setter Property="Background" Value="{DynamicResource Leaf}" /></Style>
+      <Style Selector="^ /template/ Border#Knob"><Setter Property="RenderTransform" Value="translateX(16px)" /></Style>
+    </Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.42" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="WaftLeaf Tray Proposal 4">
+  <!-- Grounded workspace corner bracket -->
+  <path d="M2 5.5 V13 Q2 14 3 14 H10.5"
+        fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Floating WaftLeaf note breaking out to top-right, with crisp memo cutout -->
+  <path fill-rule="evenodd" fill="currentColor"
+        d="M5 5.2 A4.2 4.2 0 0 1 9.2 1 L14.5 1 Q15 1 15 1.5 L15 6.8 A4.2 4.2 0 0 1 10.8 11 L5.5 11 Q5 11 5 10.5 Z M7.5 5.1 H12.5 V6.7 H7.5 Z"/>
+</svg>

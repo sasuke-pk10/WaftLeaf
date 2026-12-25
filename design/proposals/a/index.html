@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1.0">
+<title>WaftLeaf — Proposal A: 製本所の紙見本帳と天糊短冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'Zen Kaku Gothic New', 'Yu Gothic UI', 'Meiryo', sans-serif;
+    --font-code: 'BIZ UDGothic', monospace;
+
+    /* Paper Stocks */
+    --paper-sarashi: #FAF9F5;
+    --paper-kihada: #F5E9B8;
+    --paper-asagi: #DDECE9;
+    --paper-haizakura: #F2E2DF;
+    --paper-koke: #E6ECE0;
+
+    /* Inks */
+    --ink-main: #1E2320;
+    --ink-sub: #4E5650;
+    --ink-muted: #5F6862;
+    --ink-kihada: #262010;
+    --ink-asagi: #162927;
+    --ink-haizakura: #2D1B19;
+
+    /* Accents */
+    --accent-ai: #1F4A6E;
+    --accent-ai-dark: #163754;
+    --accent-shu: #B23324;
+    --accent-shu-soft: #F9E5E2;
+
+    /* Chrome */
+    --box-bg: #EAECE7;
+    --box-border: #BFC5BC;
+    --hairline: rgba(30, 35, 32, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink-main);
+    -webkit-font-smoothing: antialiased;
+    background: #CFD8E2;
+  }
+
+  .desktop {
+    position: relative;
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #D5DFE8 0%, #C6D3DF 46%, #DFE6EC 100%);
+  }
+
+  /* Subtle daylight architectural wallpaper planes */
+  .wallpaper-svg {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 1000px;
+    pointer-events: none;
+  }
+
+  /* Ambient background app (dark-mode code/markdown editor) to prove paper visibility on dark AND light */
+  .bg-editor {
+    position: absolute;
+    left: 258px;
+    top: 24px;
+    width: 1074px;
+    height: 896px;
+    background: #1B2028;
+    border: 1px solid #303846;
+    border-radius: 8px;
+    box-shadow: 0 22px 48px rgba(17, 25, 36, 0.24);
+    overflow: hidden;
+    z-index: 2;
+  }
+  .bg-editor-titlebar {
+    height: 36px;
+    background: #14181F;
+    border-bottom: 1px solid #262D38;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    color: #8996A8;
+    font-size: 12px;
+    font-family: var(--font-code);
+  }
+  .bg-editor-tabs {
+    display: flex;
+    gap: 2px;
+    height: 36px;
+    align-items: flex-end;
+  }
+  .bg-editor-tab {
+    padding: 7px 14px;
+    font-size: 11.5px;
+    color: #7E8B9E;
+    background: #181D25;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+  }
+  .bg-editor-tab.active {
+    background: #1B2028;
+    color: #C7D2E0;
+    border-top: 2px solid #4B79A1;
+  }
+  .bg-editor-winbtns {
+    display: flex;
+    gap: 16px;
+    color: #6B7788;
+    font-size: 12px;
+  }
+  .bg-editor-body {
+    display: flex;
+    height: calc(100% - 36px);
+  }
+  .bg-editor-sidebar {
+    width: 196px;
+    background: #161B22;
+    border-right: 1px solid #252C36;
+    padding: 16px 14px;
+    color: #697687;
+    font-size: 11.5px;
+    line-height: 2;
+    font-family: var(--font-code);
+  }
+  .bg-editor-code {
+    flex: 1;
+    padding: 24px 32px;
+    font-family: var(--font-code);
+    font-size: 13px;
+    line-height: 1.85;
+    color: #778496;
+    opacity: 0.72;
+  }
+  .bg-editor-code .ln {
+    display: inline-block;
+    width: 28px;
+    color: #465060;
+    user-select: none;
+  }
+  .bg-editor-code .kw { color: #7AA2C7; }
+  .bg-editor-code .fn { color: #B4C8A8; }
+  .bg-editor-code .st { color: #C2A882; }
+  .bg-editor-code .cm { color: #536071; }
+
+  /* Subtle desktop shortcut icons in bottom-left */
+  .desktop-icons {
+    position: absolute;
+    left: 34px;
+    bottom: 72px;
+    display: flex;
+    gap: 24px;
+    z-index: 1;
+  }
+  .desktop-shortcut {
+    width: 68px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: #20303E;
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .desktop-shortcut-glyph {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(30, 46, 62, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(18, 29, 41, 0.08);
+  }
+
+  /* ============================================================
+     MANAGEMENT WINDOW (見出し山付き分類箱 / Bookbinder's Card Box)
+     ============================================================ */
+  .manager-window {
+    position: absolute;
+    left: 36px;
+    top: 36px;
+    width: 564px;
+    height: 706px;
+    background: var(--box-bg);
+    border: 1px solid #9FA89F;
+    border-radius: 5px;
+    box-shadow:
+      0 20px 44px rgba(18, 26, 24, 0.28),
+      0 3px 10px rgba(18, 26, 24, 0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 12;
+  }
+
+  .mw-header {
+    background: #DFE3DC;
+    border-bottom: 1px solid #C2C8BE;
+    padding: 10px 14px 0 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mw-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mw-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mw-brand-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-main);
+  }
+
+  .mw-brand-sub {
+    font-size: 11px;
+    color: var(--ink-sub);
+    padding-left: 8px;
+    border-left: 1px solid rgba(30, 35, 32, 0.2);
+  }
+
+  .mw-win-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mw-win-btn {
+    width: 28px;
+    height: 24px;
+    border: none;
+    background: transparent;
+    color: var(--ink-sub);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+
+  /* Index-card folder tabs (見出し山) */
+  .mw-tabs-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .mw-tabs {
+    display: flex;
+    gap: 4px;
+  }
+
+  .mw-tab {
+    position: relative;
+    padding: 7px 16px 8px 16px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-sub);
+    background: #D4D9D1;
+    border: 1px solid #BDC4B9;
+    border-bottom: none;
+    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mw-tab.active {
+    background: var(--paper-sarashi);
+    color: var(--ink-main);
+    font-weight: 700;
+    border-color: #B4BCB0;
+    margin-bottom: -1px;
+    padding-bottom: 9px;
+    box-shadow: 0 -2px 0 var(--accent-ai) inset;
+  }
+
+  .mw-tab-count {
+    font-family: var(--font-code);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    background: rgba(30, 35, 32, 0.08);
+    color: var(--ink-main);
+  }
+
+  .mw-tab.active .mw-tab-count {
+    background: #E2ECF3;
+    color: var(--accent-ai);
+  }
+
+  .mw-shortcut-hint {
+    font-family: var(--font-code);
+    font-size: 10.5px;
+    color: var(--ink-sub);
+    padding-bottom: 7px;
+  }
+
+  /* Main sheet surface inside card box */
+  .mw-body {
+    flex: 1;
+    background: var(--paper-sarashi);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Search + Create bar */
+  .mw-toolbar {
+    padding: 12px 14px 10px 14px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .mw-search {
+    flex: 1;
+    height: 32px;
+    background: #F1F2EC;
+    border: 1px solid #C6CBC2;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-sub);
+  }
+
+  .mw-btn-primary {
+    height: 32px;
+    padding: 0 12px;
+    background: var(--accent-ai);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 3px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .mw-btn-primary .kbd {
+    font-family: var(--font-code);
+    font-size: 10px;
+    font-weight: 400;
+    background: rgba(255, 255, 255, 0.18);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  /* Active Notes List */
+  .mw-list {
+    padding: 6px 14px 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .mw-note-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    background: #FFFFFF;
+    border: 1px solid #DDDCD4;
+    border-radius: 3px;
+    position: relative;
+  }
+
+  .mw-note-row.is-editing {
+    border-color: var(--accent-ai);
+    background: #F6F9FB;
+  }
+
+  .mw-note-row.is-hidden {
+    background: #F4F4EF;
+    border-style: dashed;
+  }
+
+  /* Slip miniature chip on left of each list row */
+  .mw-slip-swatch {
+    width: 12px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid rgba(30, 35, 32, 0.2);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
+    margin-top: 2px;
+  }
+
+  .mw-note-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mw-note-text {
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ink-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mw-note-text.empty-text {
+    color: var(--ink-sub);
+    font-style: italic;
+  }
+
+  .mw-note-meta {
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .mw-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.02em;
+  }
+  .mw-badge.live {
+    background: #E4EDE8;
+    color: #1B4A37;
+  }
+  .mw-badge.edit {
+    background: #DFECF5;
+    color: var(--accent-ai);
+  }
+  .mw-badge.hidden {
+    background: #E5E5DF;
+    color: #464D48;
+  }
+
+  .mw-row-action {
+    align-self: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-ai);
+    background: transparent;
+    border: 1px solid rgba(31, 74, 110, 0.28);
+    padding: 3px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  /* Docked Trash Drawer (ちぎり箱 / ゴミ箱 — 標準12時間保持) */
+  .mw-trash-section {
+    background: #F1EFE8;
+    border-top: 1px dashed #B6B9B0;
+    padding: 10px 14px;
+  }
+
+  .mw-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 7px;
+  }
+
+  .mw-section-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mw-section-note {
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .mw-trash-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mw-trash-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FAF8F3;
+    border: 1px solid #D5D2C7;
+    border-radius: 3px;
+    padding: 6px 10px;
+  }
+
+  .mw-trash-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: #464C47;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mw-trash-timer {
+    font-family: var(--font-code);
+    font-size: 11px;
+    font-weight: 700;
+    color: #8B3427;
+    background: #F6E6E3;
+    padding: 2px 7px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .mw-btn-restore {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-main);
+    background: #FFFFFF;
+    border: 1px solid #9FA69D;
+    border-radius: 2px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  /* Bottom Quick Settings Ledger (設定要約バー) */
+  .mw-settings-bar {
+    background: #E4E7E0;
+    border-top: 1px solid #C2C8BE;
+    padding: 9px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .mw-settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--ink-main);
+  }
+
+  .mw-setting-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mw-seg {
+    display: inline-flex;
+    background: #D4D8D0;
+    border-radius: 3px;
+    padding: 2px;
+    gap: 2px;
+  }
+
+  .mw-seg-item {
+    font-family: var(--font-code);
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 2px;
+    color: var(--ink-sub);
+  }
+
+  .mw-seg-item.active {
+    background: var(--paper-sarashi);
+    color: var(--ink-main);
+    font-weight: 700;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+
+  .mw-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: #1B4A37;
+  }
+
+  .mw-toggle-pill {
+    width: 28px;
+    height: 15px;
+    background: #25644B;
+    border-radius: 99px;
+    position: relative;
+  }
+
+  .mw-toggle-pill::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #FFFFFF;
+  }
+
+  .mw-kbd-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  .mw-kbd-list code {
+    font-family: var(--font-code);
+    font-size: 10px;
+    color: var(--ink-main);
+    background: #F4F5F0;
+    border: 1px solid #C2C8BE;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  .mw-util-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mw-util-btn {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-main);
+    background: #F6F7F3;
+    border: 1px solid #B3BAB0;
+    border-radius: 2px;
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+
+  /* ============================================================
+     STICKY NOTES (天糊短冊 / Press-Proof Slips)
+     ============================================================ */
+  .slip-wrap {
+    position: absolute;
+    z-index: 22;
+    /* Crisp directional paper shadow that holds on both dark & light backgrounds */
+    filter: drop-shadow(0 12px 20px rgba(14, 21, 28, 0.26)) drop-shadow(0 2px 4px rgba(14, 21, 28, 0.16));
+  }
+
+  .slip {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(30, 35, 32, 0.22);
+    /* Bottom-right chamfered corner (隅切りつまみ角) */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Subtle cotton-paper fiber texture via SVG pattern data URI (no blur, Skia-equivalent noise) */
+  .slip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(38, 32, 16, 0.045) 0.75px, transparent 0.75px);
+    background-size: 11px 11px;
+  }
+
+  /* Top glue strip (天糊帯) */
+  .slip-glue {
+    height: 10px;
+    width: 100%;
+    position: relative;
+    border-bottom: 1px dashed rgba(30, 35, 32, 0.16);
+    flex-shrink: 0;
+  }
+
+  /* Chamfer crease accent at bottom-right */
+  .slip-chamfer-mark {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(135deg, rgba(30, 35, 32, 0.10) 0%, rgba(30, 35, 32, 0.02) 100%);
+    border-top: 1px solid rgba(30, 35, 32, 0.16);
+    border-left: 1px solid rgba(30, 35, 32, 0.16);
+    pointer-events: none;
+  }
+
+  /* --- NOTE 1: Hover controls + Long 200+ chars with bullets --- */
+  .note-hover {
+    left: 636px;
+    top: 36px;
+    width: 324px;
+    height: 348px;
+    z-index: 25;
+  }
+
+  .note-hover .slip {
+    background: var(--paper-kihada);
+    color: var(--ink-kihada);
+  }
+
+  .slip-hover-bar {
+    height: 36px;
+    background: #EAD99E;
+    border-bottom: 1px dashed rgba(38, 32, 16, 0.24);
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 2;
+  }
+
+  .swatch-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .swatch-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    border: 1px solid rgba(30, 35, 32, 0.32);
+    clip-path: polygon(0 0, 100% 0, 100% 70%, 70% 100%, 0 100%);
+  }
+
+  .swatch-dot.selected {
+    outline: 2px solid var(--ink-kihada);
+    outline-offset: 1px;
+  }
+
+  .slip-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .slip-act-btn {
+    height: 24px;
+    padding: 0 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-kihada);
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(38, 32, 16, 0.22);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .slip-act-btn.peel {
+    color: #982619;
+    border-color: rgba(152, 38, 25, 0.35);
+    background: #FBE9E5;
+  }
+
+  .slip-body {
+    position: relative;
+    padding: 14px 18px 18px 16px;
+    font-size: 13.5px;
+    line-height: 1.68;
+    flex: 1;
+    z-index: 1;
+  }
+
+  .slip-body-scroll {
+    padding-right: 10px;
+  }
+
+  .slip-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+
+  .slip-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .slip-bullets li {
+    padding-left: 14px;
+    position: relative;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .slip-bullets li::before {
+    content: "—";
+    position: absolute;
+    left: 0;
+    color: rgba(38, 32, 16, 0.55);
+  }
+
+  /* Subtle custom scrollbar proving graceful long-text overflow */
+  .slip-scrollbar {
+    position: absolute;
+    right: 6px;
+    top: 48px;
+    bottom: 24px;
+    width: 4px;
+    background: rgba(38, 32, 16, 0.08);
+    border-radius: 2px;
+  }
+
+  .slip-scrollbar-thumb {
+    width: 100%;
+    height: 120px;
+    background: rgba(38, 32, 16, 0.32);
+    border-radius: 2px;
+  }
+
+  /* --- NOTE 2: Editing (入力中) --- */
+  .note-editing {
+    left: 990px;
+    top: 44px;
+    width: 306px;
+    height: 246px;
+    z-index: 26;
+  }
+
+  .note-editing .slip {
+    background: var(--paper-sarashi);
+    color: var(--ink-main);
+    border: 1.5px solid var(--accent-ai);
+  }
+
+  .note-editing .slip-glue {
+    height: 10px;
+    background: var(--accent-ai);
+    border-bottom: none;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    background: var(--accent-ai);
+    vertical-align: -2px;
+    margin-left: 1px;
+  }
+
+  .slip-edit-footer {
+    padding: 7px 14px 9px 14px;
+    border-top: 1px solid rgba(31, 74, 110, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-sub);
+    background: #F3F5F2;
+  }
+
+  .slip-edit-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent-ai);
+    font-weight: 700;
+  }
+
+  .slip-edit-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-ai);
+  }
+
+  .slip-edit-keys {
+    font-family: var(--font-code);
+    font-size: 10px;
+    color: var(--ink-sub);
+  }
+
+  /* --- NOTE 3: Normal / Single word (通常・1語だけ) --- */
+  .note-single {
+    left: 1328px;
+    top: 48px;
+    width: 230px;
+    height: 128px;
+    z-index: 23;
+  }
+
+  .note-single .slip {
+    background: var(--paper-asagi);
+    color: var(--ink-asagi);
+  }
+
+  .note-single .slip-glue {
+    background: #C7DFDA;
+  }
+
+  .note-single .slip-body {
+    display: flex;
+    align-items: center;
+    padding: 16px 20px;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  /* --- NOTE 4: Confirm Peel (剥がす確認 — corner lifted, confirmation INSIDE paper) --- */
+  .note-confirm {
+    left: 638px;
+    top: 416px;
+    width: 318px;
+    height: 254px;
+    z-index: 27;
+  }
+
+  .confirm-paper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .confirm-body-layer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--paper-haizakura);
+    color: var(--ink-haizakura);
+    border: 1px solid rgba(45, 27, 25, 0.24);
+    /* Deep lifted corner cut-away matching the SVG curl overlay */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 76px), calc(100% - 76px) 100%, 0 100%);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .confirm-body-layer .slip-glue {
+    background: #E2CBC7;
+  }
+
+  .confirm-faded-note {
+    padding: 12px 16px 8px 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: rgba(45, 27, 25, 0.56);
+  }
+
+  .confirm-panel {
+    margin: 6px 14px 14px 14px;
+    padding: 11px 12px;
+    background: rgba(250, 246, 245, 0.94);
+    border: 1px solid rgba(178, 51, 36, 0.34);
+    border-radius: 3px;
+    width: 224px;
+  }
+
+  .confirm-question {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-haizakura);
+    margin-bottom: 3px;
+  }
+
+  .confirm-sub {
+    font-size: 10.5px;
+    color: #5C4441;
+    margin-bottom: 10px;
+  }
+
+  .confirm-buttons {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-peel-yes {
+    flex: 1;
+    height: 29px;
+    background: var(--accent-shu);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .btn-peel-no {
+    flex: 1;
+    height: 29px;
+    background: #FFFFFF;
+    color: var(--ink-haizakura);
+    border: 1px solid rgba(45, 27, 25, 0.3);
+    border-radius: 2px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .keycap-light {
+    font-family: var(--font-code);
+    font-size: 9.5px;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  .keycap-dark {
+    font-family: var(--font-code);
+    font-size: 9.5px;
+    background: #EFE7E5;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+
+  .confirm-curl-svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 96px;
+    height: 96px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  /* --- NOTE 5: Mid-Peel (剥がれる途中 — SVG curled sheet with underside & cast shadow) --- */
+  .note-midpeel {
+    position: absolute;
+    left: 988px;
+    top: 326px;
+    width: 334px;
+    height: 318px;
+    z-index: 28;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     UPDATE NOTIFICATION (更新のお知らせ — 付箋の仲間として出る)
+     ============================================================ */
+  .update-leaf {
+    position: absolute;
+    left: 992px;
+    top: 696px;
+    width: 316px;
+    height: 206px;
+    z-index: 30;
+    filter: drop-shadow(0 14px 24px rgba(14, 21, 28, 0.24)) drop-shadow(0 2px 5px rgba(14, 21, 28, 0.14));
+  }
+
+  .update-leaf .slip {
+    background: var(--paper-koke);
+    color: var(--ink-main);
+    border-color: rgba(31, 74, 110, 0.28);
+  }
+
+  .update-leaf .slip-glue {
+    height: 10px;
+    background: #235040;
+    border-bottom: none;
+  }
+
+  .update-inner {
+    padding: 14px 16px 15px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  .update-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .update-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-shu);
+    border: 1px solid rgba(178, 51, 36, 0.45);
+    padding: 1px 7px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .update-ver {
+    font-family: var(--font-code);
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .update-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-main);
+    margin-bottom: 5px;
+  }
+
+  .update-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #36413B;
+  }
+
+  .update-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-update-now {
+    height: 31px;
+    padding: 0 13px;
+    background: var(--accent-ai);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .btn-update-later {
+    height: 31px;
+    padding: 0 12px;
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--ink-main);
+    border: 1px solid rgba(30, 35, 32, 0.24);
+    border-radius: 2px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ============================================================
+     TRAY RIGHT-CLICK MENU (トレイメニュー)
+     ============================================================ */
+  .tray-menu {
+    position: absolute;
+    left: 1336px;
+    top: 660px;
+    width: 238px;
+    background: var(--paper-sarashi);
+    border: 1px solid #9FA89F;
+    border-top: 4px solid var(--accent-ai);
+    border-radius: 4px;
+    box-shadow:
+      0 18px 38px rgba(15, 23, 30, 0.28),
+      0 3px 8px rgba(15, 23, 30, 0.14);
+    padding: 6px 0;
+    z-index: 40;
+  }
+
+  .tray-menu-head {
+    padding: 5px 14px 7px 14px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .tray-menu-head strong {
+    color: var(--ink-main);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .tray-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    color: var(--ink-main);
+  }
+
+  .tray-item.hovered {
+    background: #E7EFF5;
+    color: var(--accent-ai-dark);
+    font-weight: 700;
+  }
+
+  .tray-item.danger {
+    color: #8F2B1F;
+  }
+
+  .tray-item-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .tray-shortcut {
+    font-family: var(--font-code);
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  .tray-item.hovered .tray-shortcut {
+    color: var(--accent-ai);
+  }
+
+  .tray-divider {
+    height: 1px;
+    background: var(--hairline);
+    margin: 4px 10px;
+  }
+
+  /* ============================================================
+     WINDOWS 11 LIGHT TASKBAR (height 48px)
+     ============================================================ */
+  .taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    background: #EDF1F5;
+    border-top: 1px solid #C5CFD9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 50;
+  }
+
+  .tb-left {
+    width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #364352;
+  }
+
+  .tb-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tb-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .tb-icon.active {
+    background: rgba(31, 74, 110, 0.1);
+  }
+
+  .tb-icon.active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent-ai);
+  }
+
+  .tb-right {
+    width: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    color: #202B36;
+  }
+
+  .tb-tray-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1E2320;
+  }
+
+  .tb-tray-btn.active {
+    background: #D7E3EC;
+    outline: 1px solid rgba(31, 74, 110, 0.35);
+    color: var(--accent-ai-dark);
+  }
+
+  .tb-clock {
+    text-align: right;
+    font-family: var(--font-code);
+    font-size: 11px;
+    line-height: 1.25;
+    color: #202B36;
+    padding-left: 4px;
+  }
+
+  /* Mouse cursor indicator on hovered sticky note */
+  .cursor-pointer {
+    position: absolute;
+    left: 938px;
+    top: 62px;
+    z-index: 45;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.32));
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="desktop">
+  <!-- Daylight architectural wallpaper (pure SVG) -->
+  <svg class="wallpaper-svg" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="wp-a1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#DCE5EE"/>
+        <stop offset="52%" stop-color="#C7D5E2"/>
+        <stop offset="100%" stop-color="#E4EAF0"/>
+      </linearGradient>
+      <linearGradient id="wp-a2" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#wp-a1)"/>
+    <!-- Architectural sunlit diagonal bands -->
+    <polygon points="0,0 740,0 420,1000 0,1000" fill="url(#wp-a2)"/>
+    <polygon points="1080,0 1600,0 1600,660 880,1000" fill="#B6C6D6" fill-opacity="0.34"/>
+    <line x1="740" y1="0" x2="420" y2="1000" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1"/>
+  </svg>
+
+  <!-- Subtle Windows desktop icons -->
+  <div class="desktop-icons">
+    <div class="desktop-shortcut">
+      <div class="desktop-shortcut-glyph">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <path d="M2.5 5.5C2.5 4.67 3.17 4 4 4H8L9.8 6H16C16.83 6 17.5 6.67 17.5 7.5V14.5C17.5 15.33 16.83 16 16 16H4C3.17 16 2.5 15.33 2.5 14.5V5.5Z" fill="#D4B46A" stroke="#7E652D" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <span>資料</span>
+    </div>
+    <div class="desktop-shortcut">
+      <div class="desktop-shortcut-glyph">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="3" width="14" height="14" rx="3" fill="#476B53"/>
+          <path d="M6.5 13V7H8.2V11.5H13.5V13H6.5Z" fill="#F2EFE4"/>
+        </svg>
+      </div>
+      <span>LiltSpace</span>
+    </div>
+  </div>
+
+  <!-- Background Work Window (dark-mode editor) -->
+  <div class="bg-editor">
+    <div class="bg-editor-titlebar">
+      <div class="bg-editor-tabs">
+        <div class="bg-editor-tab active">release_checklist.md</div>
+        <div class="bg-editor-tab">PeelRenderer.cs</div>
+        <div class="bg-editor-tab">MainWindow.axaml</div>
+      </div>
+      <div class="bg-editor-winbtns">
+        <span>—</span><span>□</span><span>×</span>
+      </div>
+    </div>
+    <div class="bg-editor-body">
+      <div class="bg-editor-sidebar">
+        <div>▾ src/</div>
+        <div style="padding-left:12px;">▸ Models/</div>
+        <div style="padding-left:12px;">▾ Rendering/</div>
+        <div style="padding-left:24px; color:#A3B8CC;">PeelRenderer.cs</div>
+        <div style="padding-left:24px;">PaperShader.sksl</div>
+        <div style="padding-left:12px;">▾ Views/</div>
+        <div style="padding-left:24px;">NoteWindow.axaml</div>
+        <div style="padding-left:24px;">ManagerWindow.axaml</div>
+        <div>▾ docs/</div>
+        <div style="padding-left:12px;">release_checklist.md</div>
+      </div>
+      <div class="bg-editor-code">
+        <div><span class="ln">01</span><span class="kw">using</span> Avalonia;</div>
+        <div><span class="ln">02</span><span class="kw">using</span> Avalonia.Media;</div>
+        <div><span class="ln">03</span><span class="kw">using</span> SkiaSharp;</div>
+        <div><span class="ln">04</span></div>
+        <div><span class="ln">05</span><span class="cm">// 天糊付箋のめくれ曲面と落下影の描画パス</span></div>
+        <div><span class="ln">06</span><span class="kw">public sealed class</span> <span class="fn">PeelRenderer</span></div>
+        <div><span class="ln">07</span>{</div>
+        <div><span class="ln">08</span>    <span class="kw">private const double</span> CurlRadiusPx = 42.0;</div>
+        <div><span class="ln">09</span>    <span class="kw">public void</span> <span class="fn">DrawLeaf</span>(SKCanvas canvas, <span class="kw">float</span> progress)</div>
+        <div><span class="ln">10</span>    {</div>
+        <div><span class="ln">11</span>        <span class="kw">var</span> shadowOffset = 4f + progress * 18f;</div>
+        <div><span class="ln">12</span>        <span class="fn">DrawCastShadow</span>(canvas, shadowOffset);</div>
+        <div><span class="ln">13</span>        <span class="fn">DrawPaperFace</span>(canvas, progress);</div>
+        <div><span class="ln">14</span>        <span class="fn">DrawUndersideFold</span>(canvas, progress);</div>
+        <div><span class="ln">15</span>    }</div>
+        <div><span class="ln">16</span>}</div>
+        <div><span class="ln">17</span></div>
+        <div><span class="ln">18</span><span class="cm">// キーボード呼び出し: Alt+Shift+S / Alt+Shift+W</span></div>
+        <div><span class="ln">19</span><span class="kw">public record</span> <span class="fn">TrashRetention</span>(<span class="kw">int</span> Hours = 12);</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MANAGEMENT WINDOW (管理ウィンドウ)
+       ============================================================ -->
+  <section class="manager-window" aria-label="WaftLeaf 管理ウィンドウ">
+    <div class="mw-header">
+      <div class="mw-top-row">
+        <div class="mw-brand">
+          <!-- Inline Proposal A App Icon (22x22) -->
+          <svg width="22" height="22" viewBox="0 0 256 256">
+            <g transform="rotate(-4.5 128 128)">
+              <path d="M46 32 L116 32 Q126 42 136 32 L206 32 L206 144 C196 176 174 202 134 222 L46 222 Z" fill="#F2E4B5" stroke="#262010" stroke-opacity="0.3" stroke-width="6"/>
+              <path d="M46 32 L116 32 Q126 42 136 32 L206 32 L206 60 L46 60 Z" fill="#1F4A6E"/>
+              <path d="M134 222 C142 182 152 156 206 144 C186 174 166 200 134 222 Z" fill="#B83B2A"/>
+            </g>
+          </svg>
+          <span class="mw-brand-name">WaftLeaf</span>
+          <span class="mw-brand-sub">付箋の整理箱</span>
+        </div>
+        <div class="mw-win-controls">
+          <button class="mw-win-btn" aria-label="最小化">—</button>
+          <button class="mw-win-btn" aria-label="閉じる">×</button>
+        </div>
+      </div>
+
+      <div class="mw-tabs-row">
+        <div class="mw-tabs">
+          <div class="mw-tab active">付箋 <span class="mw-tab-count">5</span></div>
+          <div class="mw-tab">ゴミ箱 <span class="mw-tab-count">2</span></div>
+          <div class="mw-tab">設定</div>
+        </div>
+        <div class="mw-shortcut-hint">Alt+Shift+W で開閉</div>
+      </div>
+    </div>
+
+    <div class="mw-body">
+      <div class="mw-toolbar">
+        <div class="mw-search">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4.8" stroke="#535D56" stroke-width="1.5"/>
+            <path d="M10.7 10.7 L14 14" stroke="#535D56" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <span>付箋を検索…（本文・紙色）</span>
+        </div>
+        <button class="mw-btn-primary">
+          <span>＋ 新しい付箋</span>
+          <span class="kbd">Alt+Shift+S</span>
+        </button>
+      </div>
+
+      <!-- Active Notes List (proving long, editing, 1-word, empty, hidden) -->
+      <div class="mw-list">
+        <div class="mw-note-row">
+          <div class="mw-slip-swatch" style="background: var(--paper-kihada);"></div>
+          <div class="mw-note-content">
+            <div class="mw-note-text">リリース前の最終確認：本番環境の設定差分とバックアップ手順書の時刻を最新化する…</div>
+            <div class="mw-note-meta">
+              <span class="mw-badge live">表示中</span>
+              <span>きはだ</span>
+              <span>218文字</span>
+              <span>13:52 更新</span>
+            </div>
+          </div>
+          <span class="mw-row-action">前面へ</span>
+        </div>
+
+        <div class="mw-note-row is-editing">
+          <div class="mw-slip-swatch" style="background: var(--paper-sarashi); border-color: var(--accent-ai);"></div>
+          <div class="mw-note-content">
+            <div class="mw-note-text">来週の定例までに確認すること：・API のタイムアウト秒数を 15秒から 30秒へ延ばす件</div>
+            <div class="mw-note-meta">
+              <span class="mw-badge edit">入力中</span>
+              <span>晒し</span>
+              <span>68文字</span>
+              <span>たった今</span>
+            </div>
+          </div>
+          <span class="mw-row-action">前面へ</span>
+        </div>
+
+        <div class="mw-note-row">
+          <div class="mw-slip-swatch" style="background: var(--paper-asagi);"></div>
+          <div class="mw-note-content">
+            <div class="mw-note-text">請求書</div>
+            <div class="mw-note-meta">
+              <span class="mw-badge live">表示中</span>
+              <span>浅葱</span>
+              <span>3文字</span>
+              <span>11:10</span>
+            </div>
+          </div>
+          <span class="mw-row-action">前面へ</span>
+        </div>
+
+        <div class="mw-note-row is-hidden">
+          <div class="mw-slip-swatch" style="background: var(--paper-haizakura);"></div>
+          <div class="mw-note-content">
+            <div class="mw-note-text">明日の朝、郵便局で簡易書留を出す（控えをスキャン）</div>
+            <div class="mw-note-meta">
+              <span class="mw-badge hidden">隠れている</span>
+              <span>灰桜</span>
+              <span>昨日 18:40</span>
+            </div>
+          </div>
+          <span class="mw-row-action">表示する</span>
+        </div>
+
+        <div class="mw-note-row is-hidden">
+          <div class="mw-slip-swatch" style="background: var(--paper-sarashi);"></div>
+          <div class="mw-note-content">
+            <div class="mw-note-text empty-text">（空の付箋 — まだ記入されていません）</div>
+            <div class="mw-note-meta">
+              <span class="mw-badge hidden">隠れている</span>
+              <span>晒し</span>
+              <span>0文字</span>
+            </div>
+          </div>
+          <span class="mw-row-action">開く</span>
+        </div>
+      </div>
+
+      <!-- Docked Trash Preview (ゴミ箱・残り時間・元に戻す) -->
+      <div class="mw-trash-section">
+        <div class="mw-section-head">
+          <div class="mw-section-title">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+              <path d="M3 4.5H13M6 4.5V3C6 2.5 6.4 2 7 2H9C9.6 2 10 2.5 10 3V4.5M4.5 4.5L5.2 13.5C5.2 14 5.6 14.3 6.1 14.3H9.9C10.4 14.3 10.8 14 10.8 13.5L11.5 4.5" stroke="#534942" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span>ゴミ箱（剥がした付箋）</span>
+          </div>
+          <span class="mw-section-note">標準 12時間で自動消去</span>
+        </div>
+        <div class="mw-trash-list">
+          <div class="mw-trash-item">
+            <span class="mw-trash-text">旧検証サーバーのメモ：ポート 8084 は来週廃止予定</span>
+            <span class="mw-trash-timer">残り 11時間42分</span>
+            <button class="mw-btn-restore">元に戻す</button>
+          </div>
+          <div class="mw-trash-item">
+            <span class="mw-trash-text">買い物：単三電池、コピー用紙 A4</span>
+            <span class="mw-trash-timer">残り 2時間18分</span>
+            <button class="mw-btn-restore">元に戻す</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Settings Strip (保持時間・自動起動・ショートカット・更新確認・書き出し) -->
+      <div class="mw-settings-bar">
+        <div class="mw-settings-row">
+          <div class="mw-setting-group">
+            <span style="font-weight:700;">保持時間</span>
+            <div class="mw-seg">
+              <span class="mw-seg-item">1時間</span>
+              <span class="mw-seg-item active">12時間</span>
+              <span class="mw-seg-item">24時間</span>
+              <span class="mw-seg-item">7日</span>
+            </div>
+          </div>
+          <div class="mw-toggle">
+            <span>自動起動</span>
+            <span class="mw-toggle-pill"></span>
+            <span>ON</span>
+          </div>
+          <div class="mw-util-btns">
+            <button class="mw-util-btn">更新を確認</button>
+            <button class="mw-util-btn">書き出し</button>
+          </div>
+        </div>
+        <div class="mw-settings-row">
+          <div class="mw-kbd-list">
+            <span>全部隠す <code>Alt+Shift+Q</code></span>
+            <span>最後の付箋へ <code>Alt+Shift+Z</code></span>
+            <span>隠す <code>Ctrl+W</code></span>
+            <span>剥がす <code>Ctrl+D</code></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STICKY NOTE 1: Hover controls + 200+ chars with bullets
+       ============================================================ -->
+  <article class="slip-wrap note-hover" aria-label="付箋（ホバー操作表示・長文箇条書き）">
+    <div class="slip">
+      <div class="slip-hover-bar">
+        <div class="swatch-group" title="紙の色を変える">
+          <span class="swatch-dot" style="background: var(--paper-sarashi);"></span>
+          <span class="swatch-dot selected" style="background: var(--paper-kihada);"></span>
+          <span class="swatch-dot" style="background: var(--paper-asagi);"></span>
+          <span class="swatch-dot" style="background: var(--paper-haizakura);"></span>
+          <span class="swatch-dot" style="background: var(--paper-koke);"></span>
+        </div>
+        <div class="slip-actions">
+          <button class="slip-act-btn">隠す</button>
+          <button class="slip-act-btn peel">剥がす</button>
+        </div>
+      </div>
+      <div class="slip-body slip-body-scroll">
+        <div class="slip-title">リリース前の最終確認リスト</div>
+        <ul class="slip-bullets">
+          <li>本番環境の設定差分を洗い出し、バックアップ手順書の更新時刻を最新化しておく。</li>
+          <li>Windows の高 DPI 環境（125%・150%）で付箋の角丸や文字の滲みが出ないか実機で目視確認する。</li>
+          <li>長文（200字以上）や箇条書きを貼り付けた際に、下部つまみ角と本文が重ならず滑らかにスクロールできるか検証する。</li>
+          <li>更新通知から「あとで」を押したあと、翌日まで再通知されないことを確認して完了報告を送る。</li>
+        </ul>
+      </div>
+      <div class="slip-scrollbar"><div class="slip-scrollbar-thumb"></div></div>
+      <div class="slip-chamfer-mark"></div>
+    </div>
+  </article>
+
+  <!-- Subtle Windows pointer showing hover on Note 1's peel button -->
+  <svg class="cursor-pointer" width="18" height="24" viewBox="0 0 18 24">
+    <path d="M1 1 L1 18.5 L5.4 14.4 L8.6 21.5 L11.4 20.2 L8.3 13.2 L14.5 13.2 Z" fill="#FFFFFF" stroke="#161C22" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- ============================================================
+       STICKY NOTE 2: Editing State (入力中)
+       ============================================================ -->
+  <article class="slip-wrap note-editing" aria-label="付箋（入力中）">
+    <div class="slip">
+      <div class="slip-glue"></div>
+      <div class="slip-body">
+        <div class="slip-title">来週の定例までに確認すること</div>
+        <ul class="slip-bullets" style="margin-top:4px;">
+          <li>API のタイムアウト秒数を 15秒から 30秒へ延ばす件</li>
+          <li>テスト環境のログ出力先を<span class="caret"></span></li>
+        </ul>
+      </div>
+      <div class="slip-edit-footer">
+        <span class="slip-edit-status"><span class="slip-edit-dot"></span>入力中</span>
+        <span class="slip-edit-keys">Ctrl+W 隠す · Ctrl+D 剥がす</span>
+      </div>
+      <div class="slip-chamfer-mark"></div>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 3: Normal / Single Word (通常・1語だけ)
+       ============================================================ -->
+  <article class="slip-wrap note-single" aria-label="付箋（通常・1語だけ）">
+    <div class="slip">
+      <div class="slip-glue"></div>
+      <div class="slip-body">請求書</div>
+      <div class="slip-chamfer-mark"></div>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 4: Confirm Peel (剥がす確認 — 角が持ち上がり紙内に確認)
+       ============================================================ -->
+  <article class="slip-wrap note-confirm" aria-label="付箋（剥がす確認）">
+    <div class="confirm-paper">
+      <div class="confirm-body-layer">
+        <div class="slip-glue"></div>
+        <div class="confirm-faded-note">
+          先週の設計メモ：トレイアイコンは明暗どちらのタスクバーでも単色で視認できるようにする。
+        </div>
+        <div class="confirm-panel">
+          <div class="confirm-question">この付箋を剥がしますか？</div>
+          <div class="confirm-sub">剥がしても 12時間はゴミ箱に残ります</div>
+          <div class="confirm-buttons">
+            <button class="btn-peel-yes"><span class="keycap-light">Enter</span>剥がす</button>
+            <button class="btn-peel-no"><span class="keycap-dark">Esc</span>やめる</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lifted corner curl showing paper underside & fold shadow -->
+      <svg class="confirm-curl-svg" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="a-confirm-back" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#C89E97"/>
+            <stop offset="55%" stop-color="#DFBCB5"/>
+            <stop offset="100%" stop-color="#EED4CE"/>
+          </linearGradient>
+          <filter id="a-flap-shadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="-4" dy="-4" stdDeviation="4" flood-color="#2A1614" flood-opacity="0.28"/>
+          </filter>
+        </defs>
+        <!-- Shadow cast onto the note behind the lifted flap -->
+        <path d="M20 96 C26 60 36 32 96 20 C66 28 38 42 20 96 Z" fill="#2A1614" fill-opacity="0.16"/>
+        <!-- Curled underside flap -->
+        <path d="M20 96 C24 58 34 32 96 20 C78 52 54 78 20 96 Z" fill="url(#a-confirm-back)" stroke="#8F6760" stroke-width="1" filter="url(#a-flap-shadow)"/>
+        <!-- Ridge specular edge -->
+        <path d="M20 96 C25 60 35 34 95 20" fill="none" stroke="#FFF4F2" stroke-width="1.5" stroke-opacity="0.75"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 5: Mid-Peel (剥がれる途中 — 紙がめくれ裏面と影が見える)
+       ============================================================ -->
+  <div class="note-midpeel" aria-label="付箋（剥がれる途中）">
+    <svg width="334" height="318" viewBox="0 0 334 318" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- Cast shadow onto desktop/editor below -->
+        <filter id="a-peel-cast" x="-20%" y="-20%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="9"/>
+        </filter>
+        <!-- Front paper face gradient (with bending light) -->
+        <linearGradient id="a-peel-front" x1="0%" y1="0%" x2="100%" y2="80%">
+          <stop offset="0%" stop-color="#FBF2CE"/>
+          <stop offset="62%" stop-color="#F3E4AF"/>
+          <stop offset="100%" stop-color="#E2CE8C"/>
+        </linearGradient>
+        <!-- Curled back face gradient (裏打ち紙 — darker warm craft back) -->
+        <linearGradient id="a-peel-back" x1="10%" y1="90%" x2="95%" y2="10%">
+          <stop offset="0%" stop-color="#C8B173"/>
+          <stop offset="46%" stop-color="#DFCC95"/>
+          <stop offset="82%" stop-color="#D1BA7D"/>
+          <stop offset="100%" stop-color="#B99F5F"/>
+        </linearGradient>
+        <!-- Fold crease inner shadow -->
+        <linearGradient id="a-peel-crease" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#262010" stop-opacity="0.28"/>
+          <stop offset="100%" stop-color="#262010" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Displaced soft shadow on the desktop/editor underneath -->
+      <path d="M44 58 L278 44 C284 114 274 176 232 238 C168 256 96 266 36 254 C38 188 40 120 44 58 Z"
+            fill="#0D141C" fill-opacity="0.34" filter="url(#a-peel-cast)" transform="translate(18, 28)"/>
+
+      <!-- Remaining front face lifting away from the top ten-nori edge -->
+      <path d="M28 34 L268 18 C272 58 272 94 268 122 C204 148 134 196 92 252 L22 238 C22 172 24 102 28 34 Z"
+            fill="url(#a-peel-front)" stroke="#262010" stroke-opacity="0.24" stroke-width="1.2"/>
+
+      <!-- Detaching top ten-nori strip -->
+      <path d="M28 34 L268 18 L269 30 L28 46 Z" fill="#DFCA8A"/>
+      <line x1="30" y1="47" x2="266" y2="31" stroke="#262010" stroke-opacity="0.18" stroke-dasharray="4 4"/>
+
+      <!-- Tilted note content on the front face (fading slightly near curl) -->
+      <g transform="rotate(-3.8 140 90)" fill="#262010">
+        <text x="44" y="82" font-family="'Zen Kaku Gothic New', sans-serif" font-size="13.5" font-weight="700">検証アカウントのメモ</text>
+        <text x="44" y="106" font-family="'Zen Kaku Gothic New', sans-serif" font-size="12.5" opacity="0.82">・staging 環境の仮トークンは</text>
+        <text x="44" y="128" font-family="'Zen Kaku Gothic New', sans-serif" font-size="12.5" opacity="0.72">  金曜 18時に自動失効</text>
+        <text x="44" y="152" font-family="'Zen Kaku Gothic New', sans-serif" font-size="12.5" opacity="0.52">・確認が終わったら剥がす</text>
+      </g>
+
+      <!-- Shadow cast right beneath the curling underside flap -->
+      <path d="M92 252 C112 184 166 134 268 122 C228 158 170 212 92 252 Z"
+            fill="url(#a-peel-crease)"/>
+
+      <!-- Sweeping curved UNDERSIDE (裏面) peeling upward and over -->
+      <path d="M92 252 C108 188 152 142 268 122 C256 178 234 234 190 278 C156 270 124 260 92 252 Z"
+            fill="url(#a-peel-back)" stroke="#6B5A31" stroke-opacity="0.34" stroke-width="1.2"/>
+
+      <!-- Subtle paper back grain / watermark lines on the underside -->
+      <path d="M132 232 C164 202 204 172 246 156" fill="none" stroke="#8C7640" stroke-opacity="0.22" stroke-width="1"/>
+      <path d="M148 250 C178 222 214 196 240 182" fill="none" stroke="#8C7640" stroke-opacity="0.18" stroke-width="1"/>
+
+      <!-- Specular catch-light along the curving fold ridge -->
+      <path d="M93 251 C111 188 155 143 267 123" fill="none" stroke="#FFFDF4" stroke-opacity="0.72" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       UPDATE NOTIFICATION (更新のお知らせ — 付箋の仲間)
+       ============================================================ -->
+  <aside class="update-leaf" aria-label="更新のお知らせ">
+    <div class="slip">
+      <div class="slip-glue"></div>
+      <div class="update-inner">
+        <div>
+          <div class="update-head">
+            <span class="update-stamp">更新のお知らせ</span>
+            <span class="update-ver">v1.3.0</span>
+          </div>
+          <div class="update-title">新しい WaftLeaf が届きました</div>
+          <p class="update-desc">紙をめくるときの影を滑らかに整え、ゴミ箱からの復元を速くしました。付箋の内容はそのまま保たれます。</p>
+        </div>
+        <div class="update-actions">
+          <button class="btn-update-now">更新して再起動</button>
+          <button class="btn-update-later">あとで</button>
+        </div>
+      </div>
+      <div class="slip-chamfer-mark"></div>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       TRAY RIGHT-CLICK MENU (トレイメニュー)
+       ============================================================ -->
+  <nav class="tray-menu" aria-label="トレイメニュー">
+    <div class="tray-menu-head">
+      <strong>WaftLeaf</strong>
+      <span>表示中 4枚</span>
+    </div>
+    <div class="tray-item hovered">
+      <span class="tray-item-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>新しい付箋</span>
+      </span>
+      <span class="tray-shortcut">Alt+Shift+S</span>
+    </div>
+    <div class="tray-item">
+      <span class="tray-item-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 4H13.5M2.5 8H13.5M2.5 12H9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>一覧</span>
+      </span>
+      <span class="tray-shortcut">Alt+Shift+W</span>
+    </div>
+    <div class="tray-item">
+      <span class="tray-item-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 8C4.2 5.2 6.1 4 8 4C9.9 4 11.8 5.2 13.5 8C11.8 10.8 9.9 12 8 12C6.1 12 4.2 10.8 2.5 8Z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M3 13L13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>全部隠す</span>
+      </span>
+      <span class="tray-shortcut">Alt+Shift+Q</span>
+    </div>
+    <div class="tray-divider"></div>
+    <div class="tray-item">
+      <span class="tray-item-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M13 8A5 5 0 1 1 11.4 4.3M13 3V6H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>更新を確認</span>
+      </span>
+    </div>
+    <div class="tray-item">
+      <span class="tray-item-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 2.2V3.8M8 12.2V13.8M2.2 8H3.8M12.2 8H13.8M3.9 3.9L5 5M11 11L12.1 12.1M12.1 3.9L11 5M5 11L3.9 12.1" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>設定</span>
+      </span>
+    </div>
+    <div class="tray-divider"></div>
+    <div class="tray-item danger">
+      <span class="tray-item-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M6 3H3.5C2.9 3 2.5 3.4 2.5 4V12C2.5 12.6 2.9 13 3.5 13H6M10 5.5L13 8L10 10.5M6.5 8H12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>終了</span>
+      </span>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       WINDOWS 11 LIGHT TASKBAR
+       ============================================================ -->
+  <footer class="taskbar">
+    <div class="tb-left">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="4" fill="#E3B34C"/>
+        <path d="M8 1.5V3M8 13V14.5M1.5 8H3M13 8H14.5M3.4 3.4L4.4 4.4M11.6 11.6L12.6 12.6M12.6 3.4L11.6 4.4M4.4 11.6L3.4 12.6" stroke="#D19A2A" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <span>19°C 晴れ</span>
+    </div>
+
+    <div class="tb-center">
+      <!-- Start -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="#1F66B5">
+          <rect x="2" y="2" width="7.2" height="7.2" rx="1"/>
+          <rect x="10.8" y="2" width="7.2" height="7.2" rx="1"/>
+          <rect x="2" y="10.8" width="7.2" height="7.2" rx="1"/>
+          <rect x="10.8" y="10.8" width="7.2" height="7.2" rx="1"/>
+        </svg>
+      </div>
+      <!-- Explorer -->
+      <div class="tb-icon">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M3 6C3 5 3.8 4.2 4.8 4.2H9L10.8 6.2H17.2C18.2 6.2 19 7 19 8V15.8C19 16.8 18.2 17.6 17.2 17.6H4.8C3.8 17.6 3 16.8 3 15.8V6Z" fill="#E1BC66"/>
+          <rect x="7" y="13.5" width="8" height="2.4" rx="1" fill="#2A6AA6"/>
+        </svg>
+      </div>
+      <!-- Editor -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2" y="2" width="16" height="16" rx="3" fill="#233142"/>
+          <path d="M6 7L9.5 10L6 13M10.5 13H14" stroke="#8CC2F0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <!-- WaftLeaf Active App Icon -->
+      <div class="tb-icon active">
+        <svg width="24" height="24" viewBox="0 0 256 256">
+          <g transform="rotate(-4.5 128 128)">
+            <path d="M46 32 L116 32 Q126 42 136 32 L206 32 L206 144 C196 176 174 202 134 222 L46 222 Z" fill="#F2E4B5" stroke="#262010" stroke-opacity="0.35" stroke-width="7"/>
+            <path d="M46 32 L116 32 Q126 42 136 32 L206 32 L206 60 L46 60 Z" fill="#1F4A6E"/>
+            <path d="M134 222 C142 182 152 156 206 144 C186 174 166 200 134 222 Z" fill="#B83B2A"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <!-- Tray chevron -->
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M3 7.5L6 4.5L9 7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <!-- WaftLeaf Tray Icon (a/tray.svg monochrome currentColor, active state right under menu) -->
+      <div class="tb-tray-btn active" title="WaftLeaf">
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <path fill="currentColor" fill-rule="evenodd" d="M3.2 1.5 L6.7 1.5 Q8 2.8 9.3 1.5 L12.8 1.5 C13.4 1.5 13.8 1.9 13.8 2.5 L13.8 9.4 C13.8 9.7 13.7 10 13.4 10.3 L9.3 14.4 C9 14.7 8.7 14.8 8.4 14.8 L3.2 14.8 C2.6 14.8 2.2 14.4 2.2 13.8 L2.2 2.5 C2.2 1.9 2.6 1.5 3.2 1.5 Z M3.7 4.4 L3.7 13.3 L8.0 13.3 L8.0 9.6 C8.0 9.1 8.4 8.7 8.9 8.7 L12.3 8.7 L12.3 4.4 Z"/>
+        </svg>
+      </div>
+      <!-- IME -->
+      <span style="font-size:12px; font-weight:700;">あ</span>
+      <!-- Network / Sound -->
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <path d="M2.5 6.5C5.6 3.8 10.4 3.8 13.5 6.5M4.8 9.2C6.6 7.6 9.4 7.6 11.2 9.2M7.2 11.8C7.7 11.4 8.3 11.4 8.8 11.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <div class="tb-clock">
+        <div>14:26</div>
+        <div>2026/10/14</div>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="WaftLeaf.App.Board.SettingsPage">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="22,16,22,18">
+      <DockPanel Margin="0,0,0,8">
+        <Button x:Name="ResetKeys" DockPanel.Dock="Right" Classes="link" FontSize="11" Content="初期のキーに戻す" />
+        <TextBlock Classes="section" Text="どこでも使えるショートカット" VerticalAlignment="Center" />
+      </DockPanel>
+      <StackPanel x:Name="GlobalKeys" Spacing="8" />
+      <TextBlock Classes="section" Text="付箋に書いている間のショートカット" Margin="0,16,0,8" />
+      <StackPanel x:Name="NoteKeys" Spacing="8" />
+
+      <Border Classes="rule" />
+      <TextBlock Classes="section" Text="付箋とゴミ箱" Margin="0,0,0,10" />
+      <StackPanel Spacing="14">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="segments"><StackPanel x:Name="Brightness" Orientation="Horizontal" /></Border>
+          <TextBlock Classes="item" Text="紙の明るさ" />
+        </DockPanel>
+        <StackPanel Spacing="8">
+          <DockPanel>
+            <Border DockPanel.Dock="Right" Classes="segments"><StackPanel x:Name="Retention" Orientation="Horizontal" /></Border>
+            <TextBlock Classes="item" Text="ゴミ箱に残す時間" />
+          </DockPanel>
+          <DockPanel x:Name="ShortenRow" IsVisible="False">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+              <Button x:Name="ShortenYes" Classes="danger" Height="28" Content="短くする" />
+              <Button x:Name="ShortenNo" Classes="plain" Height="28" Content="やめる" />
+            </StackPanel>
+            <TextBlock x:Name="ShortenText" Classes="trouble" VerticalAlignment="Center" />
+          </DockPanel>
+        </StackPanel>
+        <DockPanel>
+          <ToggleButton x:Name="LaunchSwitch" DockPanel.Dock="Right" Theme="{StaticResource SwitchTheme}" AutomationProperties.Name="自動起動" />
+          <StackPanel Spacing="2">
+            <TextBlock Classes="item" Text="自動起動" />
+            <TextBlock x:Name="LaunchNote" Classes="faint" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+
+      <Border Classes="rule" />
+      <TextBlock Classes="section" Text="更新とデータ" Margin="0,0,0,10" />
+      <StackPanel Spacing="14">
+        <DockPanel>
+          <Button x:Name="UpdateButton" DockPanel.Dock="Right" />
+          <StackPanel Spacing="2">
+            <TextBlock Classes="item" Text="更新" />
+            <TextBlock x:Name="UpdateNote" Classes="faint" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+        <DockPanel>
+          <ToggleButton x:Name="AutoCheckSwitch" DockPanel.Dock="Right" Theme="{StaticResource SwitchTheme}" AutomationProperties.Name="新しい版が出たら知らせる" />
+          <TextBlock Classes="item" Text="新しい版が出たら知らせる" />
+        </DockPanel>
+        <DockPanel>
+          <Button x:Name="ExportButton" DockPanel.Dock="Right" Classes="plain" Content="書き出し…" />
+          <StackPanel Spacing="2">
+            <TextBlock Classes="item" Text="付箋を書き出す" />
+            <TextBlock x:Name="ExportNote" Classes="faint" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

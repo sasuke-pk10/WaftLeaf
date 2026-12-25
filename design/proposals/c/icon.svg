@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf App Icon Proposal C">
+  <defs>
+    <filter id="c-shadow" x="-16%" y="-14%" width="138%" height="140%">
+      <feDropShadow dx="2" dy="12" stdDeviation="11" flood-color="#172A1E" flood-opacity="0.24"/>
+    </filter>
+    <!-- Upper sunlit leaf-paper face -->
+    <linearGradient id="c-front" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#F6FBF0"/>
+      <stop offset="55%" stop-color="#DDECD1"/>
+      <stop offset="100%" stop-color="#BBD5A8"/>
+    </linearGradient>
+    <!-- Lower/curled underside face (deeper botanical sage) -->
+    <linearGradient id="c-underside" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3E7654"/>
+      <stop offset="100%" stop-color="#245238"/>
+    </linearGradient>
+    <!-- Warm ginkgo companion accent leaf peeking behind -->
+    <linearGradient id="c-ginkgo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F9E9AE"/>
+      <stop offset="100%" stop-color="#E3C66E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Secondary pale ginkgo slip drifting gently behind -->
+  <g transform="translate(-8, 8) rotate(-14 128 128)" filter="url(#c-shadow)">
+    <path d="M58 64 C58 46 72 34 96 34 L190 34 C194 34 198 38 198 42 L198 136 C198 178 164 210 120 210 L66 210 C61 210 58 206 58 202 Z"
+          fill="url(#c-ginkgo)"/>
+  </g>
+
+  <!-- Primary WaftLeaf asymmetrical leaf-sheet drifting diagonally -->
+  <g filter="url(#c-shadow)">
+    <!-- Upper-left half (bright sunlit paper-leaf face) -->
+    <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z"
+          fill="url(#c-front)"/>
+    <!-- Lower-right half (folded botanical sage underside) -->
+    <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z"
+          fill="url(#c-underside)"/>
+
+    <!-- Crisp folded midrib highlight & subtle lateral veins -->
+    <path d="M36 206 C96 158 158 98 212 34"
+          fill="none" stroke="#FBFDF8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M98 154 C92 126 104 98 126 78"
+          fill="none" stroke="#28593E" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round"/>
+    <path d="M140 112 C136 90 146 70 162 56"
+          fill="none" stroke="#28593E" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M126 144 C150 140 170 126 184 106"
+          fill="none" stroke="#EAF4E6" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M94 172 C116 172 138 164 156 148"
+          fill="none" stroke="#EAF4E6" stroke-opacity="0.28" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Delicate leaf-stem (petiole) notch at lower-left -->
+    <path d="M32 210 L46 196" stroke="#245238" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1600, initial-scale=1.0">
+<title>WaftLeaf — Proposal C: 押し葉標本と風にそよぐ葉箋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-sans: 'Zen Maru Gothic', 'Yu Gothic UI', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+
+    /* Botanical Leaf Surfaces */
+    --leaf-wakaba: #EDF4E6;
+    --leaf-icho: #FBF3D4;
+    --leaf-kasumi: #F8F9F5;
+    --leaf-momiji: #F9EAE4;
+
+    /* High-Contrast Botanical Inks */
+    --ink-forest: #1C2A19;
+    --ink-birch: #1D241E;
+    --ink-ginkgo: #2C240E;
+    --ink-maple: #321A15;
+    --ink-sub: #475748;
+
+    /* Accents */
+    --accent-forest: #28593E;
+    --accent-forest-deep: #1E442F;
+    --accent-persimmon: #A83822;
+    --accent-moss: #65836B;
+
+    /* Binder Chrome */
+    --binder-bg: #F3F5F0;
+    --binder-border: #B3C0B0;
+    --hairline: rgba(28, 42, 25, 0.12);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink-birch);
+    -webkit-font-smoothing: antialiased;
+    background: #8CA292;
+  }
+
+  .desktop {
+    position: relative;
+    width: 1600px;
+    height: 1000px;
+    overflow: hidden;
+  }
+
+  .wallpaper-svg {
+    position: absolute;
+    inset: 0;
+    width: 1600px;
+    height: 1000px;
+    pointer-events: none;
+  }
+
+  /* Ambient Background App: Calm Light-Mode Writing & Schedule App (proves leaf visibility on bright & shaded areas) */
+  .bg-journal {
+    position: absolute;
+    left: 292px;
+    top: 26px;
+    width: 1018px;
+    height: 886px;
+    background: #FCFDFB;
+    border: 1px solid #CFD8CC;
+    border-radius: 10px;
+    box-shadow: 0 24px 52px rgba(20, 35, 25, 0.22);
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  .bg-journal-bar {
+    height: 38px;
+    background: #F1F4EE;
+    border-bottom: 1px solid #DDE4DA;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    font-size: 12px;
+    color: #536255;
+  }
+
+  .bg-journal-body {
+    display: flex;
+    height: calc(100% - 38px);
+    opacity: 0.56;
+  }
+
+  .bg-journal-nav {
+    width: 210px;
+    background: #F6F8F4;
+    border-right: 1px solid #E3E9E0;
+    padding: 20px 16px;
+    font-size: 12px;
+    color: #576659;
+    line-height: 2.3;
+  }
+
+  .bg-journal-main {
+    flex: 1;
+    padding: 32px 44px;
+    color: #3E4D40;
+  }
+
+  .bg-journal-h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #263528;
+  }
+
+  .bg-journal-p {
+    font-size: 13px;
+    line-height: 1.95;
+    margin-bottom: 14px;
+    max-width: 640px;
+  }
+
+  /* ============================================================
+     MANAGEMENT WINDOW (Botanical Field Binder / 採集帖)
+     ============================================================ */
+  .manager-window {
+    position: absolute;
+    left: 42px;
+    top: 42px;
+    width: 556px;
+    height: 690px;
+    background: var(--binder-bg);
+    border: 1px solid #A4B4A1;
+    /* Subtle leaf-corner asymmetry echoing the sticky notes */
+    border-radius: 18px 5px 18px 5px;
+    box-shadow:
+      0 22px 46px rgba(20, 36, 26, 0.28),
+      0 3px 10px rgba(20, 36, 26, 0.14);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 12;
+  }
+
+  .mw-head {
+    background: #E7EEE3;
+    border-bottom: 1px solid #C8D5C4;
+    padding: 12px 16px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mw-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mw-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mw-brand-name {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink-forest);
+    letter-spacing: 0.03em;
+  }
+
+  .mw-brand-sub {
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .mw-win-btns {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--ink-sub);
+  }
+
+  /* Leaf-shaped segmented tabs */
+  .mw-nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mw-pills {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mw-pill {
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-sub);
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid #C2CFC0;
+    border-radius: 12px 3px 12px 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .mw-pill.active {
+    background: var(--accent-forest);
+    color: #FFFFFF;
+    border-color: var(--accent-forest);
+    font-weight: 700;
+  }
+
+  .mw-pill-cnt {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    opacity: 0.9;
+  }
+
+  .mw-open-hint {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  /* Search & Create */
+  .mw-search-bar {
+    padding: 11px 16px 8px 16px;
+    display: flex;
+    gap: 9px;
+    align-items: center;
+  }
+
+  .mw-search-input {
+    flex: 1;
+    height: 33px;
+    background: #FFFFFF;
+    border: 1px solid #C4D0C1;
+    border-radius: 12px 4px 12px 4px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-sub);
+  }
+
+  .mw-btn-add {
+    height: 33px;
+    padding: 0 13px;
+    background: var(--accent-forest);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 12px 4px 12px 4px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+
+  .mw-btn-add .kbd {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 400;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+
+  /* Active Leaves List */
+  .mw-list {
+    padding: 4px 16px 8px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .mw-leaf-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 11px;
+    background: #FFFFFF;
+    border: 1px solid #D5DFD2;
+    border-radius: 12px 4px 12px 4px;
+  }
+
+  .mw-leaf-row.editing {
+    border-color: var(--accent-forest);
+    background: #F4F9F2;
+  }
+
+  .mw-leaf-row.hidden {
+    background: #F6F8F4;
+    border-style: dashed;
+  }
+
+  .mw-leaf-chip {
+    width: 18px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 10px 2px 10px 2px;
+    border: 1px solid rgba(28, 42, 25, 0.22);
+    position: relative;
+  }
+
+  .mw-leaf-chip::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background: rgba(28, 42, 25, 0.16);
+    transform: rotate(18deg);
+  }
+
+  .mw-leaf-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mw-leaf-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-birch);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mw-leaf-title.empty {
+    color: var(--ink-sub);
+    font-style: italic;
+  }
+
+  .mw-leaf-meta {
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  .mw-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+
+  .mw-tag.live { background: #E3F0DF; color: #1E4D31; }
+  .mw-tag.edit { background: #D7ECDF; color: #17462B; }
+  .mw-tag.hide { background: #E7ECE5; color: #4A594B; }
+
+  .mw-mini-btn {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-forest);
+    background: #EEF5EC;
+    border: 1px solid rgba(40, 89, 62, 0.25);
+    border-radius: 10px 3px 10px 3px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  /* Docked Trash Tray (ゴミ箱 / 枯れ葉かご) */
+  .mw-trash {
+    background: #ECEFE8;
+    border-top: 1px solid #CED9CA;
+    padding: 10px 16px;
+  }
+
+  .mw-trash-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .mw-trash-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-forest);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mw-trash-sub {
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  .mw-trash-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mw-trash-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #F9FAF7;
+    border: 1px solid #D3DBD0;
+    border-radius: 10px 3px 10px 3px;
+    padding: 6px 10px;
+  }
+
+  .mw-trash-txt {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    color: #465347;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mw-trash-rem {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: #8C3320;
+    background: #F8E7E2;
+    padding: 2px 7px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .mw-restore-btn {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-forest);
+    background: #FFFFFF;
+    border: 1px solid #A8B8A6;
+    border-radius: 10px 3px 10px 3px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+
+  /* Bottom Settings Bar */
+  .mw-settings {
+    background: #E4EBE0;
+    border-top: 1px solid #C5D2C1;
+    padding: 9px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mw-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--ink-forest);
+  }
+
+  .mw-ret-pills {
+    display: inline-flex;
+    gap: 3px;
+    background: #D5E0D1;
+    padding: 2px;
+    border-radius: 99px;
+  }
+
+  .mw-ret-p {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    color: var(--ink-sub);
+  }
+
+  .mw-ret-p.active {
+    background: #FFFFFF;
+    color: var(--ink-forest);
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+
+  .mw-auto {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: var(--accent-forest);
+  }
+
+  .mw-auto-pill {
+    width: 26px;
+    height: 14px;
+    border-radius: 99px;
+    background: var(--accent-forest);
+    position: relative;
+  }
+
+  .mw-auto-pill::after {
+    content: "";
+    position: absolute;
+    right: 2px;
+    top: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #FFFFFF;
+  }
+
+  .mw-util-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .mw-util {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-forest);
+    background: #F6F9F4;
+    border: 1px solid #B2C2AF;
+    border-radius: 99px;
+    padding: 3px 9px;
+  }
+
+  .mw-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 10px;
+    color: var(--ink-sub);
+  }
+
+  .mw-keys code {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--ink-forest);
+    background: #F6F9F4;
+    border: 1px solid #C0CEC0;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* ============================================================
+     BOTANICAL LEAF-SLIP STICKY NOTES (非対称な葉の輪郭)
+     ============================================================ */
+  .leaf-wrap {
+    position: absolute;
+    z-index: 22;
+  }
+
+  .leaf-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Signature asymmetrical leaf geometry: rounded TL & BR, crisp pointed TR & BL */
+    border-radius: 24px 4px 24px 4px;
+    border: 1.5px solid rgba(28, 42, 25, 0.18);
+    box-shadow:
+      0 18px 34px rgba(19, 34, 24, 0.22),
+      0 3px 8px rgba(19, 34, 24, 0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Delicate curved watermark vein SVG inside every leaf card */
+  .leaf-vein-bg {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 110px;
+    height: 110px;
+    pointer-events: none;
+    opacity: 0.14;
+  }
+
+  /* --- NOTE 1: Hover controls + 200+ chars with bullets (若葉) --- */
+  .c-note-hover {
+    left: 636px;
+    top: 38px;
+    width: 326px;
+    height: 352px;
+    z-index: 25;
+  }
+
+  .c-note-hover .leaf-card {
+    background: var(--leaf-wakaba);
+    color: var(--ink-forest);
+    border-color: rgba(40, 89, 62, 0.28);
+  }
+
+  .c-hover-bar {
+    height: 38px;
+    background: rgba(255, 255, 255, 0.62);
+    border-bottom: 1px solid rgba(40, 89, 62, 0.14);
+    padding: 0 12px 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .c-swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .c-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px 1px 7px 1px;
+    border: 1px solid rgba(28, 42, 25, 0.3);
+  }
+
+  .c-swatch.active {
+    outline: 2px solid var(--accent-forest);
+    outline-offset: 1px;
+  }
+
+  .c-act-group {
+    display: flex;
+    gap: 5px;
+  }
+
+  .c-act {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 10px 3px 10px 3px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-forest);
+    background: #FFFFFF;
+    border: 1px solid rgba(40, 89, 62, 0.24);
+  }
+
+  .c-act.peel {
+    color: var(--accent-persimmon);
+    background: #FDEEE9;
+    border-color: rgba(168, 56, 34, 0.36);
+  }
+
+  .c-body {
+    padding: 14px 20px 16px 18px;
+    font-size: 13px;
+    line-height: 1.68;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .c-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+  }
+
+  .c-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .c-bullets li {
+    padding-left: 15px;
+    position: relative;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .c-bullets li::before {
+    content: "◦";
+    position: absolute;
+    left: 2px;
+    color: var(--accent-forest);
+    font-weight: 700;
+  }
+
+  .c-scroll-track {
+    position: absolute;
+    right: 7px;
+    top: 48px;
+    bottom: 22px;
+    width: 4px;
+    background: rgba(40, 89, 62, 0.1);
+    border-radius: 99px;
+  }
+
+  .c-scroll-thumb {
+    width: 100%;
+    height: 116px;
+    background: rgba(40, 89, 62, 0.34);
+    border-radius: 99px;
+  }
+
+  /* --- NOTE 2: Editing State (入力中 — 葉脈中肋フォーカスライン, 霞雲) --- */
+  .c-note-editing {
+    left: 996px;
+    top: 46px;
+    width: 306px;
+    height: 248px;
+    z-index: 26;
+  }
+
+  .c-note-editing .leaf-card {
+    background: var(--leaf-kasumi);
+    color: var(--ink-birch);
+    border: 2px solid var(--accent-forest);
+  }
+
+  /* Slender botanical midrib focus indicator along left spine */
+  .midrib-bar {
+    position: absolute;
+    left: 6px;
+    top: 22px;
+    bottom: 36px;
+    width: 3px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, var(--accent-forest) 0%, #6FA182 100%);
+  }
+
+  .c-caret {
+    display: inline-block;
+    width: 2px;
+    height: 15px;
+    background: var(--accent-forest);
+    vertical-align: -2px;
+    margin-left: 1px;
+    border-radius: 1px;
+  }
+
+  .c-edit-footer {
+    height: 30px;
+    padding: 0 16px;
+    background: #EFF4EC;
+    border-top: 1px solid rgba(40, 89, 62, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--ink-sub);
+  }
+
+  .c-edit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent-forest);
+    font-weight: 700;
+  }
+
+  .c-edit-keys {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-sub);
+  }
+
+  /* --- NOTE 3: Normal / 1-Word Leaf (通常・1語だけ — Bottom-left over shaded wallpaper) --- */
+  .c-note-single {
+    left: 48px;
+    top: 766px;
+    width: 228px;
+    height: 128px;
+    z-index: 24;
+  }
+
+  .c-note-single .leaf-card {
+    background: var(--leaf-kasumi);
+    color: var(--ink-birch);
+    border-color: rgba(28, 42, 25, 0.22);
+  }
+
+  .c-note-single .c-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+  }
+
+  .c-single-word {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--ink-forest);
+  }
+
+  /* --- NOTE 4: Confirm Peel (剥がす確認 — Top-right leaf apex curls inward) --- */
+  .c-note-confirm {
+    left: 636px;
+    top: 422px;
+    width: 320px;
+    height: 256px;
+    z-index: 27;
+  }
+
+  .c-confirm-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 18px 28px rgba(24, 34, 26, 0.24));
+  }
+
+  .c-confirm-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--leaf-momiji);
+    color: var(--ink-maple);
+    border: 1.5px solid rgba(94, 44, 34, 0.24);
+    border-radius: 24px 4px 24px 4px;
+    /* Top-right apex cut back to reveal organic curling leaf tip */
+    clip-path: polygon(0 0, calc(100% - 76px) 0, 100% 76px, 100% 100%, 0 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 16px 15px 18px;
+    overflow: hidden;
+  }
+
+  .c-confirm-old {
+    padding-right: 68px;
+    font-size: 12px;
+    line-height: 1.55;
+    color: rgba(50, 26, 21, 0.56);
+  }
+
+  .c-confirm-prompt {
+    background: rgba(255, 252, 250, 0.94);
+    border: 1px solid rgba(168, 56, 34, 0.34);
+    border-radius: 14px 4px 14px 4px;
+    padding: 11px 13px;
+  }
+
+  .c-confirm-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-maple);
+    margin-bottom: 2px;
+  }
+
+  .c-confirm-sub {
+    font-size: 10.5px;
+    color: #63443D;
+    margin-bottom: 10px;
+  }
+
+  .c-confirm-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .c-btn-yes {
+    flex: 1;
+    height: 30px;
+    background: var(--accent-persimmon);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px 3px 10px 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .c-btn-no {
+    flex: 1;
+    height: 30px;
+    background: #FFFFFF;
+    color: var(--ink-maple);
+    border: 1px solid rgba(50, 26, 21, 0.28);
+    border-radius: 10px 3px 10px 3px;
+    font-size: 11.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .c-k {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .c-k.l { background: rgba(255, 255, 255, 0.22); }
+  .c-k.d { background: #F4E7E2; color: #3A221D; }
+
+  .c-confirm-curl {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 96px;
+    height: 96px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* --- NOTE 5: Mid-Peel (剥がれる途中 — Organic drifting ginkgo leaf with silvery underside & floating shadow) --- */
+  .c-note-midpeel {
+    position: absolute;
+    left: 988px;
+    top: 320px;
+    width: 348px;
+    height: 332px;
+    z-index: 28;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     UPDATE NOTIFICATION (更新のお知らせ — 付箋の仲間)
+     ============================================================ */
+  .c-update-leaf {
+    position: absolute;
+    left: 988px;
+    top: 698px;
+    width: 320px;
+    height: 204px;
+    z-index: 30;
+  }
+
+  .c-update-leaf .leaf-card {
+    background: #E8F1E1;
+    color: var(--ink-forest);
+    border-color: rgba(40, 89, 62, 0.32);
+  }
+
+  .c-upd-inner {
+    padding: 15px 18px 15px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .c-upd-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .c-upd-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent-forest-deep);
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(40, 89, 62, 0.25);
+    padding: 2px 9px;
+    border-radius: 99px;
+  }
+
+  .c-upd-ver {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .c-upd-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-forest);
+    margin-bottom: 4px;
+  }
+
+  .c-upd-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #354737;
+  }
+
+  .c-upd-btns {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .c-upd-now {
+    height: 31px;
+    padding: 0 14px;
+    background: var(--accent-forest);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 11px 3px 11px 3px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .c-upd-later {
+    height: 31px;
+    padding: 0 13px;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink-forest);
+    border: 1px solid rgba(40, 89, 62, 0.28);
+    border-radius: 11px 3px 11px 3px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  /* ============================================================
+     TRAY RIGHT-CLICK MENU (Leaf-sculpted light menu)
+     ============================================================ */
+  .c-tray-menu {
+    position: absolute;
+    left: 1338px;
+    top: 656px;
+    width: 238px;
+    background: #F9FAF7;
+    color: var(--ink-birch);
+    border: 1.5px solid #9EB39E;
+    border-radius: 16px 4px 16px 4px;
+    box-shadow:
+      0 20px 42px rgba(17, 32, 22, 0.28),
+      0 3px 8px rgba(17, 32, 22, 0.14);
+    padding: 7px 0;
+    z-index: 40;
+  }
+
+  .c-tray-head {
+    padding: 5px 15px 8px 15px;
+    border-bottom: 1px solid var(--hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--ink-sub);
+  }
+
+  .c-tray-head strong {
+    font-size: 12px;
+    color: var(--ink-forest);
+  }
+
+  .c-tray-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 15px;
+    font-size: 12.5px;
+    color: var(--ink-birch);
+  }
+
+  .c-tray-item.active {
+    background: #E4F0E0;
+    color: var(--accent-forest-deep);
+    font-weight: 700;
+  }
+
+  .c-tray-item.danger {
+    color: var(--accent-persimmon);
+  }
+
+  .c-tray-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .c-tray-kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-sub);
+  }
+
+  .c-tray-item.active .c-tray-kbd {
+    color: var(--accent-forest);
+  }
+
+  .c-tray-div {
+    height: 1px;
+    background: var(--hairline);
+    margin: 4px 12px;
+  }
+
+  /* ============================================================
+     WINDOWS 11 TASKBAR (Warm Botanical Mist)
+     ============================================================ */
+  .taskbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    background: #EEF2EB;
+    border-top: 1px solid #C2CFC0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 50;
+    color: #1F2E21;
+  }
+
+  .tb-left {
+    width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    color: #3C4D3E;
+  }
+
+  .tb-center {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tb-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .tb-icon.active {
+    background: rgba(40, 89, 62, 0.11);
+  }
+
+  .tb-icon.active::after {
+    content: "";
+    position: absolute;
+    bottom: 2px;
+    width: 14px;
+    height: 3px;
+    border-radius: 99px;
+    background: var(--accent-forest);
+  }
+
+  .tb-right {
+    width: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    color: #1D2B1F;
+  }
+
+  .tb-tray-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1D2B1F;
+  }
+
+  .tb-tray-btn.active {
+    background: #D6E6D3;
+    outline: 1px solid rgba(40, 89, 62, 0.36);
+    color: var(--accent-forest-deep);
+  }
+
+  .tb-clock {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    line-height: 1.3;
+    color: #1F2E21;
+    padding-left: 4px;
+  }
+
+  .cursor-pointer {
+    position: absolute;
+    left: 938px;
+    top: 66px;
+    z-index: 45;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="desktop">
+  <!-- Serene Botanical Morning-to-Shade Wallpaper (light upper-left -> rich forest-slate lower-right) -->
+  <svg class="wallpaper-svg" viewBox="0 0 1600 1000" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="c-wp-base" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#DCE6DA"/>
+        <stop offset="48%" stop-color="#9EB4A2"/>
+        <stop offset="100%" stop-color="#4A6557"/>
+      </linearGradient>
+      <linearGradient id="c-wp-leaf1" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+      </linearGradient>
+      <linearGradient id="c-wp-leaf2" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#274234" stop-opacity="0.36"/>
+        <stop offset="100%" stop-color="#274234" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#c-wp-base)"/>
+    <!-- Broad sunlit organic breeze sweeps -->
+    <path d="M-80 280 C240 60 660 40 1080 220 C820 420 440 520 -80 540 Z" fill="url(#c-wp-leaf1)"/>
+    <path d="M560 1000 C840 620 1220 460 1660 420 L1660 1000 Z" fill="url(#c-wp-leaf2)"/>
+    <!-- Delicate botanical horizon curve -->
+    <path d="M1140 0 C1280 240 1420 420 1600 540" fill="none" stroke="#EAF2E7" stroke-opacity="0.28" stroke-width="1.5"/>
+  </svg>
+
+  <!-- Ambient Background App (Calm light-mode writing/notes window) -->
+  <div class="bg-journal">
+    <div class="bg-journal-bar">
+      <span>週次メモ — 2026年10月 第2週</span>
+      <div style="display:flex; gap:14px;"><span>—</span><span>□</span><span>×</span></div>
+    </div>
+    <div class="bg-journal-body">
+      <div class="bg-journal-nav">
+        <div style="font-weight:700; color:#2C402F;">ノート一覧</div>
+        <div>・10月リリース準備</div>
+        <div>・UI テスト記録</div>
+        <div>・配色コントラスト確認</div>
+        <div>・LiltSpace 連携メモ</div>
+        <div>・議事録アーカイブ</div>
+      </div>
+      <div class="bg-journal-main">
+        <div class="bg-journal-h1">秋のアップデート振り返り</div>
+        <p class="bg-journal-p">
+          作業画面の隅に何時間も置き続けても視界の邪魔にならず、ふと手を伸ばして剥がしたくなる軽やかさを目指す。
+          ライト・ダークどちらの壁紙でも境界が沈まない輪郭と、キーボードだけで迷わず操作できる簡潔さを両立する。
+        </p>
+        <p class="bg-journal-p">
+          次回レビューでは、長文や箇条書きの読みやすさに加えて、1語だけの短いメモが画面端に静かに収まる佇まいを確認する。
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MANAGEMENT WINDOW (採集帖 / Botanical Field Binder)
+       ============================================================ -->
+  <section class="manager-window" aria-label="WaftLeaf 管理ウィンドウ">
+    <div class="mw-head">
+      <div class="mw-top">
+        <div class="mw-brand">
+          <!-- Inline Proposal C App Icon (22x22) -->
+          <svg width="22" height="22" viewBox="0 0 256 256">
+            <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#DDECD1"/>
+            <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#28593E"/>
+            <path d="M36 206 C96 158 158 98 212 34" fill="none" stroke="#FBFDF8" stroke-width="8" stroke-linecap="round"/>
+          </svg>
+          <span class="mw-brand-name">WaftLeaf</span>
+          <span class="mw-brand-sub">・採集帖</span>
+        </div>
+        <div class="mw-win-btns"><span>—</span><span>×</span></div>
+      </div>
+
+      <div class="mw-nav-row">
+        <div class="mw-pills">
+          <div class="mw-pill active">付箋 <span class="mw-pill-cnt">5</span></div>
+          <div class="mw-pill">ゴミ箱 <span class="mw-pill-cnt">2</span></div>
+          <div class="mw-pill">設定</div>
+        </div>
+        <div class="mw-open-hint">Alt+Shift+W</div>
+      </div>
+    </div>
+
+    <div class="mw-search-bar">
+      <div class="mw-search-input">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="7" cy="7" r="4.6" stroke="#4D5F4E" stroke-width="1.5"/>
+          <path d="M10.7 10.7L14 14" stroke="#4D5F4E" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>付箋を検索…</span>
+      </div>
+      <button class="mw-btn-add">
+        <span>＋ 新しい付箋</span>
+        <span class="kbd">Alt+Shift+S</span>
+      </button>
+    </div>
+
+    <div class="mw-list">
+      <div class="mw-leaf-row">
+        <div class="mw-leaf-chip" style="background: var(--leaf-wakaba);"></div>
+        <div class="mw-leaf-body">
+          <div class="mw-leaf-title">リリース前の最終確認リスト：本番環境の設定差分とバックアップ手順書…</div>
+          <div class="mw-leaf-meta">
+            <span class="mw-tag live">表示中</span>
+            <span>若葉</span>
+            <span>218文字</span>
+            <span>13:52</span>
+          </div>
+        </div>
+        <span class="mw-mini-btn">前面へ</span>
+      </div>
+
+      <div class="mw-leaf-row editing">
+        <div class="mw-leaf-chip" style="background: var(--leaf-kasumi); border-color: var(--accent-forest);"></div>
+        <div class="mw-leaf-body">
+          <div class="mw-leaf-title">来週の定例までに確認すること：API のタイムアウト秒数を 15秒から…</div>
+          <div class="mw-leaf-meta">
+            <span class="mw-tag edit">入力中</span>
+            <span>霞雲</span>
+            <span>68文字</span>
+            <span>たった今</span>
+          </div>
+        </div>
+        <span class="mw-mini-btn">前面へ</span>
+      </div>
+
+      <div class="mw-leaf-row">
+        <div class="mw-leaf-chip" style="background: var(--leaf-kasumi);"></div>
+        <div class="mw-leaf-body">
+          <div class="mw-leaf-title">請求書</div>
+          <div class="mw-leaf-meta">
+            <span class="mw-tag live">表示中</span>
+            <span>霞雲</span>
+            <span>3文字</span>
+            <span>11:10</span>
+          </div>
+        </div>
+        <span class="mw-mini-btn">前面へ</span>
+      </div>
+
+      <div class="mw-leaf-row hidden">
+        <div class="mw-leaf-chip" style="background: var(--leaf-momiji);"></div>
+        <div class="mw-leaf-body">
+          <div class="mw-leaf-title">明日の朝、郵便局で簡易書留を出す（控えをスキャン）</div>
+          <div class="mw-leaf-meta">
+            <span class="mw-tag hide">隠れている</span>
+            <span>紅葉薄</span>
+            <span>昨日 18:40</span>
+          </div>
+        </div>
+        <span class="mw-mini-btn">呼び出す</span>
+      </div>
+
+      <div class="mw-leaf-row hidden">
+        <div class="mw-leaf-chip" style="background: var(--leaf-icho);"></div>
+        <div class="mw-leaf-body">
+          <div class="mw-leaf-title empty">（空の付箋 — まだ記入されていません）</div>
+          <div class="mw-leaf-meta">
+            <span class="mw-tag hide">隠れている</span>
+            <span>銀杏</span>
+            <span>0文字</span>
+          </div>
+        </div>
+        <span class="mw-mini-btn">開く</span>
+      </div>
+    </div>
+
+    <!-- Docked Trash Section (ゴミ箱・残り時間・元に戻す) -->
+    <div class="mw-trash">
+      <div class="mw-trash-head">
+        <div class="mw-trash-title">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+            <path d="M3 12C3 7.5 6 4 12.5 3C12 9 9 12.5 3 12Z" stroke="#3F5742" stroke-width="1.3"/>
+            <path d="M2.2 13L7.5 8.2" stroke="#3F5742" stroke-width="1.2" stroke-linecap="round"/>
+          </svg>
+          <span>ゴミ箱（手放した葉）</span>
+        </div>
+        <span class="mw-trash-sub">標準 12時間保持</span>
+      </div>
+      <div class="mw-trash-rows">
+        <div class="mw-trash-row">
+          <span class="mw-trash-txt">旧検証サーバー：ポート 8084 は来週廃止予定</span>
+          <span class="mw-trash-rem">残り 11時間42分</span>
+          <button class="mw-restore-btn">元に戻す</button>
+        </div>
+        <div class="mw-trash-row">
+          <span class="mw-trash-txt">買い物メモ：単三電池、コピー用紙 A4</span>
+          <span class="mw-trash-rem">残り 2時間18分</span>
+          <button class="mw-restore-btn">元に戻す</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Quick Settings Strip -->
+    <div class="mw-settings">
+      <div class="mw-set-row">
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span style="font-weight:700;">保持</span>
+          <div class="mw-ret-pills">
+            <span class="mw-ret-p">1時間</span>
+            <span class="mw-ret-p active">12時間</span>
+            <span class="mw-ret-p">24時間</span>
+            <span class="mw-ret-p">7日</span>
+          </div>
+        </div>
+        <div class="mw-auto">
+          <span>自動起動</span>
+          <span class="mw-auto-pill"></span>
+          <span>ON</span>
+        </div>
+        <div class="mw-util-group">
+          <button class="mw-util">更新を確認</button>
+          <button class="mw-util">書き出し</button>
+        </div>
+      </div>
+      <div class="mw-set-row">
+        <div class="mw-keys">
+          <span>全部隠す <code>Alt+Shift+Q</code></span>
+          <span>最後の付箋へ <code>Alt+Shift+Z</code></span>
+          <span>隠す <code>Ctrl+W</code></span>
+          <span>剥がす <code>Ctrl+D</code></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       STICKY NOTE 1: Hover Controls + 200+ chars with bullets (若葉)
+       ============================================================ -->
+  <article class="leaf-wrap c-note-hover" aria-label="付箋（ホバー操作表示・長文箇条書き）">
+    <div class="leaf-card">
+      <div class="c-hover-bar">
+        <div class="c-swatches" title="葉の色を変える">
+          <span class="c-swatch active" style="background: var(--leaf-wakaba);"></span>
+          <span class="c-swatch" style="background: var(--leaf-icho);"></span>
+          <span class="c-swatch" style="background: var(--leaf-kasumi);"></span>
+          <span class="c-swatch" style="background: var(--leaf-momiji);"></span>
+        </div>
+        <div class="c-act-group">
+          <button class="c-act">隠す</button>
+          <button class="c-act peel">剥がす</button>
+        </div>
+      </div>
+      <div class="c-body">
+        <div class="c-title">リリース前の最終確認リスト</div>
+        <ul class="c-bullets">
+          <li>本番環境の設定差分を洗い出し、バックアップ手順書の更新時刻を最新化しておく。</li>
+          <li>Windows の高 DPI 環境（125%・150%）で付箋の曲線や文字の滲みが出ないか実機で目視確認する。</li>
+          <li>長文（200字以上）や箇条書きを貼り付けた際に、本文が欠けず滑らかにスクロールできるか検証する。</li>
+          <li>更新通知から「あとで」を押したあと、翌日まで再通知されないことを確認して完了報告を送る。</li>
+        </ul>
+      </div>
+      <div class="c-scroll-track"><div class="c-scroll-thumb"></div></div>
+      <svg class="leaf-vein-bg" viewBox="0 0 100 100" fill="none">
+        <path d="M12 92 C42 66 70 38 96 6" stroke="#28593E" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M44 64 C40 44 48 30 62 20" stroke="#28593E" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M58 50 C72 48 84 40 92 28" stroke="#28593E" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- Mouse cursor hovering on Note 1 -->
+  <svg class="cursor-pointer" width="18" height="24" viewBox="0 0 18 24">
+    <path d="M1 1 L1 18.5 L5.4 14.4 L8.6 21.5 L11.4 20.2 L8.3 13.2 L14.5 13.2 Z" fill="#FFFFFF" stroke="#1C2A19" stroke-width="1.4" stroke-linejoin="round"/>
+  </svg>
+
+  <!-- ============================================================
+       STICKY NOTE 2: Editing State (入力中 — 葉脈フォーカスライン)
+       ============================================================ -->
+  <article class="leaf-wrap c-note-editing" aria-label="付箋（入力中）">
+    <div class="leaf-card">
+      <div class="midrib-bar"></div>
+      <div class="c-body" style="padding-left: 22px;">
+        <div class="c-title">来週の定例までに確認すること</div>
+        <ul class="c-bullets">
+          <li>API のタイムアウト秒数を 15秒から 30秒へ延ばす件</li>
+          <li>テスト環境のログ出力先を<span class="c-caret"></span></li>
+        </ul>
+      </div>
+      <div class="c-edit-footer">
+        <span class="c-edit-pill">
+          <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="3.5" fill="#28593E"/></svg>
+          入力中
+        </span>
+        <span class="c-edit-keys">Ctrl+W 隠す · Ctrl+D 剥がす</span>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 3: Normal / Single Word (通常・1語だけ — 霞雲)
+       ============================================================ -->
+  <article class="leaf-wrap c-note-single" aria-label="付箋（通常・1語だけ）">
+    <div class="leaf-card">
+      <div class="c-body">
+        <span class="c-single-word">請求書</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" opacity="0.32">
+          <path d="M4 20 C4 12 10 5 20 4 C19 14 12 20 4 20 Z" stroke="#28593E" stroke-width="1.6"/>
+          <path d="M4 20 L16 8" stroke="#28593E" stroke-width="1.2"/>
+        </svg>
+      </div>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 4: Confirm Peel (剥がす確認 — 右上の葉先が風でめくれる)
+       ============================================================ -->
+  <article class="leaf-wrap c-note-confirm" aria-label="付箋（剥がす確認）">
+    <div class="c-confirm-wrap">
+      <div class="c-confirm-card">
+        <div class="c-confirm-old">
+          先週の設計メモ：トレイアイコンは明暗どちらのタスクバーでも単色で視認できるようにする。
+        </div>
+        <div class="c-confirm-prompt">
+          <div class="c-confirm-q">この付箋を剥がしますか？</div>
+          <div class="c-confirm-sub">12時間はゴミ箱に残り、いつでも元に戻せます</div>
+          <div class="c-confirm-btns">
+            <button class="c-btn-yes"><span class="c-k l">Enter</span>剥がす</button>
+            <button class="c-btn-no"><span class="c-k d">Esc</span>やめる</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organic curling top-right leaf apex revealing silvery leaf underside -->
+      <svg class="c-confirm-curl" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="c-curl-back" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#E7C9BE"/>
+            <stop offset="56%" stop-color="#D7B1A3"/>
+            <stop offset="100%" stop-color="#C49A8B"/>
+          </linearGradient>
+          <filter id="c-curl-sh" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="-4" dy="5" stdDeviation="4" flood-color="#321A15" flood-opacity="0.24"/>
+          </filter>
+        </defs>
+        <!-- Cast shadow inside note -->
+        <path d="M20 0 C18 46 34 72 96 76 C70 54 44 28 20 0 Z" fill="#321A15" fill-opacity="0.17"/>
+        <!-- Curled leaf-tip underside (plump organic fold from crease 20,0..96,76 toward lifted tip ~32,62) -->
+        <path d="M20 0 C22 42 32 62 96 76 C70 50 46 26 20 0 Z"
+              fill="url(#c-curl-back)" stroke="#A37A6B" stroke-width="1" filter="url(#c-curl-sh)"/>
+        <!-- Delicate vein on the curled underside -->
+        <path d="M34 54 C50 48 64 46 78 58" fill="none" stroke="#FFF6F3" stroke-opacity="0.45" stroke-width="1.2"/>
+        <!-- Highlight ridge along the crease -->
+        <path d="M20 1 C46 26 70 50 95 75" fill="none" stroke="#FFF9F6" stroke-opacity="0.8" stroke-width="1.6"/>
+      </svg>
+    </div>
+  </article>
+
+  <!-- ============================================================
+       STICKY NOTE 5: Mid-Peel (剥がれる途中 — 風に舞い上がる銀杏の葉箋)
+       ============================================================ -->
+  <div class="c-note-midpeel" aria-label="付箋（剥がれる途中）">
+    <svg width="348" height="332" viewBox="0 0 348 332" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="c-drift-shadow" x="-22%" y="-22%" width="154%" height="154%">
+          <feGaussianBlur stdDeviation="11"/>
+        </filter>
+        <!-- Curving ginkgo front face -->
+        <linearGradient id="c-ginkgo-front" x1="0%" y1="0%" x2="100%" y2="90%">
+          <stop offset="0%" stop-color="#FDF7DE"/>
+          <stop offset="65%" stop-color="#F8EBC1"/>
+          <stop offset="100%" stop-color="#EBD79A"/>
+        </linearGradient>
+        <!-- Silvery-ochre botanical underside (葉裏) -->
+        <linearGradient id="c-ginkgo-back" x1="10%" y1="90%" x2="95%" y2="10%">
+          <stop offset="0%" stop-color="#D4C79B"/>
+          <stop offset="48%" stop-color="#E7DDB9"/>
+          <stop offset="100%" stop-color="#C8B987"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Floating air-gap shadow noticeably displaced downward-right (conveys "waft" altitude!) -->
+      <path d="M56 70 C84 42 154 34 268 42 C282 114 268 186 218 242 C148 264 80 258 40 228 C34 166 40 112 56 70 Z"
+            fill="#172A1E" fill-opacity="0.28" filter="url(#c-drift-shadow)" transform="translate(26, 38)"/>
+
+      <!-- Gently curved leaf-slip front face twisting upward on a breeze -->
+      <path d="M44 44 C78 24 148 20 264 26 C272 58 272 90 266 118 C196 142 132 184 96 244 C64 242 40 232 24 214 C20 156 26 98 44 44 Z"
+            fill="url(#c-ginkgo-front)" stroke="#8F7C42" stroke-opacity="0.34" stroke-width="1.3"/>
+
+      <!-- Drifting tilted note text -->
+      <g transform="rotate(-5.2 140 100)" fill="#2C240E">
+        <text x="50" y="84" font-family="'Zen Maru Gothic', sans-serif" font-size="13.5" font-weight="700">検証アカウントのメモ</text>
+        <text x="50" y="109" font-family="'Zen Maru Gothic', sans-serif" font-size="12.5" opacity="0.82">◦ staging の仮トークンは</text>
+        <text x="62" y="131" font-family="'Zen Maru Gothic', sans-serif" font-size="12.5" opacity="0.72">金曜 18時に自動失効</text>
+        <text x="50" y="155" font-family="'Zen Maru Gothic', sans-serif" font-size="12.5" opacity="0.52">◦ 確認したら剥がす</text>
+      </g>
+
+      <!-- Soft fold shadow cast along the curling spine -->
+      <path d="M96 244 C118 178 172 132 266 118 C222 156 164 206 96 244 Z"
+            fill="#2C240E" fill-opacity="0.16"/>
+
+      <!-- Silvery-ochre curling UNDERSIDE (葉裏) with delicate curved botanical veins -->
+      <path d="M96 244 C114 180 162 134 266 118 C258 182 234 236 184 274 C150 268 122 258 96 244 Z"
+            fill="url(#c-ginkgo-back)" stroke="#877847" stroke-opacity="0.36" stroke-width="1.2"/>
+      <!-- Delicate veins on the curled underside -->
+      <path d="M126 238 C164 208 206 176 250 144" fill="none" stroke="#FFFDF5" stroke-opacity="0.46" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M164 210 C170 190 182 174 198 162" fill="none" stroke="#FFFDF5" stroke-opacity="0.34" stroke-width="1" stroke-linecap="round"/>
+      <path d="M180 228 C198 222 214 212 228 196" fill="none" stroke="#FFFDF5" stroke-opacity="0.34" stroke-width="1" stroke-linecap="round"/>
+
+      <!-- Crisp highlight along the curving leaf ridge -->
+      <path d="M97 243 C115 180 163 135 265 119" fill="none" stroke="#FFFDF4" stroke-opacity="0.82" stroke-width="2"/>
+    </svg>
+  </div>
+
+  <!-- ============================================================
+       UPDATE NOTIFICATION (更新のお知らせ — 付箋の仲間)
+       ============================================================ -->
+  <aside class="leaf-wrap c-update-leaf" aria-label="更新のお知らせ">
+    <div class="leaf-card">
+      <div class="c-upd-inner">
+        <div>
+          <div class="c-upd-top">
+            <span class="c-upd-badge">
+              <svg width="11" height="11" viewBox="0 0 16 16" fill="none">
+                <path d="M3 13 C3 7.5 7 3.5 13.5 2.5 C12.5 9 8.5 13 3 13 Z" fill="#28593E"/>
+              </svg>
+              更新のお知らせ
+            </span>
+            <span class="c-upd-ver">v1.3.0</span>
+          </div>
+          <div class="c-upd-title">新しい WaftLeaf が届きました</div>
+          <p class="c-upd-desc">葉が舞い上がる動きと影をいっそう軽やかに整えました。書き留めた付箋はそのまま残ります。</p>
+        </div>
+        <div class="c-upd-btns">
+          <button class="c-upd-now">更新して再起動</button>
+          <button class="c-upd-later">あとで</button>
+        </div>
+      </div>
+      <svg class="leaf-vein-bg" viewBox="0 0 100 100" fill="none">
+        <path d="M12 92 C42 66 70 38 96 6" stroke="#28593E" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </aside>
+
+  <!-- ============================================================
+       TRAY RIGHT-CLICK MENU (トレイメニュー)
+       ============================================================ -->
+  <nav class="c-tray-menu" aria-label="トレイメニュー">
+    <div class="c-tray-head">
+      <strong>WaftLeaf</strong>
+      <span>4枚を表示中</span>
+    </div>
+    <div class="c-tray-item active">
+      <span class="c-tray-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M8 3V13M3 8H13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <span>新しい付箋</span>
+      </span>
+      <span class="c-tray-kbd">Alt+Shift+S</span>
+    </div>
+    <div class="c-tray-item">
+      <span class="c-tray-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 4H13.5M2.5 8H13.5M2.5 12H9.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <span>一覧</span>
+      </span>
+      <span class="c-tray-kbd">Alt+Shift+W</span>
+    </div>
+    <div class="c-tray-item">
+      <span class="c-tray-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M2.5 8C4.2 5.2 6.1 4 8 4C9.9 4 11.8 5.2 13.5 8C11.8 10.8 9.9 12 8 12C6.1 12 4.2 10.8 2.5 8Z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M3 13L13 3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>全部隠す</span>
+      </span>
+      <span class="c-tray-kbd">Alt+Shift+Q</span>
+    </div>
+    <div class="c-tray-div"></div>
+    <div class="c-tray-item">
+      <span class="c-tray-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M13 8A5 5 0 1 1 11.4 4.3M13 3V6H10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>更新を確認</span>
+      </span>
+    </div>
+    <div class="c-tray-item">
+      <span class="c-tray-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M8 2.2V3.8M8 12.2V13.8M2.2 8H3.8M12.2 8H13.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>設定</span>
+      </span>
+    </div>
+    <div class="c-tray-div"></div>
+    <div class="c-tray-item danger">
+      <span class="c-tray-left">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+          <path d="M6 3H3.5C2.9 3 2.5 3.4 2.5 4V12C2.5 12.6 2.9 13 3.5 13H6M10 5.5L13 8L10 10.5M6.5 8H12.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>終了</span>
+      </span>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       WINDOWS 11 TASKBAR
+       ============================================================ -->
+  <footer class="taskbar">
+    <div class="tb-left">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="8" cy="8" r="4" fill="#DFAD44"/>
+        <path d="M8 1.6V3M8 13V14.4M1.6 8H3M13 8H14.4" stroke="#CA9327" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+      <span>21°C そよ風</span>
+    </div>
+
+    <div class="tb-center">
+      <!-- Start -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="#2A6EA6">
+          <rect x="2" y="2" width="7.2" height="7.2" rx="1"/>
+          <rect x="10.8" y="2" width="7.2" height="7.2" rx="1"/>
+          <rect x="2" y="10.8" width="7.2" height="7.2" rx="1"/>
+          <rect x="10.8" y="10.8" width="7.2" height="7.2" rx="1"/>
+        </svg>
+      </div>
+      <!-- LiltSpace (Sister app on taskbar) -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="2.5" y="2.5" width="15" height="15" rx="3.5" fill="#4C6F56"/>
+          <path d="M6.5 13.5V6.5H8.4V11.8H13.5V13.5H6.5Z" fill="#F2EFE4"/>
+        </svg>
+      </div>
+      <!-- Journal app -->
+      <div class="tb-icon">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+          <rect x="3" y="2.5" width="14" height="15" rx="2.5" fill="#FFFFFF" stroke="#7A8F7D" stroke-width="1.2"/>
+          <path d="M6 7H14M6 10.5H14M6 14H10.5" stroke="#536B56" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <!-- WaftLeaf Active App Icon -->
+      <div class="tb-icon active">
+        <svg width="24" height="24" viewBox="0 0 256 256">
+          <path d="M44 198 C34 124 72 56 154 38 C178 33 198 32 212 34 C170 86 122 140 44 198 Z" fill="#DDECD1"/>
+          <path d="M44 198 C122 140 170 86 212 34 C216 106 184 176 112 204 C84 215 58 210 44 198 Z" fill="#28593E"/>
+          <path d="M36 206 C96 158 158 98 212 34" fill="none" stroke="#FBFDF8" stroke-width="8" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="tb-right">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M3 7.5L6 4.5L9 7.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <!-- WaftLeaf Tray Icon (c/tray.svg monochrome currentColor) -->
+      <div class="tb-tray-btn active" title="WaftLeaf">
+        <svg width="16" height="16" viewBox="0 0 16 16">
+          <path fill="currentColor" d="M2.8 12.2 C2.1 7.6 4.7 3.2 10.3 2.0 C11.9 1.7 13.1 1.7 13.9 1.9 C11.1 5.4 7.7 8.9 2.8 12.2 Z"/>
+          <path fill="currentColor" d="M3.9 13.2 C8.7 9.7 12.0 6.2 14.3 2.8 C14.5 7.5 12.2 12.0 7.4 13.6 C5.9 14.1 4.6 13.8 3.9 13.2 Z"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M1.6 14.3 L3.6 12.5"/>
+        </svg>
+      </div>
+      <span style="font-size:12px; font-weight:700;">あ</span>
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+        <path d="M2.5 6.5C5.6 3.8 10.4 3.8 13.5 6.5M4.8 9.2C6.6 7.6 9.4 7.6 11.2 9.2M7.2 11.8C7.7 11.4 8.3 11.4 8.8 11.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      </svg>
+      <div class="tb-clock">
+        <div>10:42</div>
+        <div>2026/10/14</div>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

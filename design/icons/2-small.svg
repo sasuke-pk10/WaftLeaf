@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="WaftLeaf Icon Proposal 2 Small">
+  <path d="M5.5 22 C10.5 28.5 20.5 29.2 25.8 23.2 C28 20.5 28.5 15.5 27.5 10.5 L22 17 L10 20.5 Z"
+        fill="#275D3E" stroke="#1E4A31" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="M3.5 23 C2.8 13 7.8 4.8 18 3.8 C22.2 3.3 25.8 3.9 28.5 5.2 C28.2 11 25.8 16.8 20.2 20 C15.2 23 9.8 20.5 3.5 23 Z"
+        fill="#F6E08D" stroke="#214E35" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M9.5 12.8 C13.8 10.8 18.5 10.8 22.5 12"
+        fill="none" stroke="#214E35" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M8.5 16.8 C12.8 15 17 15 20.2 16"
+        fill="none" stroke="#3E7555" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

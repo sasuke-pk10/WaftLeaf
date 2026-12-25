@@ -1,0 +1,188 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="Window"><Setter Property="FontFamily" Value="{DynamicResource Maru}" /></Style>
+  <Style Selector="TextBlock.mono"><Setter Property="FontFamily" Value="{DynamicResource Mono}" /></Style>
+  <Style Selector="TextBlock.faint">
+    <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+    <Setter Property="FontSize" Value="11" />
+  </Style>
+  <Style Selector="TextBlock.bold"><Setter Property="FontWeight" Value="Bold" /></Style>
+
+  <Style Selector="TextBox.bare">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="MinHeight" Value="0" />
+    <Setter Property="FocusAdorner" Value="{x:Null}" />
+    <Style Selector="^ /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+  </Style>
+
+  <!-- 付箋 -->
+  <Style Selector="TextBox.note">
+    <Setter Property="Padding" Value="20,2,16,6" />
+    <Setter Property="FontSize" Value="13.5" />
+    <Setter Property="LineHeight" Value="22" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource Rib}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Rib}" />
+    <Setter Property="PlaceholderForeground" Value="{DynamicResource Faint}" />
+    <Style Selector="^:pointerover, ^:focus"><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
+    <Style Selector="^:not(:focus).word">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="LineHeight" Value="28" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </Style>
+  <Style Selector="Border.rib">
+    <Setter Property="Background" Value="{DynamicResource Rib}" />
+    <Setter Property="RenderTransformOrigin" Value="50%,0%" />
+    <Setter Property="RenderTransform" Value="scaleY(0)" />
+    <Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="0.16,1,0.3,1" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Window.writing Border.rib"><Setter Property="RenderTransform" Value="scaleY(1)" /></Style>
+  <Style Selector="DockPanel.tools, TextBlock.hint">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.14" Delay="0:0:0.06" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="TextBlock.hint">
+    <Setter Property="FontSize" Value="10" />
+    <Setter Property="Foreground" Value="{DynamicResource Faint}" />
+  </Style>
+  <Style Selector="Window.writing TextBlock.hint, Window:pointerover DockPanel.tools"><Setter Property="Opacity" Value="1" /></Style>
+  <Style Selector="Button.tool">
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="FontSize" Value="11.5" />
+    <Setter Property="CornerRadius" Value="7,2,7,2" />
+    <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+  </Style>
+  <Style Selector="Button.tool.peel"><Setter Property="Foreground" Value="{DynamicResource RustText}" /></Style>
+  <Style Selector="Button.swatch">
+    <Setter Property="Width" Value="15" />
+    <Setter Property="Height" Value="15" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="7,2,7,2" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+    <Setter Property="Transitions">
+      <Transitions><TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.14" Easing="0.2,1.4,0.4,1" /></Transitions>
+    </Setter>
+    <Style Selector="^:pointerover"><Setter Property="RenderTransform" Value="scale(1.3) rotate(-8deg)" /></Style>
+    <Style Selector="^.chosen">
+      <Setter Property="BorderBrush" Value="{DynamicResource Ink}" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+  </Style>
+  <Style Selector="Border.confirm">
+    <Setter Property="Background" Value="{DynamicResource Veil}" />
+    <Setter Property="CornerRadius" Value="12,3,12,3" />
+    <Setter Property="Padding" Value="11,9,11,10" />
+  </Style>
+  <Style Selector="Path.icon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Stroke" Value="{DynamicResource Text2}" />
+    <Setter Property="StrokeThickness" Value="1.4" />
+    <Setter Property="StrokeLineCap" Value="Round" />
+    <Setter Property="StrokeJoin" Value="Round" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="Button.link">
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Padding" Value="6,0" />
+    <Setter Property="Foreground" Value="{DynamicResource LeafText}" />
+  </Style>
+  <Style Selector="Button.link.warn"><Setter Property="Foreground" Value="{DynamicResource RustText}" /></Style>
+
+  <Style Selector="Button.hotkey.failed">
+    <Setter Property="Background" Value="{DynamicResource RustField}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource RustText}" />
+    <Setter Property="Foreground" Value="{DynamicResource RustText}" />
+  </Style>
+
+  <Style Selector="Border.notice, Border.boardframe">
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="RenderTransform" Value="translateY(14px)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.26" Easing="0.16,1,0.3,1" />
+      </Transitions>
+    </Setter>
+    <Style Selector="^.arrived">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="RenderTransform" Value="translateY(0px)" />
+    </Style>
+  </Style>
+
+  <!-- 一覧の紙 -->
+  <Style Selector="Border.card">
+    <Setter Property="CornerRadius" Value="16,3,16,3" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #14181C18, 0 4 9 0 #1A181C18" />
+    <Setter Property="RenderTransform" Value="translateY(0px)" />
+    <Setter Property="Transitions">
+      <Transitions>
+        <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.16" Easing="0.16,1,0.3,1" />
+        <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.16" />
+        <DoubleTransition Property="Opacity" Duration="0:0:0.16" />
+      </Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.card.away"><Setter Property="Opacity" Value="0.66" /></Style>
+  <Style Selector="Border.card:pointerover">
+    <Setter Property="RenderTransform" Value="translateY(-1px)" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #14181C18, 0 8 14 0 #24181C18" />
+  </Style>
+  <Style Selector="Border.card.selected">
+    <Setter Property="Opacity" Value="1" />
+    <Setter Property="RenderTransform" Value="translateY(-2px)" />
+    <Setter Property="BoxShadow" Value="0 1 2 0 #14181C18, 0 10 16 0 #2E182A1E" />
+  </Style>
+  <Style Selector="Border.card"><Setter Property="TextElement.Foreground" Value="{DynamicResource Ink}" /></Style>
+  <Style Selector="TextBlock.meta">
+    <Setter Property="Foreground" Value="{DynamicResource Faint}" />
+    <Setter Property="FontSize" Value="10.5" />
+  </Style>
+  <Style Selector="TextBlock.meta.urgent"><Setter Property="Foreground" Value="{DynamicResource RustText}" /></Style>
+
+  <Style Selector="TextBlock.section">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="0.7" />
+    <Setter Property="Foreground" Value="{DynamicResource Text2}" />
+  </Style>
+  <Style Selector="TextBlock.item">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource Text1}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.trouble">
+    <Setter Property="FontSize" Value="10.5" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Foreground" Value="{DynamicResource RustText}" />
+  </Style>
+  <Style Selector="Border.rule">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Margin" Value="0,14" />
+    <Setter Property="Background" Value="{DynamicResource Line}" />
+  </Style>
+  <Style Selector="Border.segments">
+    <Setter Property="Padding" Value="3" />
+    <Setter Property="CornerRadius" Value="10,3,10,3" />
+    <Setter Property="Background" Value="{DynamicResource Hollow}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+</Styles>

@@ -1,0 +1,45 @@
+using Avalonia.Controls;
+using WaftLeaf.Core;
+
+namespace WaftLeaf.App.Platform;
+
+public enum LaunchAtLogin { Off, On, BlockedByUser, Unavailable }
+
+/// <summary>OS ごとに違うもの。Windows 以外は、見た目と操作感を開発機で確かめるための簡易実装。</summary>
+public interface IPlatform
+{
+    IUpdateSource Updates { get; }
+
+    /// <summary>OS の設定で、アニメーションを減らすよう求められているか。</summary>
+    bool ReduceMotion { get; }
+
+    /// <summary>全画面の動画や発表の最中で、こちらから話しかけるべきでないか。</summary>
+    bool IsQuiet { get; }
+
+    /// <summary>サインイン時の自動起動で始まったか。</summary>
+    bool LaunchedAtLogin { get; }
+
+    /// <summary>Store の確認画面の持ち主にするウィンドウ。</summary>
+    Window? DialogOwner { get; set; }
+
+    /// <summary>どこでも効くキーを登録し直す。空を渡すとすべて外す。戻り値は、ほかのアプリに使われていて登録できなかった操作。</summary>
+    IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed);
+
+    /// <summary>付箋として振る舞うウィンドウにする（Alt+Tab に並べない、LiltSpace のスペース切り替えの対象にしない）。</summary>
+    void MakeNote(Window window);
+
+    /// <summary>見えるだけで、クリックもフォーカスも受けないウィンドウにする。</summary>
+    void MakeOverlay(Window window);
+
+    /// <summary>別のアプリを使っている最中でも、キー入力を受け取れるようにする。それまで使っていたアプリは覚えておく。</summary>
+    void TakeFocus(Window window);
+
+    /// <summary><see cref="TakeFocus"/> の前に使っていたアプリへ戻る。</summary>
+    void ReturnFocus();
+
+    /// <summary>タスクバーが明るい配色か。トレイのアイコンの色を選ぶ。</summary>
+    bool TaskbarIsLight { get; }
+
+    Task<LaunchAtLogin> GetLaunchAtLoginAsync();
+    Task<LaunchAtLogin> SetLaunchAtLoginAsync(bool on);
+}

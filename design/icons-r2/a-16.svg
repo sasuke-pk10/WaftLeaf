@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="WaftLeaf Icon Proposal A 16px">
+  <defs>
+    <linearGradient id="a16-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#52926E"/>
+      <stop offset="100%" stop-color="#3A7A57"/>
+    </linearGradient>
+    <linearGradient id="a16-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F2D87B"/>
+      <stop offset="100%" stop-color="#E6C65E"/>
+    </linearGradient>
+    <clipPath id="a16-pad-clip">
+      <path d="M3 7.5 A4.5 4.5 0 0 1 7.5 3 L14 3 A1 1 0 0 1 15 4 L15 9.5 A4.5 4.5 0 0 1 10.5 14 L4 14 A1 1 0 0 1 3 13 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Grounded upright pad (1px base step snapped to pixel grid) -->
+  <path d="M3 7.5 A4.5 4.5 0 0 1 7.5 3 L14 3 A1 1 0 0 1 15 4 L15 10.5 A4.5 4.5 0 0 1 10.5 15 L4 15 A1 1 0 0 1 3 14 Z"
+        fill="#2F694A"/>
+  <path d="M3 7.5 A4.5 4.5 0 0 1 7.5 3 L14 3 A1 1 0 0 1 15 4 L15 9.5 A4.5 4.5 0 0 1 10.5 14 L4 14 A1 1 0 0 1 3 13 Z"
+        fill="url(#a16-pad)"/>
+
+  <!-- Crisp 1px unblurred cast shadow inside pad for pixel clarity -->
+  <g clip-path="url(#a16-pad-clip)">
+    <path d="M2.0 10.2 L1.3 5.6 C0.9 3.0 2.9 1.6 5.5 1.4 L9.8 1.1 Q10.7 1.0 10.8 1.9 C10.9 3.4 10.8 4.8 10.4 6.2 C9.9 8.2 8.5 10.4 6.4 10.6 L2.8 10.9 Q2.1 11.0 2.0 10.2 Z"
+          transform="translate(0.9 1.1)" fill="#163624" opacity="0.30"/>
+  </g>
+
+  <!-- Wind-flexed top leaf-sheet -->
+  <path d="M2.0 10.2 L1.3 5.6 C0.9 3.0 2.9 1.6 5.5 1.4 L9.8 1.1 Q10.7 1.0 10.8 1.9 C10.9 3.4 10.8 4.8 10.4 6.2 C9.9 8.2 8.5 10.4 6.4 10.6 L2.8 10.9 Q2.1 11.0 2.0 10.2 Z"
+        fill="url(#a16-top)"/>
+</svg>

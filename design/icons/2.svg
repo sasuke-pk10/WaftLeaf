@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="WaftLeaf Icon Proposal 2: Wind-Arched Gliding Slip">
+  <defs>
+    <linearGradient id="p2-front" x1="12%" y1="8%" x2="88%" y2="85%">
+      <stop offset="0%" stop-color="#FDF2B8"/>
+      <stop offset="55%" stop-color="#F5DC82"/>
+      <stop offset="100%" stop-color="#DFB848"/>
+    </linearGradient>
+    <linearGradient id="p2-belly" x1="15%" y1="90%" x2="90%" y2="20%">
+      <stop offset="0%" stop-color="#1D4830"/>
+      <stop offset="55%" stop-color="#2D6646"/>
+      <stop offset="100%" stop-color="#43835E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rolled deep-green leaf underside forming the lower-right large curve -->
+  <path d="M44 176 C84 228 164 234 206 186 C224 164 228 124 220 84 L180 138 L80 164 Z"
+        fill="url(#p2-belly)" stroke="#1D4830" stroke-width="8" stroke-linejoin="round"/>
+
+  <!-- Sunlit billowing leaf-note front face gliding in an S-wave -->
+  <path d="M28 184 C22 104 62 38 144 30 C178 26 206 31 228 42 C226 88 206 134 162 160 C122 184 78 164 28 184 Z"
+        fill="url(#p2-front)" stroke="#214E35" stroke-width="8.5" stroke-linejoin="round"/>
+
+  <!-- Subtle crisp sunlit edge along upper arch -->
+  <path d="M68 68 C94 45 128 38 176 38"
+        fill="none" stroke="#FFFDF0" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Curved writing strokes riding the aerodynamic billow of the paper -->
+  <path d="M76 102 C110 86 148 86 180 96"
+        fill="none" stroke="#214E35" stroke-width="14" stroke-linecap="round"/>
+  <path d="M68 134 C102 120 136 120 162 128"
+        fill="none" stroke="#3E7555" stroke-width="14" stroke-linecap="round"/>
+</svg>
