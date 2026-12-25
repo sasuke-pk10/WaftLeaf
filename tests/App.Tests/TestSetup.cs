@@ -22,6 +22,7 @@ sealed class FakePlatform : IPlatform, IUpdateSource
     public bool ReduceMotion { get; set; } = true;
     public bool TaskbarIsLight => true;
     public bool IsQuiet { get; set; }
+    public PixelPoint? WorkingAt { get; set; }
     public bool LaunchedAtLogin { get; set; }
     public Window? DialogOwner { get; set; }
     public IUpdateSource Updates => this;
@@ -56,6 +57,14 @@ sealed class TestDesk : IDisposable
     public readonly string Directory = System.IO.Directory.CreateTempSubdirectory("waftleaf").FullName;
     public readonly FakePlatform Platform = new();
     public Desk Desk;
+
+    /// <summary>保存先のファイルと同じ名前のフォルダを置き、保存に失敗する状態にする。</summary>
+    public void BlockSaving(bool block)
+    {
+        var path = Path.Combine(Directory, "notes.json");
+        if (block) { File.Delete(path); System.IO.Directory.CreateDirectory(path); }
+        else System.IO.Directory.Delete(path);
+    }
 
     public TestDesk() => Desk = new(Directory, Platform, TimeProvider.System);
 

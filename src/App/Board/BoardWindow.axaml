@@ -1,7 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="WaftLeaf.App.Board.BoardWindow" Title="WaftLeaf"
         WindowDecorations="None" CanMaximize="False" Background="Transparent" TransparencyLevelHint="Transparent"
-        Width="528" Height="760" MinWidth="468" MinHeight="592" WindowStartupLocation="CenterScreen">
+        Width="528" Height="760" MinWidth="468" MinHeight="592" WindowStartupLocation="Manual">
   <Panel x:Name="Edge" Background="Transparent">
     <Border x:Name="Frame" Classes="boardframe" Margin="14,12,14,22" CornerRadius="16,4,16,4" ClipToBounds="False"
             Background="{DynamicResource Desk}" BorderBrush="{DynamicResource Frame}" BorderThickness="1" BoxShadow="0 2 5 0 #1F000000, 0 8 16 0 #33000000">
@@ -56,7 +56,9 @@
           <DockPanel DockPanel.Dock="Top" Margin="20,10,14,6" LastChildFill="False" Height="30">
             <TextBlock x:Name="TrashSummary" Classes="faint" VerticalAlignment="Center" />
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4">
-              <Button x:Name="EmptyTrashCancel" Height="26" Padding="8,0" Content="やめる" IsVisible="False" />
+              <!-- 「ゴミ箱を空にする」と重なる所には「やめる」を置く。続けて2回押しても消えないようにする -->
+              <Button x:Name="EmptyTrashConfirm" Classes="danger" Height="26" Padding="10,0" Content="すべて消す" IsVisible="False" />
+              <Button x:Name="EmptyTrashCancel" Classes="plain" Height="26" MinWidth="124" Content="やめる" IsVisible="False" />
               <Button x:Name="EmptyTrashButton" Classes="link warn" Content="ゴミ箱を空にする" />
             </StackPanel>
           </DockPanel>

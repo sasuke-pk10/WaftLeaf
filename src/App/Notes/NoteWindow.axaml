@@ -1,6 +1,5 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:paper="using:WaftLeaf.App.Paper"
         xmlns:notes="using:WaftLeaf.App.Notes"
         x:Class="WaftLeaf.App.Notes.NoteWindow"
         Title="WaftLeaf 付箋"
@@ -8,7 +7,7 @@
         ShowInTaskbar="False" ShowActivated="False" Topmost="True" Background="Transparent" TransparencyLevelHint="Transparent"
         WindowStartupLocation="Manual">
   <!-- 余白は影の分。ここはクリックを受けてしまうので、広げすぎない -->
-  <Panel x:Name="Root" Margin="12,8,12,16">
+  <Panel x:Name="Root">
     <Border x:Name="Shade" />
     <Panel x:Name="Paper">
       <Border x:Name="Sheet" BorderThickness="1" />

@@ -2,7 +2,7 @@ using SkiaSharp;
 
 namespace WaftLeaf.App.Paper;
 
-/// <summary>1枚の紙を、影ごと描く。通常の付箋・剥がす確認・演出で同じ描き方を使い、切り替わりの継ぎ目をなくす。</summary>
+/// <summary>1枚の紙を、影ごと描く。剥がす確認と演出で同じ描き方を使い、切り替わりの継ぎ目をなくす。</summary>
 public static class PaperPainter
 {
     public static void Draw(SKCanvas canvas, SKImage front, SKSize size, Pose pose, SKColor back, Corners corners, SKColor shadow)

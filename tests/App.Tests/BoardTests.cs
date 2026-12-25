@@ -138,8 +138,10 @@ public class BoardTests
         Press(shell.OpenBoard!, PhysicalKey.Escape);
         Assert.NotNull(shell.OpenBoard);
         Assert.Empty(t.Desk.Book.Trash);
+        Assert.Equal(0, t.Platform.ReturnedFocus);
         Press(shell.OpenBoard!, PhysicalKey.Escape);
         Assert.Null(shell.OpenBoard);
+        Assert.Equal(1, t.Platform.ReturnedFocus);
     }
 
     [AvaloniaFact]
@@ -245,12 +247,86 @@ public class BoardTests
     {
         using var t = new TestDesk();
         using var shell = Open(t);
+        t.Desk.NewNote();
         t.Desk.Settings.Brightness = PaperBrightness.Dark;
         t.Desk.ApplyBrightness();
         shell.OpenBoard!.Save("board-notes-dark");
         shell.ShowBoard(BoardTab.Settings);
         shell.OpenBoard!.Save("settings-dark");
         Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, shell.OpenBoard!.ActualThemeVariant);
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, t.Only.ActualThemeVariant);
+    }
+
+    [AvaloniaFact]
+    public void キーを割り当てている間は_一覧で使うキーも割り当てられる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t, BoardTab.Settings);
+        var box = shell.OpenBoard!.Settings.KeyOf(HotkeyAction.Hide);
+        Listen(shell, box);
+        Press(shell.OpenBoard!, PhysicalKey.F, RawInputModifiers.Control);
+        Assert.Equal((BoardTab.Settings, "Ctrl+F"), (shell.OpenBoard!.Tab, box.Shown));
+    }
+
+    [AvaloniaFact]
+    public void ゴミ箱を空にする確認は_同じ所の2度押しでも_Enterの連打でも通らない()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        foreach (var n in t.Desk.Book.Notes.Take(3)) t.Desk.Peel(n.Id);
+        var board = shell.OpenBoard!;
+        board.Tab = BoardTab.Trash;
+        TestDesk.Settle(20);
+        var empty = board.FindControl<Button>("EmptyTrashButton")!;
+        var at = Center(board, empty);
+        // ボタンの端から端まで、どこを続けて押しても消えない
+        for (var x = at.X - empty.Bounds.Width / 2 + 2; x < at.X + empty.Bounds.Width / 2; x += 12)
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                board.MouseDown(new(x, at.Y), MouseButton.Left);
+                board.MouseUp(new(x, at.Y), MouseButton.Left);
+                TestDesk.Settle(20);
+            }
+            Assert.Equal(3, t.Desk.Book.Trash.Count);
+        }
+        empty.Focus();
+        Press(board, PhysicalKey.Enter);
+        board.Save("board-empty-trash");
+        Press(board, PhysicalKey.Enter);
+        Assert.Equal(3, t.Desk.Book.Trash.Count);
+
+        Click(board, empty);
+        Click(board, board.FindControl<Button>("EmptyTrashConfirm")!);
+        Assert.Empty(t.Desk.Book.Trash);
+        Assert.Equal(3, t.Desk.Book.Notes.Count);
+    }
+
+    [AvaloniaFact]
+    public void 一覧から開いた付箋を隠すと一覧へ戻り_ほかから開いた付箋なら元のアプリへ戻る()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        var board = shell.OpenBoard!;
+        Press(board, PhysicalKey.Enter);
+        t.Only.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control);
+        TestDesk.Settle(20);
+        Assert.Equal((true, 0), (board.IsActive, t.Platform.ReturnedFocus));
+
+        t.Desk.FocusLast();
+        TestDesk.Settle(20);
+        t.Only.KeyPressQwerty(PhysicalKey.W, RawInputModifiers.Control);
+        Assert.Equal(1, t.Platform.ReturnedFocus);
+    }
+
+    [AvaloniaFact]
+    public void 閉じるボタンでも_元のアプリへ戻る()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        Click(shell.OpenBoard!, shell.OpenBoard!.FindControl<Button>("CloseButton")!);
+        Assert.Null(shell.OpenBoard);
+        Assert.Equal(1, t.Platform.ReturnedFocus);
     }
 
     static void Listen(Shell shell, HotkeyBox box)

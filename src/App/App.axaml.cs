@@ -9,7 +9,6 @@ namespace WaftLeaf.App;
 
 public partial class App : Application
 {
-    Shell? _shell;
     Tray? _tray;
 
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -20,7 +19,7 @@ public partial class App : Application
         {
             desktop.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             var desk = new Desk(Program.DataDirectory, CreatePlatform(), TimeProvider.System);
-            var shell = _shell = new Shell(desk);
+            var shell = new Shell(desk);
             // サインアウトやシャットダウンでも通る。後回しの保存は間に合わないので、ここで書き切る
             desktop.ShutdownRequested += (_, _) => desk.SaveNow();
             desktop.Exit += (_, _) => { _tray?.Dispose(); shell.Dispose(); };

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using WaftLeaf.Core;
 
@@ -37,6 +38,9 @@ public interface IPlatform
 
     /// <summary>別のアプリを使っている最中でも、キー入力を受け取れるようにする。</summary>
     void TakeFocus(Window window);
+
+    /// <summary>いま使っている場所（使っているウィンドウの中央か、カーソル）。分からなければ null。</summary>
+    PixelPoint? WorkingAt { get; }
 
     /// <summary>直前まで使っていた別のアプリへ戻る。すでに別のアプリを使っているなら、何もしない。</summary>
     void ReturnFocus();

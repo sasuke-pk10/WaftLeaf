@@ -1,9 +1,12 @@
+using System.Collections.Immutable;
+
 namespace WaftLeaf.Core;
 
 /// <summary>すべての付箋とゴミ箱。並びは「最後に使った順」（先頭が最新）。</summary>
 public sealed class NoteBook
 {
-    readonly List<Note> _all;
+    // 自動保存が別のスレッドから読む。変えるたびに丸ごと差し替え、途中の状態を見せない
+    volatile ImmutableList<Note> _all;
 
     public NoteBook(IEnumerable<Note>? notes = null) => _all = [.. notes ?? []];
 
@@ -18,7 +21,7 @@ public sealed class NoteBook
     public Note Add(DateTimeOffset now, string text, string paper, NotePlace place)
     {
         var note = new Note(Guid.NewGuid(), text, paper, place, false, now, now);
-        _all.Insert(0, note);
+        _all = _all.Insert(0, note);
         Changed?.Invoke();
         return note;
     }
@@ -41,8 +44,7 @@ public sealed class NoteBook
         var i = _all.FindIndex(n => n.Id == id);
         if (i <= 0) return;
         var note = _all[i];
-        _all.RemoveAt(i);
-        _all.Insert(0, note);
+        _all = _all.RemoveAt(i).Insert(0, note);
         Changed?.Invoke();
     }
 
@@ -50,8 +52,7 @@ public sealed class NoteBook
     public bool ToggleAll()
     {
         var hide = _all.Exists(n => n is { PeeledAt: null, IsHidden: false });
-        for (var i = 0; i < _all.Count; i++)
-            if (_all[i].PeeledAt is null) _all[i] = _all[i] with { IsHidden = hide };
+        _all = [.. _all.Select(n => n.PeeledAt is null ? n with { IsHidden = hide } : n)];
         Changed?.Invoke();
         return hide;
     }
@@ -74,19 +75,20 @@ public sealed class NoteBook
 
     public int PurgeExpired(DateTimeOffset now, TimeSpan retention)
     {
-        var removed = _all.RemoveAll(n => IsExpired(n, now, retention));
-        if (removed > 0) Changed?.Invoke();
-        return removed;
+        var before = _all.Count;
+        Remove(n => IsExpired(n, now, retention));
+        return before - _all.Count;
     }
 
-    public void DeleteForever(Guid id)
-    {
-        if (_all.RemoveAll(n => n.Id == id && n.PeeledAt is not null) > 0) Changed?.Invoke();
-    }
+    public void DeleteForever(Guid id) => Remove(n => n.Id == id && n.PeeledAt is not null);
+    public void EmptyTrash() => Remove(n => n.PeeledAt is not null);
 
-    public void EmptyTrash()
+    void Remove(Predicate<Note> match)
     {
-        if (_all.RemoveAll(n => n.PeeledAt is not null) > 0) Changed?.Invoke();
+        var left = _all.RemoveAll(match);
+        if (left == _all) return;
+        _all = left;
+        Changed?.Invoke();
     }
 
     static bool IsExpired(Note n, DateTimeOffset now, TimeSpan retention) => n.PeeledAt is { } at && now - at >= retention;
@@ -97,7 +99,7 @@ public sealed class NoteBook
         if (i < 0) return;
         var next = change(_all[i]);
         if (next == _all[i]) return;
-        _all[i] = next;
+        _all = _all.SetItem(i, next);
         Changed?.Invoke();
     }
 }

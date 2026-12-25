@@ -11,16 +11,18 @@ public sealed class CardModel(Note note)
     public string Time { get; private set; } = "";
     public bool Writing { get; private set; }
     public double Left { get; private set; }
+    public bool Urgent { get; private set; }
     public bool Selected { get; private set; }
     public bool Asking { get; private set; }
 
     public event Action? Changed;
 
     /// <param name="left">ゴミ箱に残る時間の割合。</param>
-    public void Update(Note note, PaperTone tone, string time, bool writing, double left)
+    /// <param name="urgent">もうすぐゴミ箱から消えるか。</param>
+    public void Update(Note note, PaperTone tone, string time, bool writing, double left, bool urgent)
     {
-        if ((Note, Tone, Time, Writing, Left) == (note, tone, time, writing, left)) return;
-        (Note, Tone, Time, Writing, Left) = (note, tone, time, writing, left);
+        if ((Note, Tone, Time, Writing, Left, Urgent) == (note, tone, time, writing, left, urgent)) return;
+        (Note, Tone, Time, Writing, Left, Urgent) = (note, tone, time, writing, left, urgent);
         Changed?.Invoke();
     }
 

@@ -33,4 +33,7 @@ public static class Papers
     ];
 
     public static PaperKind Get(string? key) => All.FirstOrDefault(p => p.Key == key) ?? All[0];
+
+    /// <summary>並びで次の紙。最後の次は最初に戻る。</summary>
+    public static PaperKind After(string? key) => All[(All.ToList().FindIndex(p => p.Key == key) + 1) % All.Count];
 }

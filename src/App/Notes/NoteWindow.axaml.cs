@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.VisualTree;
 using WaftLeaf.App.Paper;
 using WaftLeaf.Core;
@@ -22,14 +23,16 @@ public partial class NoteWindow : Window
     PaperKind _kind;
     PaperTone _tone;
     PaperSprite? _lifted;
-    bool _confirming, _ready;
+    readonly NotePlace _given;
+    bool _confirming, _ready, _held, _settling;
 
     public NoteWindow(Desk desk, Note note)
     {
-        (_desk, _id) = (desk, note.Id);
+        (_desk, _id, _given) = (desk, note.Id, note.Place);
         _kind = Papers.Get(note.Paper);
         _tone = _kind.Tone(desk.IsDark);
         InitializeComponent();
+        Root.Margin = new(Placement.FrameLeft, Placement.FrameTop, Placement.FrameLeft, 16);
         desk.Platform.MakeNote(this);
 
         var frame = ShadeSize;
@@ -55,7 +58,7 @@ public partial class NoteWindow : Window
         ConfirmNo.Click += (_, _) => CancelPeel();
         AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
-        Grip.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginResizeDrag(WindowEdge.SouthEast, e); };
+        Grip.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { _held = true; BeginResizeDrag(WindowEdge.SouthEast, e); } };
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => SavePlace();
         Paper.SizeChanged += (_, _) =>
@@ -66,6 +69,15 @@ public partial class NoteWindow : Window
         };
         Activated += (_, _) => { if (!_confirming) Editor.Focus(); Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
         Deactivated += (_, _) => { Classes.Remove("writing"); _desk.SaveNow(); _desk.OnWritingChanged(); };
+        // Alt+F4 などで閉じられたら、消えたように見えないよう、しおりにする
+        Closing += (_, e) =>
+        {
+            if (e.IsProgrammatic || e.CloseReason != WindowCloseReason.WindowClosing) return;
+            e.Cancel = true;
+            // 閉じる処理の途中でもう一度閉じないよう、終わってから隠す
+            Dispatcher.UIThread.Post(() => _desk.Hide(_id));
+        };
+        Closed += (_, _) => _ready = false;
         Opened += (_, _) => { _ready = true; Editor.CaretIndex = Editor.Text?.Length ?? 0; };
     }
 
@@ -128,7 +140,8 @@ public partial class NoteWindow : Window
         _confirming = true;
         ConfirmNote.IsVisible = Paper.Bounds.Height >= 150;
         ConfirmNote.Text = $"{_desk.RetentionText}はゴミ箱に残り、元に戻せます";
-        _lifted = Capture();
+        // 戻る動きの途中でもう一度開かれたときは、紙がまだ見えていないので、持っている絵を使う
+        _lifted ??= Capture();
         Paper.Opacity = 0;
         Shade.IsVisible = false;
         Lift.IsVisible = true;
@@ -178,8 +191,8 @@ public partial class NoteWindow : Window
     {
         if (_confirming)
         {
-            if (e.Key == Key.Enter) _desk.Peel(_id);
-            else if (e.Key == Key.Escape) CancelPeel();
+            if (e.Key == Key.Enter && !ConfirmNo.IsFocused) _desk.Peel(_id);
+            else if (e.Key is Key.Enter or Key.Escape) CancelPeel();
             else if (e.Key is Key.Tab or Key.Left or Key.Right or Key.Space) return;
             e.Handled = true;
             return;
@@ -189,6 +202,7 @@ public partial class NoteWindow : Window
         var next = keys[HotkeyAction.NextNote];
         if (pressed == keys[HotkeyAction.Hide]) _desk.Hide(_id);
         else if (pressed == keys[HotkeyAction.Peel]) AskPeel();
+        else if (pressed == keys[HotkeyAction.NextPaper]) _desk.SetPaper(_id, Papers.After(_kind.Key).Key);
         else if (pressed == next) _desk.FocusNext(_id, false);
         else if (pressed == next with { Mods = next.Mods ^ KeyMods.Shift }) _desk.FocusNext(_id, true);
         else return;
@@ -203,21 +217,36 @@ public partial class NoteWindow : Window
     // 上の帯は狭く、色やボタンで埋まっている。その上から引いても動かせるよう、動いた時点で「つかんだ」とみなす
     void OnMoved(object? sender, PointerEventArgs e)
     {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { (_grab, _held) = (null, false); return; }
         if (_grab is not { } grab) return;
-        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { _grab = null; return; }
         var moved = e.GetPosition(this) - grab.GetPosition(this);
         if (Math.Abs(moved.X) + Math.Abs(moved.Y) < 4) return;
         _grab = null;
         e.Pointer.Capture(null);
         // 動いたと分かるまでにカーソルが進んだ分を詰める。詰めないと、つかんだ所より後ろを付いてくる
+        _held = true;
         Position += PixelPoint.FromPoint(new(moved.X, moved.Y), DesktopScaling);
         BeginMoveDrag(grab);
     }
 
+    // 使う人がつかんで動かしている間は、その場で保存する。それ以外の変化は、落ち着いてから確かめる
     void SavePlace()
     {
-        if (_ready) _desk.SetPlace(_id, new(Position.X, Position.Y, Paper.Bounds.Width, Paper.Bounds.Height));
+        if (!_ready) return;
+        if (_held) { _desk.SetPlace(_id, Place); return; }
+        if (_settling) return;
+        _settling = true;
+        DispatcherTimer.RunOnce(() =>
+        {
+            _settling = false;
+            if (_ready && Moved(Place)) _desk.SettlePlace(_id, Place);
+        }, TimeSpan.FromMilliseconds(500));
     }
+
+    NotePlace Place => new(Position.X, Position.Y, Paper.Bounds.Width, Paper.Bounds.Height);
+
+    // 開いたときに寄せた場所のままなら、動かしていない
+    bool Moved(NotePlace now) => now.X != _given.X || now.Y != _given.Y || Math.Abs(now.Width - _given.Width) > 1 || Math.Abs(now.Height - _given.Height) > 1;
 
     void BuildSwatches()
     {

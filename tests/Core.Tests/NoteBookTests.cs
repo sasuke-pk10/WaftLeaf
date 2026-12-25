@@ -89,4 +89,56 @@ public class NoteBookTests
         Assert.Equal(c.Id, book.LastUsed()!.Id);
         Assert.Equal(b.Id, book.NextVisible(c.Id)!.Id);
     }
+
+    [Fact]
+    public void ゴミ箱を空にしても_使っている付箋は残る()
+    {
+        var book = new NoteBook();
+        var used = book.Add(T0, "使っている", "sun", default);
+        book.Peel(book.Add(T0, "剥がした", "sun", default).Id, T0);
+        book.EmptyTrash();
+        Assert.Equal(used.Id, Assert.Single(book.All).Id);
+    }
+
+    [Fact]
+    public void 完全に消せるのは_ゴミ箱の中の指定した1枚だけ()
+    {
+        var book = new NoteBook();
+        var used = book.Add(T0, "使っている", "sun", default);
+        var (gone, kept) = (book.Add(T0, "消す", "sun", default), book.Add(T0, "残す", "sun", default));
+        book.Peel(gone.Id, T0);
+        book.Peel(kept.Id, T0);
+        book.DeleteForever(gone.Id);
+        book.DeleteForever(used.Id);
+        Assert.Equal([used.Id], book.Notes.Select(n => n.Id));
+        Assert.Equal([kept.Id], book.Trash.Select(n => n.Id));
+    }
+
+    [Fact]
+    public void 次の付箋は作った順にたどり_逆にも進め_一巡する()
+    {
+        var book = new NoteBook();
+        var ids = Enumerable.Range(0, 3).Select(i => book.Add(T0.AddMinutes(i), $"{i}", "sun", default).Id).ToArray();
+        book.Touch(ids[0]);
+        Assert.Equal([ids[1], ids[0], ids[2]], new[] { ids[2], ids[1], ids[0] }.Select(id => book.NextVisible(id)!.Id));
+        Assert.Equal(ids[2], book.NextVisible(ids[1], backwards: true)!.Id);
+    }
+
+    [Fact]
+    public async Task 書き換えている最中に別のスレッドが読んでも_途中の状態は見えない()
+    {
+        var book = new NoteBook();
+        for (var i = 0; i < 200; i++) book.Add(T0, $"{i}", "sun", default);
+        var ids = book.All.Select(n => n.Id).ToArray();
+        using var stop = new CancellationTokenSource();
+        var reader = Task.Run(() =>
+        {
+            var worst = 200;
+            while (!stop.IsCancellationRequested) worst = Math.Min(worst, book.All.ToArray().Distinct().Count());
+            return worst;
+        });
+        for (var i = 0; i < 20_000; i++) book.Touch(ids[i % ids.Length]);
+        stop.Cancel();
+        Assert.Equal(200, await reader);
+    }
 }

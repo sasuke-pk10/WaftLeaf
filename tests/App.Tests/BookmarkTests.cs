@@ -120,7 +120,7 @@ public class BookmarkTests
     }
 
     [AvaloniaFact]
-    public void 全画面の最中は引っ込み_終わるとまた出る()
+    public async Task 全画面の最中は引っ込み_終わるとまた出る()
     {
         using var t = new TestDesk();
         var shelf = Hide(t, 1);
@@ -128,6 +128,10 @@ public class BookmarkTests
         Assert.False(shelf.IsVisible);
         shelf.Withdraw(false);
         Assert.True(shelf.IsVisible);
+
+        t.Platform.IsQuiet = true;
+        await TestDesk.WaitAsync(1300);
+        Assert.False(shelf.IsVisible);
     }
 
     [Fact]

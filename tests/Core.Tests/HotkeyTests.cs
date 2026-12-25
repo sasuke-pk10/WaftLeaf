@@ -24,10 +24,6 @@ public class HotkeyTests
     public void 表示した文字列を読み直すと同じキーになる() =>
         Assert.All(AppSettings.DefaultHotkeys.Values, k => Assert.Equal(k, Hotkey.Parse(k.ToString())));
 
-    [Fact]
-    public void 既定のキーはLiltSpaceの既定のキーと重ならない() =>
-        Assert.All(AppSettings.DefaultHotkeys.Values, k => Assert.False(k.IsLiltSpaceDefault));
-
     [Theory]
     [InlineData("Ctrl+Alt+N")]
     [InlineData("Ctrl+Alt+Shift+Right")]

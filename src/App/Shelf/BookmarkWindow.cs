@@ -45,6 +45,8 @@ public sealed class BookmarkWindow : Window
         Title = "WaftLeaf しおり";
         WindowDecorations = WindowDecorations.None;
         CanResize = false;
+        // 決めておかないと、Windows は幅を 32 より小さくさせない。余った透明な所がクリックを奪う
+        MinWidth = MinHeight = 1;
         ShowInTaskbar = false;
         ShowActivated = false;
         Topmost = true;
@@ -67,14 +69,6 @@ public sealed class BookmarkWindow : Window
         _root.PointerEntered += (_, _) => { if (!_open) After(Pause, Open); else _timer.Stop(); };
         _root.PointerExited += (_, _) => { if (_open) After(Grace, Fold); else _timer.Stop(); };
         _timer.Tick += (_, _) => { _timer.Stop(); _then?.Invoke(); };
-        // Windows は、出した瞬間の窓を指定より広く作ることがある。余った透明な所がクリックを奪うので、縮め直す
-        Opened += (_, _) => Dispatcher.UIThread.Post(() =>
-        {
-            if (Math.Abs(ClientSize.Width - Width) < 1) return;
-            var width = Width;
-            Width = width + 1;
-            Width = width;
-        }, DispatcherPriority.Background);
         AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);

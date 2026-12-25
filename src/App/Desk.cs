@@ -12,7 +12,7 @@ using WaftLeaf.Core;
 namespace WaftLeaf.App;
 
 /// <summary>
-/// 付箋への操作の入口。どの操作も、まず内容を確定して保存し、その後に動きを見せる。
+/// 付箋への操作の入口。どの操作も、まず内容を確定して保存し、その後に動きを見せる（白紙の付箋を出すときだけは、失うものがないので保存を待たない）。
 /// 見えている付箋だけがウィンドウを持ち、隠した付箋は何枚あってもデータだけになる。
 /// </summary>
 public sealed class Desk : IDisposable
@@ -27,6 +27,10 @@ public sealed class Desk : IDisposable
     readonly DispatcherTimer _purge;
     readonly StageWindow _stage;
     readonly Bookmarks _bookmarks;
+    volatile bool _saveTrouble;
+    (Guid Note, Window Window)? _cameFrom;
+    long _screensChangedAt;
+    bool _disposed;
 
     public Desk(string directory, IPlatform platform, TimeProvider time)
     {
@@ -36,14 +40,19 @@ public sealed class Desk : IDisposable
         Settings = _settingsFile.Load();
         var loaded = _file.Load();
         (Book, LoadStatus) = (loaded.Book, loaded.Status);
-        _saver = new(time, () => _file.Save(Book, Time.GetLocalNow()), e =>
+        _saver = new(time, () => { _file.Save(Book, Time.GetLocalNow()); _saveTrouble = false; }, e =>
         {
+            // 失敗している間は数秒ごとに試し続ける。そのたびに知らせると、閉じても閉じても出てくる
+            if (_saveTrouble) return;
+            _saveTrouble = true;
             Log.Write("付箋を保存できない", e);
             Dispatcher.UIThread.Post(() => SaveFailed?.Invoke());
         });
         if (LoadStatus != LoadStatus.TooNew) Book.Changed += _saver.Request;
         _stage = new(platform);
         _bookmarks = new(this, _stage.Screens);
+        _screensChangedAt = Environment.TickCount64 - 60_000;
+        _stage.Screens.Changed += OnScreensChanged;
         _purge = new(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => PurgeTrash());
     }
 
@@ -70,6 +79,7 @@ public sealed class Desk : IDisposable
     public IReadOnlyCollection<NoteWindow> OpenNotes => _windows.Values;
     public IReadOnlyCollection<BookmarkWindow> OpenBookmarks => _bookmarks.Windows;
     public event Action? SaveFailed;
+    public event Action? SettingsNotSaved;
 
     /// <summary>しおりから、一覧を開くよう頼まれた。</summary>
     public event Action? BoardAsked;
@@ -79,7 +89,12 @@ public sealed class Desk : IDisposable
     /// <summary>いま書いている付箋。</summary>
     public Guid? Writing => _windows.Values.FirstOrDefault(w => w.IsActive)?.NoteId;
     public event Action? WritingChanged;
-    public void OnWritingChanged() => WritingChanged?.Invoke();
+    public void OnWritingChanged()
+    {
+        // 別のアプリへ移った後は、一覧ではなく、そのアプリへ戻る
+        if (_cameFrom is { } from && Writing != from.Note) _cameFrom = null;
+        WritingChanged?.Invoke();
+    }
 
     public void ApplyHotkeys()
     {
@@ -116,8 +131,7 @@ public sealed class Desk : IDisposable
     // 色で見分けられるよう、出すたびに次の色にする
     string NextPaper()
     {
-        var last = Papers.All.ToList().FindIndex(p => p.Key == Settings.LastPaper);
-        var next = Papers.All[(last + 1) % Papers.All.Count].Key;
+        var next = Papers.After(Settings.LastPaper).Key;
         Settings.LastPaper = next;
         SaveSettings();
         return next;
@@ -140,12 +154,20 @@ public sealed class Desk : IDisposable
 
     public void Restore(Guid id)
     {
-        if (Book.Restore(id, Time.GetLocalNow()) is { } note) Call([note]);
+        var note = Book.Restore(id, Time.GetLocalNow());
         SaveNow();
+        if (note is not null) Call([note]);
     }
 
     /// <summary>隠れていれば出し、見えていれば手前に出して、入力できるようにする。</summary>
-    public void Reveal(Guid id)
+    /// <param name="from">一覧から開いたときの一覧。続けて隠すか剥がすと、ここへ戻る。</param>
+    public void Reveal(Guid id, Window? from = null)
+    {
+        BringUp(id);
+        _cameFrom = from is null ? null : (id, from);
+    }
+
+    void BringUp(Guid id)
     {
         if (_windows.TryGetValue(id, out var open))
         {
@@ -153,6 +175,7 @@ public sealed class Desk : IDisposable
             return;
         }
         Book.SetHidden(id, false);
+        SaveNow();
         if (Book.Find(id) is not { PeeledAt: null } note) return;
         Call([note]);
         Platform.TakeFocus(_windows[id]);
@@ -162,6 +185,7 @@ public sealed class Desk : IDisposable
     public void Show(Guid id)
     {
         Book.SetHidden(id, false);
+        SaveNow();
         if (Book.Find(id) is { PeeledAt: null } note) Call([note]);
     }
 
@@ -186,6 +210,7 @@ public sealed class Desk : IDisposable
         var wasWriting = Writing is not null;
         Fly([.. _windows.Values.Select(w => (w, MotionKind.Hide))]);
         _windows.Clear();
+        _cameFrom = null;
         if (wasWriting) Platform.ReturnFocus();
     }
 
@@ -218,15 +243,46 @@ public sealed class Desk : IDisposable
 
     public void SetText(Guid id, string text) => Book.SetText(id, text, Time.GetLocalNow());
     public void SetPlace(Guid id, NotePlace place) => Book.SetPlace(id, place);
+
+    /// <summary>
+    /// 使う人が動かしたのではない、位置の変化。モニターを外すと Windows が付箋を別の画面へ寄せるので、
+    /// その場所を覚えないよう、画面の構成が変わった直後と、覚えている場所の画面がない間は受け付けない。
+    /// </summary>
+    public void SettlePlace(Guid id, NotePlace place)
+    {
+        if (_disposed || Environment.TickCount64 - _screensChangedAt < 3000) return;
+        if (Book.Find(id) is { } note && Placement.KeepReachable(note.Place, Screens()) == note.Place) Book.SetPlace(id, place);
+    }
+
+    void OnScreensChanged(object? sender, EventArgs e)
+    {
+        _screensChangedAt = Environment.TickCount64;
+        // Windows が付箋を寄せ終えてから、覚えている場所へ並べ直す
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (_disposed) return;
+            foreach (var w in _windows.Values)
+                if (Book.Find(w.NoteId) is { } note && Placement.KeepReachable(note.Place, Screens()) is var at) w.Position = new(at.X, at.Y);
+        }, TimeSpan.FromSeconds(1));
+    }
+
     public void Touch(Guid id) => Book.Touch(id);
 
     public void SetPaper(Guid id, string key)
     {
         Book.SetPaper(id, key);
+        SaveNow();
         if (_windows.TryGetValue(id, out var window)) window.SetPaper(key);
     }
 
     public void SaveNow() => _saver.Flush();
+
+    /// <summary>頼まれてもう一度保存する。また失敗したら、必ずもう一度知らせる。</summary>
+    public void RetrySave()
+    {
+        _saveTrouble = false;
+        SaveNow();
+    }
 
     public void SaveSettings()
     {
@@ -234,7 +290,7 @@ public sealed class Desk : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Log.Write("設定を保存できない", e);
-            SaveFailed?.Invoke();
+            SettingsNotSaved?.Invoke();
         }
     }
 
@@ -249,7 +305,7 @@ public sealed class Desk : IDisposable
     NoteWindow Open(Note note)
     {
         var reachable = Placement.KeepReachable(note.Place, Screens());
-        if (reachable != note.Place) Book.SetPlace(note.Id, reachable);
+        // 寄せた場所は保存しない。外したモニターをつなぎ直したら、元の画面へ戻れるようにする
         var window = new NoteWindow(this, note with { Place = reachable });
         _windows[note.Id] = window;
         window.Closed += (_, _) => { if (_windows.GetValueOrDefault(window.NoteId) == window) _windows.Remove(window.NoteId); };
@@ -262,8 +318,12 @@ public sealed class Desk : IDisposable
     {
         if (!_windows.Remove(id, out var window)) return;
         var wasActive = window.IsActive;
+        var back = _cameFrom is { } from && from.Note == id && from.Window.IsVisible ? from.Window : null;
+        _cameFrom = null;
         Fly([(window, kind)]);
-        if (wasActive) Platform.ReturnFocus();
+        if (!wasActive) return;
+        if (back is not null) Platform.TakeFocus(back);
+        else Platform.ReturnFocus();
     }
 
     void Fly(IReadOnlyList<(NoteWindow Window, MotionKind Kind)> items)
@@ -295,10 +355,12 @@ public sealed class Desk : IDisposable
 
     IReadOnlyList<ScreenArea> Screens() => [.. _stage.Screens.All.Select(ToArea)];
 
+    /// <summary>新しい付箋や一覧を出す画面。いま作業している画面にする。</summary>
     public ScreenArea ScreenForNew()
     {
+        var all = _stage.Screens;
         var active = _windows.Values.FirstOrDefault(w => w.IsActive);
-        var screen = (active is null ? null : _stage.Screens.ScreenFromWindow(active)) ?? _stage.Screens.Primary ?? _stage.Screens.All.FirstOrDefault();
+        var screen = (active is null ? null : all.ScreenFromWindow(active)) ?? (Platform.WorkingAt is { } at ? all.ScreenFromPoint(at) : null) ?? all.Primary ?? all.All.FirstOrDefault();
         return screen is null ? new(0, 0, 1280, 720, 1) : ToArea(screen);
     }
 
@@ -306,6 +368,8 @@ public sealed class Desk : IDisposable
 
     public void Dispose()
     {
+        _disposed = true;
+        _stage.Screens.Changed -= OnScreensChanged;
         _purge.Stop();
         _bookmarks.Dispose();
         _saver.Dispose();

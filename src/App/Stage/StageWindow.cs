@@ -22,9 +22,6 @@ public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Orig
 /// </summary>
 public sealed class StageWindow : Window
 {
-    // めくれた紙と影がはみ出す余地
-    const double Spill = 230;
-
     // 本物が出たという知らせが来なくても（直後に閉じられたときなど）、紙を残し続けない
     static readonly TimeSpan HandOverLimit = TimeSpan.FromMilliseconds(250);
 
@@ -79,10 +76,7 @@ public sealed class StageWindow : Window
         PixelRect? area = null;
         foreach (var f in _running.Select(r => r.Flight))
         {
-            var m = (int)(Spill * f.Scale);
-            var size = PixelSize.FromSize(f.Sprite.Size, f.Scale);
-            var one = new PixelRect(f.Origin.X - m, f.Origin.Y - m, size.Width + m * 2, size.Height + m * 2);
-            if (f.Travel != default) one = one.Union(one.Translate(new((int)(f.Travel.X * f.Scale), (int)(f.Travel.Y * f.Scale))));
+            var one = PixelRect.FromRect(Motion.Extent(f.Kind, f.Sprite.Size, f.Travel), f.Scale).Translate(new(f.Origin.X, f.Origin.Y));
             area = area?.Union(one) ?? one;
         }
         if (area is not { } a) return;

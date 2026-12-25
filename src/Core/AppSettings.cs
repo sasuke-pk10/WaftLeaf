@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace WaftLeaf.Core;
 
-public enum HotkeyAction { NewNote, Board, ToggleAll, LastNote, NextNote, Hide, Peel }
+public enum HotkeyAction { NewNote, Board, ToggleAll, LastNote, NextNote, Hide, Peel, NextPaper }
 
 public static class HotkeyActionExtensions
 {
@@ -37,6 +37,7 @@ public sealed class AppSettings
         [HotkeyAction.NextNote] = new(KeyMods.Ctrl, Hotkey.Tab),
         [HotkeyAction.Hide] = new(KeyMods.Ctrl, 'W'),
         [HotkeyAction.Peel] = new(KeyMods.Ctrl, 'D'),
+        [HotkeyAction.NextPaper] = new(KeyMods.Ctrl, 'E'),
     };
 
     public Dictionary<HotkeyAction, Hotkey> Hotkeys { get; } = new(DefaultHotkeys);

@@ -58,7 +58,7 @@ public partial class SettingsPage : UserControl
             else _ = _shell.Updates.CheckAsync();
         };
         ExportButton.Click += async (_, _) => await ExportAsync();
-        ExportNote.Text = "すべての付箋を、テキストか JSON で保存します。ゴミ箱は含みません";
+        ExportNote.Text = "すべての付箋を、テキストか JSON で保存します。ゴミ箱は含みません。WaftLeaf に読み込むことはできません";
         AttachedToVisualTree += async (_, _) => ShowLaunch(await _desk.Platform.GetLaunchAtLoginAsync());
         Refresh();
         RefreshUpdate();

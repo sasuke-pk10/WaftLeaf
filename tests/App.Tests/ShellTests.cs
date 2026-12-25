@@ -1,3 +1,4 @@
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -139,6 +140,117 @@ public class ShellTests
         board.FitTo(new(0, 0, 1920, 1032, 2));
         Assert.Equal(516, board.Height);
         board.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task お知らせは_最後の付箋へのキーで移り_EnterとEscで答えられる()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        shell.ListenHotkeys();
+        t.Desk.NewNote();
+        t.Platform.NextCheck = UpdateCheck.Available;
+        await shell.Updates.CheckAsync();
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        var notice = shell.OpenNotice!;
+        Assert.True(notice.IsActive);
+        notice.Save("notice-active");
+        notice.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        TestDesk.Settle();
+        Assert.Null(shell.OpenNotice);
+        Assert.False(shell.Updates.ShouldNotify);
+        Assert.Equal(1, t.Platform.ReturnedFocus);
+
+        t.Platform.Press(HotkeyAction.LastNote);
+        Assert.True(t.Only.IsActive);
+    }
+
+    [AvaloniaFact]
+    public async Task お知らせでEnterを押すと_進み具合の見える設定を開いて更新を始める()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        shell.ListenHotkeys();
+        t.Platform.NextCheck = UpdateCheck.Available;
+        await shell.Updates.CheckAsync();
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        shell.OpenNotice!.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        TestDesk.Settle(20);
+        Assert.Equal(UpdateState.Installing, shell.Updates.State);
+        Assert.Equal((BoardTab.Settings, true, 0), (shell.OpenBoard!.Tab, shell.OpenBoard.IsActive, t.Platform.ReturnedFocus));
+        Assert.Same(shell.OpenBoard, t.Platform.DialogOwner);
+    }
+
+    [AvaloniaFact]
+    public async Task 自動の確認を切っていれば_見つけた更新をお知らせにしない()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        t.Desk.Settings.CheckUpdates = false;
+        t.Platform.NextCheck = UpdateCheck.Available;
+        await shell.Updates.CheckAsync();
+        Assert.Null(shell.OpenNotice);
+        Assert.Equal(UpdateState.Available, shell.Updates.State);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("""{"version":999,"notes":[]}""", "新しい版")]
+    [InlineData("壊れた", "読み込めません")]
+    [InlineData("控えあり", "控えから戻しました")]
+    public void 保存ファイルに問題があれば_起動したときに知らせる(string content, string heading)
+    {
+        using var t = new TestDesk();
+        t.Desk.Dispose();
+        if (content == "控えあり")
+        {
+            var good = new NoteFile(t.Directory);
+            good.Save(new(), DateTimeOffset.Now.AddDays(-1));
+            good.Save(new(), DateTimeOffset.Now);
+        }
+        File.WriteAllText(Path.Combine(t.Directory, "notes.json"), content);
+        t.Desk = new(t.Directory, t.Platform, TimeProvider.System);
+        using var shell = new Shell(t.Desk);
+        shell.Start(background: true);
+        Assert.Contains(heading, shell.OpenNotice!.FindControl<TextBlock>("Heading")!.Text);
+        t.Desk.NewNote();
+        t.Desk.SaveNow();
+    }
+
+    [AvaloniaFact]
+    public void 保存できない間は一度だけ知らせ_頼まれた保存がまた失敗したら知らせ直す()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        var id = t.Desk.Book.Add(DateTimeOffset.Now, "x", "icho", new(0, 0, 260, 210)).Id;
+        t.BlockSaving(true);
+        Fail("a");
+        Assert.NotNull(shell.OpenNotice);
+        Click(shell.OpenNotice!, "閉じる");
+        Fail("b");
+        Assert.Null(shell.OpenNotice);
+
+        t.Desk.RetrySave();
+        TestDesk.Settle();
+        Assert.NotNull(shell.OpenNotice);
+        t.BlockSaving(false);
+        Click(shell.OpenNotice!, "もう一度保存");
+        Assert.Null(shell.OpenNotice);
+        Assert.Equal("b", Assert.Single(new NoteFile(t.Directory).Load().Book.Notes).Text);
+
+        // 一度直った後の失敗は、また知らせる
+        t.BlockSaving(true);
+        Fail("c");
+        Assert.NotNull(shell.OpenNotice);
+        t.BlockSaving(false);
+
+        void Fail(string text)
+        {
+            t.Desk.SetText(id, text);
+            t.Desk.SaveNow();
+            TestDesk.Settle();
+        }
     }
 
     static void Click(Window window, string label)

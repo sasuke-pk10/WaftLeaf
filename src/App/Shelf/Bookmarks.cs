@@ -75,15 +75,8 @@ public sealed class Bookmarks : IDisposable
 
     (int Monitor, bool OnRight) EndFor(NotePlace p, IReadOnlyList<Screen> screens, Display[] monitors)
     {
-        var at = new PixelPoint(p.X, p.Y);
-        var here = Enumerable.Range(0, screens.Count).MinBy(i => Away(screens[i].Bounds, at));
-        return ShelfPlace.For(monitors, here, p.X + p.Width * screens[here].Scaling / 2, _desk.Settings.BookmarkSide);
-    }
-
-    static long Away(PixelRect s, PixelPoint at)
-    {
-        long x = Math.Max(0, Math.Max(s.X - at.X, at.X - s.Right + 1)), y = Math.Max(0, Math.Max(s.Y - at.Y, at.Y - s.Bottom + 1));
-        return x * x + y * y;
+        var here = Placement.ScreenOf(p, [.. screens.Select(s => new ScreenArea(s.Bounds.X, s.Bounds.Y, s.Bounds.Width, s.Bounds.Height, s.Scaling))]);
+        return ShelfPlace.For(monitors, here, p.X + (Placement.FrameLeft + p.Width / 2) * screens[here].Scaling, _desk.Settings.BookmarkSide);
     }
 
     public void Dispose()

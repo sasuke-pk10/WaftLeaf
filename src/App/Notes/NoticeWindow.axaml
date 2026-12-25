@@ -15,6 +15,7 @@
         <Button x:Name="Primary" Classes="primary" />
         <Button x:Name="Secondary" />
       </StackPanel>
+      <TextBlock x:Name="Key" Classes="mono" FontSize="10.5" Foreground="{DynamicResource Text2}" Margin="0,4,0,0" />
     </StackPanel>
   </Border>
 </Window>

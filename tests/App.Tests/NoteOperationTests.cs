@@ -41,6 +41,7 @@ public class NoteOperationTests
 
         Press(t, PhysicalKey.Enter);
         Assert.Empty(t.Desk.OpenNotes);
+        Assert.Equal(1, t.Platform.ReturnedFocus);
         var peeled = Assert.Single(t.Desk.Book.Trash);
 
         t.Desk.Restore(peeled.Id);
@@ -135,6 +136,111 @@ public class NoteOperationTests
         Assert.Empty(t.Desk.OpenNotes);
         t.Desk.ToggleAll();
         Assert.Equal(3, t.Desk.OpenNotes.Count);
+    }
+
+    [AvaloniaFact]
+    public void 確認でやめるに移ってEnterを押すと_剥がれない()
+    {
+        using var t = new TestDesk();
+        t.Desk.NewNote();
+        Press(t, PhysicalKey.D, RawInputModifiers.Control);
+        Press(t, PhysicalKey.Tab);
+        Press(t, PhysicalKey.Enter);
+        Assert.Empty(t.Desk.Book.Trash);
+        Assert.False(t.Only.IsConfirming);
+    }
+
+    [AvaloniaFact]
+    public void 確認をやめてすぐ開き直しても_紙は消えない()
+    {
+        using var t = new TestDesk();
+        t.Platform.ReduceMotion = false;
+        t.Desk.NewNote();
+        TestDesk.Settle(700);
+        t.Only.AskPeel();
+        TestDesk.Settle(300);
+        t.Only.CancelPeel();
+        TestDesk.Settle(40);
+        t.Only.AskPeel();
+        TestDesk.Settle(300);
+        using var sprite = t.Only.TakeSprite();
+        using var drawn = new SkiaSharp.SKBitmap(260, 210);
+        using (var canvas = new SkiaSharp.SKCanvas(drawn)) sprite.Draw(canvas, Paper.Motion.At(Paper.MotionKind.Paste, 1, 260, 210));
+        Assert.Equal(255, drawn.GetPixel(130, 105).Alpha);
+    }
+
+    [AvaloniaFact]
+    public void CtrlEで_書いている付箋の紙が次の色になり_保存される()
+    {
+        using var t = new TestDesk();
+        t.Desk.NewNote();
+        var before = t.Desk.Book.Notes[0].Paper;
+        Press(t, PhysicalKey.E, RawInputModifiers.Control);
+        var next = Paper.Papers.After(before).Key;
+        Assert.NotEqual(before, next);
+        Assert.Equal(next, Assert.Single(new NoteFile(t.Directory).Load().Book.Notes).Paper);
+    }
+
+    [AvaloniaFact]
+    public void CtrlTabで_次の付箋へ移る()
+    {
+        using var t = new TestDesk();
+        for (var i = 0; i < 3; i++) t.Desk.NewNote();
+        TestDesk.Settle();
+        var writing = t.Desk.Book.LastUsed()!.Id;
+        var (next, back) = (t.Desk.Book.NextVisible(writing)!.Id, t.Desk.Book.NextVisible(writing, true)!.Id);
+        Key(PhysicalKey.Tab, RawInputModifiers.Control);
+        Assert.Equal(next, t.Desk.Book.LastUsed()!.Id);
+        Key(PhysicalKey.Tab, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Key(PhysicalKey.Tab, RawInputModifiers.Control | RawInputModifiers.Shift);
+        Assert.Equal(back, t.Desk.Book.LastUsed()!.Id);
+
+        // 使い始めた付箋が、最後に使った付箋になる
+        void Key(PhysicalKey key, RawInputModifiers mods)
+        {
+            t.Desk.OpenNotes.Single(w => w.NoteId == t.Desk.Book.LastUsed()!.Id).KeyPressQwerty(key, mods);
+            TestDesk.Settle();
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task 外したモニターにあった付箋は_見える所へ出しても元の場所を覚えていて_動かせば新しい場所を覚える()
+    {
+        using var t = new TestDesk();
+        var away = new NotePlace(9000, 300, 260, 210);
+        var id = t.Desk.Book.Add(DateTimeOffset.Now, "遠くの画面", "icho", away).Id;
+        t.Desk.Start();
+        await TestDesk.WaitAsync(700);
+        Assert.True(t.Only.Position.X < 9000);
+        t.Only.Position += new Avalonia.PixelVector(-40, 0);
+        await TestDesk.WaitAsync(700);
+        Assert.Equal(away, t.Desk.Book.Find(id)!.Place);
+
+        var bar = new Avalonia.Point(150, 20);
+        t.Only.MouseDown(bar, MouseButton.Left);
+        t.Only.MouseMove(bar + new Avalonia.Point(-30, 10), RawInputModifiers.LeftMouseButton);
+        TestDesk.Settle();
+        Assert.Equal((t.Only.Position.X, t.Only.Position.Y), (t.Desk.Book.Find(id)!.Place.X, t.Desk.Book.Find(id)!.Place.Y));
+    }
+
+    [AvaloniaFact]
+    public void 隠した付箋だけを_まとめて出せる()
+    {
+        using var t = new TestDesk();
+        for (var i = 0; i < 3; i++) t.Desk.NewNote();
+        foreach (var n in t.Desk.Book.Notes.Take(2)) t.Desk.Hide(n.Id);
+        t.Desk.ShowAll();
+        Assert.Equal(3, t.Desk.OpenNotes.Count);
+        Assert.All(new NoteFile(t.Directory).Load().Book.Notes, n => Assert.False(n.IsHidden));
+    }
+
+    [AvaloniaFact]
+    public void 起動したときに_期限の過ぎた付箋はゴミ箱から消える()
+    {
+        using var t = new TestDesk();
+        t.Desk.Book.Peel(t.Desk.Book.Add(DateTimeOffset.Now, "古い", "icho", default).Id, DateTimeOffset.Now.AddHours(-13));
+        t.Desk.Start();
+        Assert.Empty(t.Desk.Book.Trash);
     }
 
     static void Press(TestDesk t, PhysicalKey key, RawInputModifiers mods = RawInputModifiers.None)

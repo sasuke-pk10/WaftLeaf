@@ -24,8 +24,8 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
       - run: dotnet test tests/Core.Tests
       - run: ./tools/test-ui.sh
@@ -39,8 +39,8 @@ jobs:
       matrix:
         arch: [x64, arm64]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
       - run: dotnet publish src/App -c Release -f net10.0-windows10.0.19041.0 -r win-${{ matrix.arch }} --self-contained -p:PublishReadyToRun=true -o publish
       - name: 今の版と、上書きを試すための次の版を作る
@@ -48,7 +48,7 @@ jobs:
         run: |
           ./packaging/Build-Msix.ps1 -PublishDir publish -Arch ${{ matrix.arch }} -Version 1.0.0 -Out "$PWD\dist\v1.msix"
           ./packaging/Build-Msix.ps1 -PublishDir publish -Arch ${{ matrix.arch }} -Version 1.0.1 -Out "$PWD\dist\v2.msix"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: msix-${{ matrix.arch }}
           path: dist
@@ -66,10 +66,10 @@ jobs:
           - { arch: x64, os: windows-2025 }
           - { arch: arm64, os: windows-11-arm }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: "msix-${{ matrix.arch }}", path: dist }
       - run: dotnet build tests/E2E -c Release -o e2e
       - name: 画面を整える
@@ -107,7 +107,7 @@ jobs:
           "入っている版: $version"
           if ($version -ne '1.0.1.0') { throw '新しい版になっていません' }
           ./e2e/E2E.exe $env:FAMILY updated shots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: use-${{ matrix.arch }}
@@ -120,8 +120,8 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with: { name: msix-x64, path: dist }
       - shell: pwsh
         run: |
@@ -137,6 +137,6 @@ jobs:
             $t.MESSAGES.MESSAGE | ForEach-Object { "    $($_.TEXT)" }
           }
           if ($bad | Where-Object { $_.OPTIONAL -ne 'TRUE' -and $_.RESULT.InnerText -match 'FAIL' }) { exit 1 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: wack, path: wack.xml, retention-days: 14 }

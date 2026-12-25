@@ -95,10 +95,9 @@ public partial class CardView : UserControl
         if (trash)
         {
             Left.Text = $"残り {m.Time}";
-            var urgent = m.Time.EndsWith('分') && !m.Time.Contains("時間");
-            Left.Classes.Set("urgent", urgent);
+            Left.Classes.Set("urgent", m.Urgent);
             Bar.Width = 84 * Math.Clamp(m.Left, 0.03, 1);
-            Bar.Background = urgent && this.TryFindResource("RustText", ActualThemeVariant, out var rust) ? (IBrush?)rust : new SolidColorBrush(tone.Rib);
+            Bar.Background = m.Urgent && this.TryFindResource("RustText", ActualThemeVariant, out var rust) ? (IBrush?)rust : new SolidColorBrush(tone.Rib);
         }
 
         Ask.IsVisible = m.Asking;

@@ -7,21 +7,33 @@ public static class Placement
 {
     const int Grab = 48;
 
+    /// <summary>保存している位置はウィンドウの左上で、紙はその影の余白だけ内側にある（表示倍率をかける前）。</summary>
+    public const double FrameLeft = 12, FrameTop = 8;
+
+    /// <summary>付箋がある画面の番号。紙の中央がある画面、どこにもなければ一番近い画面。</summary>
+    public static int ScreenOf(NotePlace p, IReadOnlyList<ScreenArea> screens) => Enumerable.Range(0, screens.Count).MinBy(i =>
+    {
+        var s = screens[i];
+        return Distance(p.X + (FrameLeft + p.Width / 2) * s.Scale, s.X, s.Width) + Distance(p.Y + (FrameTop + p.Height / 2) * s.Scale, s.Y, s.Height);
+    });
+
     /// <summary>付箋の上端がどの画面でもつかめないときだけ、一番近い画面の中へ戻す。</summary>
     public static NotePlace KeepReachable(NotePlace p, IReadOnlyList<ScreenArea> screens)
     {
         if (screens.Count == 0) return p;
         foreach (var s in screens)
         {
-            var w = p.Width * s.Scale;
-            var seen = Math.Min(p.X + w, s.X + s.Width) - Math.Max(p.X, s.X);
-            if (seen >= Grab * s.Scale && p.Y >= s.Y && p.Y <= s.Y + s.Height - Grab * s.Scale) return p;
+            var (x, y) = (p.X + FrameLeft * s.Scale, p.Y + FrameTop * s.Scale);
+            var seen = Math.Min(x + p.Width * s.Scale, s.X + s.Width) - Math.Max(x, s.X);
+            // 倍率の端数で 1px 手前になることがある
+            if (seen >= Grab * s.Scale && y >= s.Y - 1 && y <= s.Y + s.Height - Grab * s.Scale) return p;
         }
-        var near = screens.MinBy(s => Distance(p.X, s.X, s.Width) + Distance(p.Y, s.Y, s.Height));
+        var near = screens[ScreenOf(p, screens)];
+        var (left, top) = ((int)Math.Round(FrameLeft * near.Scale), (int)Math.Round(FrameTop * near.Scale));
         return p with
         {
-            X = Fit(p.X, near.X, near.Width, p.Width * near.Scale),
-            Y = Fit(p.Y, near.Y, near.Height, p.Height * near.Scale),
+            X = Fit(p.X + left, near.X, near.Width, p.Width * near.Scale) - left,
+            Y = Fit(p.Y + top, near.Y, near.Height, p.Height * near.Scale) - top,
         };
     }
 
@@ -44,7 +56,7 @@ public static class Placement
         }
     }
 
-    static double Distance(int v, int start, int length) => v < start ? start - v : v > start + length ? v - start - length : 0;
+    static double Distance(double v, int start, int length) => v < start ? start - v : v >= start + length ? v - start - length + 1 : 0;
 
     static int Fit(int v, int start, int length, double size) => (int)Math.Max(start, Math.Min(v, start + length - size));
 }

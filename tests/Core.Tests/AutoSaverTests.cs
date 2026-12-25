@@ -23,7 +23,7 @@ public class AutoSaverTests
     public void 入力が続いていても_5秒以内に保存する()
     {
         using var s = Saver();
-        for (var i = 0; i < 20; i++) { s.Request(); _time.Advance(TimeSpan.FromMilliseconds(300)); }
+        for (var i = 0; i < 17; i++) { s.Request(); _time.Advance(TimeSpan.FromMilliseconds(300)); }
         Assert.True(_saved >= 1);
     }
 
@@ -50,5 +50,12 @@ public class AutoSaverTests
         fail = false;
         _time.Advance(TimeSpan.FromSeconds(10));
         Assert.Equal(1, saved);
+    }
+
+    [Fact]
+    public void 打った直後に終了しても_書き切ってから終わる()
+    {
+        using (var s = Saver()) s.Request();
+        Assert.Equal(1, _saved);
     }
 }

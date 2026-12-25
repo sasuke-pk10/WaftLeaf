@@ -99,6 +99,7 @@ void First()
     var before = clicks;
     Win.Keys(Win.Enter);
     Thread.Sleep(150);
+    var returned = Win.GetForegroundWindow() == Handle();
     // 重なっている「ようこそ」の付箋に当たらない、左端を押す
     Win.Click(peeled.X + 26, peeled.Y + peeled.Height / 2);
     var flying = Win.Grab(peeled);
@@ -106,6 +107,7 @@ void First()
     Thread.Sleep(900);
     Check("剥がした紙が舞うのが見える", () => Win.Difference(flying, Win.Grab(peeled)) > 0.05, 0);
     flying.Save(Path.Combine(output, "first-peeling.png"));
+    Check("剥がすと、それまで使っていたアプリに戻る", () => returned, 0);
     Check("Enter で剥がれ、ゴミ箱に入る", () => Saved().Any(n => n is { Text: "hellox", Peeled: true }));
     Thread.Sleep(900);
 
@@ -132,7 +134,7 @@ void First()
     Check("切ると、登録も外れる", () => StartupState() is 0 or 1);
 
     Win.Keys(Win.Alt, Win.Shift, (byte)'W');
-    Check("もう一度 Alt+Shift+W で一覧が閉じる", () => Board() is null);
+    Check("もう一度 Alt+Shift+W で一覧が閉じ、元のアプリに戻る", () => Board() is null && Win.GetForegroundWindow() == Handle());
 
     Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
     Check("Alt+Shift+Q で全部隠れる", () => Notes().Count == 0);
@@ -147,6 +149,7 @@ void First()
         && Saved().Any(n => Math.Abs(n.X - (note.Bounds.X - 300)) < 12));
 
     ReturnsToLastUsed();
+    ClosedByWindows();
     Tray();
     RightEdge();
 
@@ -164,7 +167,7 @@ void First()
     var idle = (app.TotalProcessorTime - cpu).TotalMilliseconds / 5000 * 100;
     Check($"何もしていない間は CPU を使わない（1コアの {idle:0.0}%）", () => idle < 3);
 
-    // 保存を待たずに更新が来た場合に備え、打った直後に終える
+    // 更新した後も残っているかを見るための付箋
     UseOther();
     Win.Keys(Win.Alt, Win.Shift, (byte)'S');
     Check("更新の直前に付箋を足す", () => Notes().Count == 3);
@@ -190,7 +193,7 @@ void RightEdge()
     var settings = JsonNode.Parse(File.Exists(path) ? File.ReadAllText(path) : "{}")!;
     settings["bookmarkSide"] = "Right";
     File.WriteAllText(path, settings.ToJsonString());
-    Launch();
+    NoticeByKeyboard();
     Check("突然終わっても、起動し直すと付箋がすべて戻る", () => Notes().Count == count, 30000);
     UseOther();
     Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
@@ -246,33 +249,61 @@ void ReturnsToLastUsed()
     Thread.Sleep(600);
 }
 
+// Alt+F4 で閉じた付箋は、消えたように見せず、隠した扱いにする
+void ClosedByWindows()
+{
+    UseOther();
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+    Thread.Sleep(500);
+    var count = Notes().Count;
+    Win.Keys(Win.Alt, Win.F4);
+    Check("Alt+F4 で閉じた付箋は、しおりになって残る", () => Notes().Count == count - 1 && Shelf() is not null && Saved().Count(n => n is { Hidden: true, Peeled: false }) == 1);
+    Check("閉じた後は、元のアプリに戻る", () => Win.GetForegroundWindow() == Handle());
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+    Check("しおりになった付箋を、また出せる", () => Notes().Count == count && Shelf() is null);
+    Thread.Sleep(500);
+}
+
+// ほかのアプリに Alt+Shift+S を取られた状態で起動すると出るお知らせに、キーボードだけで答える
+void NoticeByKeyboard()
+{
+    form.Invoke(() => Win.RegisterHotKey(form.Handle, 1, 5, 'S'));
+    try
+    {
+        Launch();
+        Check("使えないキーがあると、お知らせが出る", () => Win.Windows("WaftLeaf お知らせ").Count == 1, 30000);
+        UseOther();
+        Shot("notice");
+        Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+        Check("Alt+Shift+Z でお知らせへ移れる", () => Win.Windows("WaftLeaf お知らせ").Any(w => w.Handle == Win.GetForegroundWindow()));
+        Thread.Sleep(300);
+        Shot("notice-active");
+        Win.Keys(Win.Esc);
+        Check("Esc でお知らせが閉じ、元のアプリに戻る", () => Win.Windows("WaftLeaf お知らせ").Count == 0 && Win.GetForegroundWindow() == Handle());
+    }
+    finally { form.Invoke(() => Win.UnregisterHotKey(form.Handle, 1)); }
+}
+
 void Tray()
 {
     try
     {
-        var icon = TrayIcon();
-        if (icon is null)
-        {
-            // 新しいアイコンは「隠れているインジケーター」の中に入る
-            var bar = AutomationElement.RootElement.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, "Shell_TrayWnd"));
-            var chevron = bar?.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button)).Cast<AutomationElement>()
-                .FirstOrDefault(b => b.Current.Name.Contains("hidden", StringComparison.OrdinalIgnoreCase) || b.Current.Name.Contains("隠れ"));
-            if (chevron is not null) { var c = chevron.Current.BoundingRectangle; Win.Click((int)(c.X + c.Width / 2), (int)(c.Y + c.Height / 2)); Thread.Sleep(1200); }
-            icon = TrayIcon();
-        }
+        var icon = ShownTrayIcon();
         Check("トレイにアイコンがある", () => icon is not null);
         if (icon is null) { Shot("tray-missing"); return; }
-        var r = icon.Current.BoundingRectangle;
-        var (x, y) = ((int)(r.X + r.Width / 2), (int)(r.Y + r.Height / 2));
-        Win.Click(x, y, right: true);
+        ClickOn(icon, right: true);
         Thread.Sleep(900);
         Shot("tray-menu");
+        var menu = MenuTexts();
+        Console.WriteLine($"    メニューの中身: {string.Join(" / ", menu)}");
+        Check("右クリックすると、終了を含むメニューが出る", () => menu.Any(m => m.Contains("終了")), 0);
         Win.Keys(Win.Esc);
         Thread.Sleep(500);
         Shot("tray-menu-closed");
         var count = Notes().Count;
-        if (TrayIcon() is null) { Console.WriteLine("    （左クリックは、アイコンの置き場所が閉じたため確かめていません）"); return; }
-        Win.Click(x, y);
+        // アイコンの置き場所は、メニューを閉じると一緒に閉じることがある
+        if (ShownTrayIcon() is not { } again) { Check("トレイのアイコンをもう一度押せる", () => false, 0); return; }
+        ClickOn(again);
         Check("トレイを左クリックすると新しい付箋が出る", () => Notes().Count == count + 1);
         Win.Keys(Win.Ctrl, (byte)'D');
         Thread.Sleep(300);
@@ -280,6 +311,34 @@ void Tray()
         Check("片付ける", () => Notes().Count == count);
     }
     catch (ElementNotAvailableException e) { Console.WriteLine($"    （トレイの確認を途中でやめました: {e.Message}）"); }
+}
+
+AutomationElement? ShownTrayIcon()
+{
+    if (TrayIcon() is { } shown) return shown;
+    // 新しいアイコンは「隠れているインジケーター」の中に入る
+    var bar = AutomationElement.RootElement.FindFirst(TreeScope.Children, new PropertyCondition(AutomationElement.ClassNameProperty, "Shell_TrayWnd"));
+    var chevron = bar?.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button)).Cast<AutomationElement>()
+        .FirstOrDefault(b => b.Current.Name.Contains("hidden", StringComparison.OrdinalIgnoreCase) || b.Current.Name.Contains("隠れ"));
+    if (chevron is null) return null;
+    ClickOn(chevron);
+    Thread.Sleep(1200);
+    return TrayIcon();
+}
+
+static void ClickOn(AutomationElement e, bool right = false)
+{
+    var r = e.Current.BoundingRectangle;
+    Win.Click((int)(r.X + r.Width / 2), (int)(r.Y + r.Height / 2), right);
+}
+
+static List<string> MenuTexts()
+{
+    var id = Process.GetProcessesByName("WaftLeaf")[0].Id;
+    return [.. AutomationElement.RootElement.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ProcessIdProperty, id)).Cast<AutomationElement>()
+        .Where(w => !w.Current.Name.StartsWith("WaftLeaf"))
+        .SelectMany(w => w.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>())
+        .Select(e => e.Current.Name).Where(n => n.Length > 0).Distinct()];
 }
 
 AutomationElement? TrayIcon() => new[] { "Shell_TrayWnd", "TopLevelWindowForOverflowXamlIsland", "NotifyIconOverflowWindow" }

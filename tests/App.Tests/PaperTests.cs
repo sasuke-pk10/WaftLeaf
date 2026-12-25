@@ -40,6 +40,34 @@ public class PaperTests
     }
 
     [AvaloniaFact]
+    public void 動いている紙と影は_用意した範囲からはみ出さない()
+    {
+        const int margin = 700;
+        foreach (var (w, h) in new[] { (180, 120), (260, 210), (700, 520) })
+        {
+            var sheet = new Border { Width = w, Height = h, Background = Brushes.White };
+            var window = new Window { Width = w + 20, Height = h + 20, Content = sheet };
+            window.Show();
+            TestDesk.Settle();
+            using var sprite = PaperSprite.Capture(sheet, 1, default, Colors.White);
+            window.Close();
+            foreach (var (kind, travel) in new (MotionKind, Avalonia.Vector)[] { (MotionKind.Paste, default), (MotionKind.Peel, default), (MotionKind.Hide, default), (MotionKind.Call, default), (MotionKind.Hide, new(-400, 150)) })
+            {
+                var area = Motion.Extent(kind, new(w, h), travel);
+                using var drawn = new SKBitmap(w + margin * 2, h + margin * 2);
+                using var canvas = new SKCanvas(drawn);
+                canvas.Translate(margin, margin);
+                for (var i = 0; i <= 17; i++) sprite.Draw(canvas, Motion.At(kind, i / 17.0, w, h, travel));
+                canvas.Flush();
+                for (var y = 0; y < drawn.Height; y += 3)
+                    for (var x = 0; x < drawn.Width; x += 3)
+                        if (drawn.GetPixel(x, y).Alpha > 3 && !area.Contains(new Avalonia.Point(x - margin, y - margin)))
+                            Assert.Fail($"{kind} {w}x{h}: ({x - margin}, {y - margin}) が {area} の外");
+            }
+        }
+    }
+
+    [AvaloniaFact]
     public void 付箋の見た目を画像に残す()
     {
         foreach (var dark in new[] { false, true })

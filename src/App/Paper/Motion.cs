@@ -35,6 +35,24 @@ public static class Motion
         _ => Call(t),
     };
 
+    /// <summary>動いている間に、紙と影が占める範囲。付箋の左上を原点とする（表示倍率をかける前）。</summary>
+    public static Rect Extent(MotionKind kind, Size size, Vector travel = default)
+    {
+        const int steps = 24;
+        var area = new Rect(size);
+        for (var i = 0; i <= steps; i++)
+        {
+            var pose = At(kind, (double)i / steps, size.Width, size.Height, travel);
+            var paper = CurlPainter.Bounds(new((float)size.Width, (float)size.Height), pose.Curl);
+            var center = new Vector(size.Width / 2, size.Height / 2);
+            var turn = Matrix.CreateTranslation(-center) * Matrix.CreateScale(pose.Scale, pose.Scale) * Matrix.CreateRotation(pose.Degrees * Math.PI / 180)
+                * Matrix.CreateTranslation(center + new Vector(pose.X, pose.Y));
+            // 影は高く浮くほど遠くへ広がる。コマの間に動く分も足す
+            area = area.Union(new Rect(paper.Left, paper.Top, paper.Width, paper.Height).TransformToAABB(turn).Inflate(40 + 2.3 * pose.Height));
+        }
+        return area;
+    }
+
     static Pose Paste(double t)
     {
         var e = OutCubic(t);

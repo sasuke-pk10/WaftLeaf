@@ -22,7 +22,6 @@ public static class CurlPainter
         uniform float radius;
         uniform float4 corners; // 左上・右上・右下・左下
         uniform float3 back;
-        uniform float opacity;
 
         const float PI = 3.14159265;
 
@@ -75,14 +74,14 @@ public static class CurlPainter
             }
             // 折り目の輪郭を1pxでなめらかにする
             if (lifted > 0.0) color *= clamp(radius - t + 0.5, 0.0, 1.0);
-            return color * opacity;
+            return color;
         }
         """;
 
     static readonly SKRuntimeEffect Effect = SKRuntimeEffect.CreateShader(Source, out var error) ?? throw new InvalidOperationException(error);
 
     /// <summary><paramref name="front"/> の左上を原点として描く。めくれた紙は原点の外へはみ出すことがある。</summary>
-    public static void Draw(SKCanvas canvas, SKImage front, SKSize size, Curl curl, SKColor back, Corners corners, float opacity = 1)
+    public static void Draw(SKCanvas canvas, SKImage front, SKSize size, Curl curl, SKColor back, Corners corners)
     {
         var angle = curl.AngleDegrees * MathF.PI / 180;
         var dir = new SKPoint(MathF.Cos(angle), MathF.Sin(angle));
@@ -100,7 +99,6 @@ public static class CurlPainter
             ["radius"] = radius,
             ["corners"] = new[] { corners.TopLeft, corners.TopRight, corners.BottomRight, corners.BottomLeft },
             ["back"] = new[] { back.Red / 255f, back.Green / 255f, back.Blue / 255f },
-            ["opacity"] = opacity,
         };
         using var shader = Effect.ToShader(uniforms, new SKRuntimeEffectChildren(Effect) { ["front"] = image });
         using var paint = new SKPaint { Shader = shader };

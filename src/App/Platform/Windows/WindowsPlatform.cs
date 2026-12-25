@@ -1,4 +1,5 @@
 #if WINDOWS
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Windows.ApplicationModel;
@@ -21,7 +22,7 @@ sealed class WindowsPlatform : IPlatform
         // トレイのメニューは Avalonia の内部のウィンドウで、Esc では閉じない
         InputElement.KeyDownEvent.AddClassHandler<Window>((w, e) => { if (e.Key == Key.Escape && w.GetType().Name == "TrayPopupRoot") w.Close(); });
         _messages = Native.CreateMessageWindow("WaftLeaf.Messages", _proc);
-        Updates = new StoreUpdates(() => DialogOwner is { } owner ? Handle(owner) : 0);
+        Updates = new StoreUpdates(() => DialogOwner is { } owner ? Handle(owner) : _messages);
     }
 
     public Window? DialogOwner { get; set; }
@@ -29,6 +30,7 @@ sealed class WindowsPlatform : IPlatform
     public IUpdateSource Updates { get; }
     public bool ReduceMotion => !Native.AnimationsEnabled;
     public bool IsQuiet => Native.IsPresenting;
+    public PixelPoint? WorkingAt => Native.WorkingAt() is var (x, y) ? new(x, y) : null;
     public bool LaunchedAtLogin { get; } = ReadLaunchedAtLogin();
 
     static bool ReadLaunchedAtLogin()

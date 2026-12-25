@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Styling;
 
 namespace WaftLeaf.App.Notes;
@@ -11,15 +12,34 @@ public partial class NoticeWindow : Window
 {
     const double Gap = 6;
 
-    public NoticeWindow(Notice notice, bool dark)
+    /// <param name="key">お知らせへ移るキー。</param>
+    /// <param name="goBack">キーボードで答えた後に、使っていたアプリへ戻る。</param>
+    public NoticeWindow(Notice notice, bool dark, string key, Action goBack)
     {
         InitializeComponent();
         RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         (Heading.Text, Body.Text, Primary.Content, Secondary.Content) = (notice.Heading, notice.Body, notice.PrimaryText, notice.SecondaryText);
-        Primary.Click += (_, _) => { Close(); notice.Primary(); };
-        Secondary.Click += (_, _) => { Close(); notice.Secondary?.Invoke(); };
+        Key.Text = $"{key} で選ぶ";
+        Primary.Click += (_, _) => Answer(notice.Primary);
+        Secondary.Click += (_, _) => Answer(notice.Secondary);
+        Activated += (_, _) => { Key.Text = "Enter 決定   Esc " + notice.SecondaryText; Primary.Focus(NavigationMethod.Tab); };
+        Deactivated += (_, _) => Key.Text = $"{key} で選ぶ";
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != Avalonia.Input.Key.Escape) return;
+            e.Handled = true;
+            Answer(notice.Secondary);
+        };
         SizeChanged += (_, _) => Place();
         Opened += (_, _) => { Place(); Sheet.Classes.Add("arrived"); };
+
+        void Answer(Action? run)
+        {
+            var active = IsActive;
+            Close();
+            run?.Invoke();
+            if (active) goBack();
+        }
     }
 
     void Place()

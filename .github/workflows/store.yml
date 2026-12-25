@@ -11,8 +11,8 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with: { dotnet-version: "10.0.x" }
       - name: 署名のない msixbundle を作る
         shell: pwsh
@@ -35,7 +35,7 @@ jobs:
           }
           $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\makeappx.exe" | Select-Object -Last 1 -ExpandProperty FullName
           & $makeappx bundle /d dist /p "WaftLeaf-$version.msixbundle" /bv "$version.0" /o | Select-Object -Last 1
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: WaftLeaf-store
           path: "*.msixbundle"

@@ -41,6 +41,7 @@ public sealed class NoteFileTests : IDisposable
     [InlineData("{ 壊れた")]
     [InlineData("null")]
     [InlineData("{}")]
+    [InlineData("""{"version":1,"notes":[null]}""")]
     public void 壊れたファイルは退避され_前日のバックアップから復元される(string broken)
     {
         File_.Save(Book("昨日"), T0);
@@ -72,10 +73,13 @@ public sealed class NoteFileTests : IDisposable
     }
 
     [Fact]
-    public void バックアップは3日分だけ残る()
+    public void 控えは新しい3日分だけが残り_壊れたときは一番新しい控えから戻る()
     {
         for (var d = 0; d < 6; d++) File_.Save(Book($"{d}"), T0.AddDays(d));
-        Assert.Equal(3, Directory.GetFiles(_dir, "notes.backup-*.json").Length);
+        Assert.Equal(["notes.backup-20261228.json", "notes.backup-20261229.json", "notes.backup-20261230.json"],
+            Directory.GetFiles(_dir, "notes.backup-*.json").Select(Path.GetFileName).Order());
+        File.WriteAllText(Main, "x");
+        Assert.Equal(["4"], Texts(File_.Load()));
     }
 
     [Fact]

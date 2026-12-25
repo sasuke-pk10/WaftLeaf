@@ -29,12 +29,13 @@ public partial class BoardWindow : Window
     bool _refreshQueued, _askingEmpty;
     Action? _emptyAction, _emptyLink;
 
-    /// <summary>小さい画面や拡大表示でも、上下が切れない大きさで開く。</summary>
+    /// <summary>その画面の中央に、小さい画面や拡大表示でも上下が切れない大きさで開く。</summary>
     public void FitTo(ScreenArea screen)
     {
         var room = screen.Height / screen.Scale;
         MinHeight = Math.Min(MinHeight, room);
         Height = Math.Min(Height, room);
+        Position = new(screen.X + (int)((screen.Width - Width * screen.Scale) / 2), screen.Y + (int)((screen.Height - Height * screen.Scale) / 2));
     }
 
     public BoardWindow(Shell shell)
@@ -54,19 +55,20 @@ public partial class BoardWindow : Window
         SettingsTab.IsCheckedChanged += (_, _) => { if (SettingsTab.IsChecked == true) Tab = BoardTab.Settings; };
         TitleBar.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e); };
         MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
-        CloseButton.Click += (_, _) => Close();
+        CloseButton.Click += (_, _) => { Close(); _desk.Platform.ReturnFocus(); };
         Search.TextChanged += (_, _) => { Refresh(); _notes.SelectFirst(); };
         Search.GotFocus += (_, _) => SearchField.Bind(Border.BorderBrushProperty, this.GetResourceObservable("LeafText"));
         Search.LostFocus += (_, _) => SearchField.BorderBrush = Brushes.Transparent;
         ClearSearch.Click += (_, _) => ClearAndFocus();
         NewButton.Click += (_, _) => _desk.NewNote();
         SortButton.Click += (_, _) => { _order = (Order)(((int)_order + 1) % 3); Refresh(); };
-        EmptyTrashButton.Click += (_, _) => EmptyTrash();
-        EmptyTrashCancel.Click += (_, _) => { _askingEmpty = false; Refresh(); };
+        EmptyTrashButton.Click += (_, _) => AskEmpty(true);
+        EmptyTrashConfirm.Click += (_, _) => { _desk.EmptyTrash(); AskEmpty(false); };
+        EmptyTrashCancel.Click += (_, _) => AskEmpty(false);
         EmptyAction.Click += (_, _) => _emptyAction?.Invoke();
         EmptyLink.Click += (_, _) => _emptyLink?.Invoke();
 
-        _notes.Opened += n => _desk.Reveal(n.Id);
+        _notes.Opened += n => _desk.Reveal(n.Id, this);
         _notes.Toggled += n => { if (n.IsHidden) _desk.Show(n.Id); else _desk.Hide(n.Id); };
         _notes.Removed += (n, view) => { Fling(view, MotionKind.Peel); _desk.Peel(n.Id); };
         _trash.Opened += n => _desk.Restore(n.Id);
@@ -152,11 +154,11 @@ public partial class BoardWindow : Window
             Order.Color => found.OrderBy(n => Papers.All.TakeWhile(p => p != Papers.Get(n.Paper)).Count()),
             _ => found,
         };
-        _notes.Show([.. found], (m, n) => m.Update(n, Papers.Get(n.Paper).Tone(_desk.IsDark), NoteText.When(n.UpdatedAt, now), _desk.Writing == n.Id, 1));
+        _notes.Show([.. found], (m, n) => m.Update(n, Papers.Get(n.Paper).Tone(_desk.IsDark), NoteText.When(n.UpdatedAt, now), _desk.Writing == n.Id, 1, false));
         _trash.Show(trash, (m, n) =>
         {
             var left = keep - (now - n.PeeledAt!.Value);
-            m.Update(n, Papers.Get(n.Paper).Tone(_desk.IsDark), NoteText.Remaining(left), false, left / keep);
+            m.Update(n, Papers.Get(n.Paper).Tone(_desk.IsDark), NoteText.Remaining(left), false, left / keep, left < TimeSpan.FromHours(1));
         });
 
         NotesTab.Content = TabLabel("付箋", all.Count);
@@ -169,9 +171,8 @@ public partial class BoardWindow : Window
         var hidden = all.Count(n => n.IsHidden);
         Summary.Text = query.Length > 0 ? $"{all.Count}枚のうち {_notes.Count}枚が見つかりました" : $"{all.Count}枚 · 表示中 {all.Count - hidden} · 非表示 {hidden}";
         TrashSummary.Text = _askingEmpty ? $"{trash.Count}枚を完全に消します。元に戻せません" : $"剥がした付箋は{_desk.RetentionText}ここに残ります";
-        EmptyTrashButton.IsVisible = trash.Count > 0;
-        EmptyTrashButton.Content = _askingEmpty ? "すべて消す" : "ゴミ箱を空にする";
-        EmptyTrashCancel.IsVisible = _askingEmpty;
+        EmptyTrashButton.IsVisible = trash.Count > 0 && !_askingEmpty;
+        EmptyTrashConfirm.IsVisible = EmptyTrashCancel.IsVisible = _askingEmpty;
         _settings.Refresh();
         // 選んでいた紙が最後の1枚だったときに、キーを受ける相手がいなくならないようにする
         if (hadFocus && _tab != BoardTab.Settings && Cards.Count == 0) Dispatcher.UIThread.Post(FocusPage);
@@ -220,7 +221,7 @@ public partial class BoardWindow : Window
     void ShowKeys()
     {
         Keys.Inlines = [];
-        if (_tab == BoardTab.Settings) { Keys.Inlines.Add(new Run($"WaftLeaf {SettingsPage.Version}")); return; }
+        if (_tab == BoardTab.Settings) { Keys.Inlines.Add(new Run($"WaftLeaf {SettingsPage.Version}   © 2026 sasuke-pk10")); return; }
         (string, string)[] keys = Cards.Count == 0 ? [("Esc", "閉じる")]
             : _tab == BoardTab.Notes ? [("↑↓←→", "選ぶ"), ("Enter", "開く"), ("Space", "隠す・出す"), ("Del", "剥がす")]
             : [("↑↓", "選ぶ"), ("Enter", "元に戻す"), ("Del", "完全に消す")];
@@ -231,12 +232,11 @@ public partial class BoardWindow : Window
         }
     }
 
-    void EmptyTrash()
+    void AskEmpty(bool asking)
     {
-        if (_askingEmpty) _desk.EmptyTrash();
-        _askingEmpty = !_askingEmpty;
+        _askingEmpty = asking;
         Refresh();
-        if (_askingEmpty) EmptyTrashButton.Focus();
+        if (asking) EmptyTrashCancel.Focus();
         else FocusPage();
     }
 
@@ -255,15 +255,17 @@ public partial class BoardWindow : Window
 
     void OnKey(object? sender, KeyEventArgs e)
     {
+        // 新しいショートカットを押してもらっている間は、どのキーも横取りしない
+        if (_settings.IsListening) return;
         var ctrl = e.KeyModifiers == KeyModifiers.Control;
         if (e.Key == Key.F && ctrl) { Tab = BoardTab.Notes; Search.Focus(); Search.SelectAll(); }
         else if (e.Key == Key.Tab && e.KeyModifiers.HasFlag(KeyModifiers.Control)) Tab = (BoardTab)(((int)_tab + (e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 2 : 1)) % 3);
         else if (e.Key is Key.D1 or Key.D2 or Key.D3 && ctrl) Tab = (BoardTab)(e.Key - Key.D1);
         else if (Search.IsFocused && e.Key is Key.Down && _notes.Count > 0) _notes.FocusSelected();
-        else if (Search.IsFocused && e.Key is Key.Enter && _notes.Selected is { } n && Search.Text?.Length > 0) _desk.Reveal(n.Id);
-        else if (e.Key == Key.Escape && !Cards.IsAsking && !_settings.IsListening)
+        else if (Search.IsFocused && e.Key is Key.Enter && _notes.Selected is { } n && Search.Text?.Length > 0) _desk.Reveal(n.Id, this);
+        else if (e.Key == Key.Escape && !Cards.IsAsking)
         {
-            if (_askingEmpty) { _askingEmpty = false; Refresh(); FocusPage(); }
+            if (_askingEmpty) AskEmpty(false);
             else if (_tab == BoardTab.Notes && Search.Text?.Length > 0) ClearAndFocus();
             else { Close(); _desk.Platform.ReturnFocus(); }
         }

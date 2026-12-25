@@ -39,6 +39,7 @@ public sealed class HotkeyBox : UserControl
         HotkeyAction.LastNote => "最後の付箋へ",
         HotkeyAction.NextNote => "次の付箋へ",
         HotkeyAction.Hide => "この付箋を隠す",
+        HotkeyAction.NextPaper => "紙を次の色に",
         _ => "この付箋を剥がす",
     };
 
@@ -83,7 +84,7 @@ public sealed class HotkeyBox : UserControl
         _button.Content = key.ToString();
         _button.Classes.Set("failed", failed);
         _note.Text = _why ?? (failed ? "ほかのアプリが使っているため、いまは効きません。押して別のキーに変えてください"
-            : _action.IsGlobal() && key.IsLiltSpaceDefault ? "LiltSpace が使っています" : "");
+            : _action.IsGlobal() && key.IsLiltSpaceDefault ? "LiltSpace の初期のキーと同じです" : "");
         _note.IsVisible = _note.Text.Length > 0;
     }
 }

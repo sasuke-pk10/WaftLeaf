@@ -75,6 +75,8 @@ sealed class Tray : IDisposable
     public void Dispose()
     {
         _shell.Desk.Book.Changed -= Refresh;
+        _shell.HotkeysChanged -= Refresh;
+        _shell.Updates.Changed -= Refresh;
         _icon.Dispose();
     }
 }

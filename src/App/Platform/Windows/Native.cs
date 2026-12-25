@@ -57,6 +57,28 @@ static partial class Native
         SetWindowPos(hwnd, -1, 0, 0, 0, 0, noSize | noMove | noActivate);
     }
 
+    [StructLayout(LayoutKind.Sequential)] struct RECT { public int Left, Top, Right, Bottom; }
+    [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] static extern bool GetWindowRect(nint hwnd, out RECT rect);
+    [DllImport("user32.dll")] static extern bool GetCursorPos(out POINT at);
+
+    static string ClassOf(nint hwnd)
+    {
+        var name = new char[64];
+        return new(name, 0, GetClassNameW(hwnd, name, name.Length));
+    }
+
+    static bool IsTaskbar(string name) => name is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "TopLevelWindowForOverflowXamlIsland" or "NotifyIconOverflowWindow";
+
+    /// <summary>使っているウィンドウの中央。デスクトップはすべての画面にまたがり、タスクバーは作業の場所ではないので、そのときはカーソルの位置。</summary>
+    public static (int X, int Y)? WorkingAt()
+    {
+        var front = GetForegroundWindow();
+        if (front != 0 && !IsIconic(front) && ClassOf(front) is var name && !IsTaskbar(name) && name is not ("Progman" or "WorkerW") && GetWindowRect(front, out var r))
+            return ((r.Left + r.Right) / 2, (r.Top + r.Bottom) / 2);
+        return GetCursorPos(out var at) ? (at.X, at.Y) : null;
+    }
+
     /// <summary>付箋かタスクバー（トレイから操作したとき）が前面にあり、使う人の手元に入力先がない状態か。</summary>
     public static bool IsOursOrTaskbarInFront()
     {
@@ -64,8 +86,7 @@ static partial class Native
         if (front == 0) return true;
         GetWindowThreadProcessId(front, out var pid);
         if (pid == (uint)Environment.ProcessId) return true;
-        var name = new char[64];
-        return new string(name, 0, GetClassNameW(front, name, name.Length)) is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "TopLevelWindowForOverflowXamlIsland" or "NotifyIconOverflowWindow";
+        return IsTaskbar(ClassOf(front));
     }
 
     /// <summary>

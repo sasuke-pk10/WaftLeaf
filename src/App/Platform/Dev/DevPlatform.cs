@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using WaftLeaf.Core;
 
@@ -18,6 +19,7 @@ sealed class DevPlatform : IPlatform
     public IUpdateSource Updates { get; } = new NoStore();
     public bool ReduceMotion => false;
     public bool IsQuiet => false;
+    public PixelPoint? WorkingAt => null;
     public bool LaunchedAtLogin => false;
     public Window? DialogOwner { get; set; }
     public bool TaskbarIsLight => true;

@@ -8,9 +8,10 @@ WaftLeaf は、付箋の内容、使い方の記録、個人情報を、作者�
 
 **この PC に保存するもの**（アプリ専用の保存領域の中だけ。アンインストールすると消えます）
 
-- 付箋の文字、色、場所、作った日時と、その控え（3日分）
+- 付箋の文字、色、場所、作った日時と、その控え（使った日ごとに1つ、新しい3つまで）。ゴミ箱から完全に消した付箋も、控えが入れ替わるまでは控えに残ります
+- 保存ファイルが壊れたときは、直せる可能性を残すための、壊れたファイルの写し
 - 設定（ショートカット、紙の明るさ、ゴミ箱に残す時間など）
-- 不具合を調べるための記録（起きたエラーの種類と時刻。付箋の内容は書きません）
+- 不具合を調べるための記録（起きたエラーの種類・説明・時刻。説明にはファイルの場所が入ることがあります。付箋の内容は書きません）
 
 「付箋を書き出す」を使ったときは、自分で選んだ場所にファイルを作ります。
 
@@ -26,9 +27,10 @@ WaftLeaf never sends your notes, usage data, or personal information to the auth
 
 **Stored on your PC** (only in the app's own storage, removed when you uninstall)
 
-- Note text, color, position, timestamps, and three daily backups
+- Note text, color, position, timestamps, and backups (one per day of use, the latest three). A note you delete permanently stays in these backups until they are replaced
+- A copy of the save file if it is ever found damaged, so that it might be repaired
 - Settings such as shortcuts, paper brightness, and trash retention
-- A diagnostic log with error types and times. Note contents are never written to it
+- A diagnostic log with error types, descriptions, and times. Descriptions may include file locations. Note contents are never written to it
 
 "Export notes" writes a file only to the location you choose.
 

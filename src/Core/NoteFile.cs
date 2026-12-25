@@ -4,8 +4,7 @@ namespace WaftLeaf.Core;
 
 public enum LoadStatus { New, Ok, Recovered, Unreadable, TooNew }
 
-/// <param name="BrokenCopy">壊れていたファイルの退避先。</param>
-public sealed record LoadResult(LoadStatus Status, NoteBook Book, string? BrokenCopy = null);
+public sealed record LoadResult(LoadStatus Status, NoteBook Book);
 
 /// <summary>
 /// 付箋を1つの JSON に保存する。置換による保存は書き込み途中の破損しか防げないため、
@@ -32,15 +31,10 @@ public sealed class NoteFile(string directory)
             return new(LoadStatus.TooNew, new());
         }
 
-        string? broken = null;
-        if (File.Exists(_path))
-        {
-            broken = Path.Combine(directory, $"notes.broken-{Guid.NewGuid():N}.json");
-            File.Copy(_path, broken);
-        }
+        if (File.Exists(_path)) File.Copy(_path, Path.Combine(directory, $"notes.broken-{Guid.NewGuid():N}.json"));
         foreach (var backup in backups)
-            if (TryRead(backup, out var old, out _)) return new(LoadStatus.Recovered, new(old!.Notes), broken);
-        return new(LoadStatus.Unreadable, new(), broken);
+            if (TryRead(backup, out var old, out _)) return new(LoadStatus.Recovered, new(old!.Notes));
+        return new(LoadStatus.Unreadable, new());
     }
 
     public void Save(NoteBook book, DateTimeOffset now)
@@ -69,6 +63,6 @@ public sealed class NoteFile(string directory)
         try { doc = JsonSerializer.Deserialize<Document>(File.ReadAllBytes(path), Json.Options); }
         catch (JsonException) { return false; }
         tooNew = doc?.Version > Version;
-        return doc is { Version: Version, Notes: not null };
+        return doc is { Version: Version, Notes: not null } && !doc.Notes.Contains(null!);
     }
 }

@@ -7,6 +7,8 @@ using System.Text;
 static class Win
 {
     [DllImport("user32.dll")] public static extern nint GetForegroundWindow();
+    [DllImport("user32.dll")] public static extern bool RegisterHotKey(nint h, int id, uint mods, uint vk);
+    [DllImport("user32.dll")] public static extern bool UnregisterHotKey(nint h, int id);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
     [DllImport("user32.dll")] static extern void mouse_event(uint f, int x, int y, int d, nint e);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint f, nint e);
@@ -73,7 +75,7 @@ static class Win
         mouse_event(4, 0, 0, 0, 0);
     }
 
-    public const byte Ctrl = 0x11, Shift = 0x10, Alt = 0x12, Enter = 0x0D, Esc = 0x1B, Tab = 0x09, Delete = 0x2E;
+    public const byte Ctrl = 0x11, Shift = 0x10, Alt = 0x12, Enter = 0x0D, Esc = 0x1B, Tab = 0x09, F4 = 0x73;
 
     public static void Keys(params byte[] keys)
     {

@@ -25,7 +25,17 @@ public class PlacementTests
     public void 倍率の高い画面では_実際に占める大きさで収める()
     {
         var p = Placement.KeepReachable(new NotePlace(1920 + 3840 + 500, 5000, 240, 200), [Right4K]);
-        Assert.Equal((1920 + 3840 - 480, 2080 - 400), (p.X, p.Y));
+        Assert.Equal((1920 + 3840 - 480 - 24, 2080 - 400 - 16), (p.X, p.Y));
+    }
+
+    [Fact]
+    public void 画面の隅にぴったり付けた紙は_上や左に別の画面があっても動かさない()
+    {
+        ScreenArea above = new(0, -1080, 1920, 1080, 1), beside = new(-1920, 0, 1920, 1040, 1);
+        var corner = new NotePlace(-12, -8, 240, 200);
+        Assert.Equal(corner, Placement.KeepReachable(corner, [Left]));
+        Assert.Equal(corner, Placement.KeepReachable(corner, [Left, above, beside]));
+        Assert.Equal(0, Placement.ScreenOf(corner, [Left, above, beside]));
     }
 
     [Fact]

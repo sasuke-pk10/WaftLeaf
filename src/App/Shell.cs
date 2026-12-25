@@ -9,8 +9,6 @@ namespace WaftLeaf.App;
 /// <summary>机のまわり。どこでも効くキー、一覧、更新、お知らせをつなぐ。</summary>
 public sealed class Shell : IDisposable
 {
-    const string Welcome = "ようこそ\n思いついたことをここへ。\n書いたものは自動で残ります。";
-
     readonly DispatcherTimer _clock;
     BoardWindow? _board;
     NoticeWindow? _notice;
@@ -20,7 +18,8 @@ public sealed class Shell : IDisposable
         Desk = desk;
         Updates = new(desk.Platform.Updates, desk.Time, desk.SaveNow);
         Updates.Changed += TellUpdate;
-        desk.SaveFailed += () => Tell(new("付箋を保存できませんでした", "ディスクの空き容量を確かめてください。書いた内容は、開いている間は残っています。", "もう一度保存", desk.SaveNow));
+        desk.SaveFailed += () => Tell(new("付箋を保存できませんでした", "ディスクの空き容量を確かめてください。書いた内容は、開いている間は残っています。", "もう一度保存", desk.RetrySave));
+        desk.SettingsNotSaved += () => Tell(new("設定を保存できませんでした", "ディスクの空き容量を確かめてください。いまの設定は、WaftLeaf を閉じるまで使えます。", "もう一度保存", desk.SaveSettings));
         _clock = new(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => Tick());
     }
 
@@ -43,7 +42,7 @@ public sealed class Shell : IDisposable
         {
             Desk.NewNote();
             var keys = Desk.Settings.Hotkeys;
-            Desk.OpenNotes.First().Write($"{Welcome}\n\n{keys[HotkeyAction.NewNote]}  新しい付箋\n{keys[HotkeyAction.Board]}  一覧");
+            Desk.OpenNotes.First().Write($"ようこそ。書けば自動で残ります。\n{keys[HotkeyAction.NewNote]}  新しい付箋\n{keys[HotkeyAction.Board]}  一覧\n\nいつも使うなら、一覧の「設定」で自動起動を入れてください。");
         }
         else if (!background && Desk.OpenNotes.Count == 0) ShowBoard();
         TellStartTroubles();
@@ -68,6 +67,8 @@ public sealed class Shell : IDisposable
             case HotkeyAction.NewNote: Desk.NewNote(); break;
             case HotkeyAction.Board: ToggleBoard(); break;
             case HotkeyAction.ToggleAll: Desk.ToggleAll(); break;
+            // お知らせはフォーカスを奪わずに出るので、キーボードだけで答える道をここに用意する
+            case HotkeyAction.LastNote when _notice is { IsActive: false } notice: Desk.Platform.TakeFocus(notice); break;
             case HotkeyAction.LastNote: Desk.FocusLast(); break;
         }
     }
@@ -125,12 +126,14 @@ public sealed class Shell : IDisposable
 
     void TellUpdate()
     {
-        if (!Updates.ShouldNotify || Desk.Platform.IsQuiet || _notice is not null || _board is { IsActive: true, Tab: BoardTab.Settings }) return;
+        if (!Desk.Settings.CheckUpdates || !Updates.ShouldNotify || Desk.Platform.IsQuiet || _notice is not null || _board is { IsActive: true, Tab: BoardTab.Settings }) return;
         Tell(new("新しい WaftLeaf が届きました", "書き留めた付箋はそのまま残ります。更新すると、いったん閉じてすぐに開き直します。", "更新して再起動", Install, "あとで", Updates.Later));
     }
 
     public void Install()
     {
+        // 進み具合と失敗を見せる場所であり、Store の確認画面の持ち主にもなる
+        ShowBoard(BoardTab.Settings);
         Desk.Platform.DialogOwner = _board;
         _ = Updates.InstallAsync();
     }
@@ -138,10 +141,13 @@ public sealed class Shell : IDisposable
     void Tell(Notice notice)
     {
         _notice?.Close();
-        var window = _notice = new(notice, Desk.IsDark);
+        var window = _notice = new(notice, Desk.IsDark, Desk.Settings.Hotkeys[HotkeyAction.LastNote].ToString(), GoBack);
         window.Closed += (_, _) => { if (_notice == window) _notice = null; };
-        Desk.Platform.MakeNote(window);
+        Desk.Platform.MakeNote(window, takesFocus: false);
         window.Show();
+
+        // 答えた結果として一覧を開いたなら、そのまま一覧を使う。開いた一覧が手前に来るのを待ってから決める
+        void GoBack() => Dispatcher.UIThread.Post(() => { if (_board is not { IsActive: true }) Desk.Platform.ReturnFocus(); }, DispatcherPriority.Background);
     }
 
     public void Dispose()
