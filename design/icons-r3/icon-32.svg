@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="WaftLeaf App Icon 32px">
+  <defs>
+    <linearGradient id="wl32-base" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#367452"/>
+      <stop offset="100%" stop-color="#285C40"/>
+    </linearGradient>
+    <linearGradient id="wl32-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#589A75"/>
+      <stop offset="100%" stop-color="#448762"/>
+    </linearGradient>
+    <linearGradient id="wl32-under" x1="20%" y1="10%" x2="80%" y2="90%">
+      <stop offset="0%" stop-color="#D2AC45"/>
+      <stop offset="100%" stop-color="#C19935"/>
+    </linearGradient>
+    <linearGradient id="wl32-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F5DC80"/>
+      <stop offset="100%" stop-color="#E6C55B"/>
+    </linearGradient>
+    <clipPath id="wl32-pad-clip">
+      <path d="M6.22 23.41 L7.35 15.36 C7.97 10.99 12.01 7.94 16.39 8.55 L26.56 9.99 C27.51 10.12 28.17 10.99 28.03 11.94 L27.25 17.55 C26.44 23.29 21.31 27.15 15.57 26.35 L7.59 25.22 C6.71 25.10 6.10 24.29 6.22 23.41 Z"/>
+    </clipPath>
+    <filter id="wl32-shadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="0.85"/>
+    </filter>
+  </defs>
+
+  <!-- Grounded diagonal pad (consistent extrusion, single thickness tone at 32px) -->
+  <path d="M27.95 11.12 L28.67 13.12 C28.76 13.39 28.79 13.66 28.75 13.94 L27.97 19.55 C27.16 25.29 22.03 29.15 16.29 28.35 L8.31 27.22 C7.72 27.14 7.22 26.73 7.02 26.17 L6.30 24.17 L16 16 Z"
+        fill="url(#wl32-base)"/>
+  <path d="M6.22 23.41 L7.35 15.36 C7.97 10.99 12.01 7.94 16.39 8.55 L26.56 9.99 C27.51 10.12 28.17 10.99 28.03 11.94 L27.25 17.55 C26.44 23.29 21.31 27.15 15.57 26.35 L7.59 25.22 C6.71 25.10 6.10 24.29 6.22 23.41 Z"
+        fill="url(#wl32-pad)"/>
+
+  <!-- Widening cast shadow -->
+  <g clip-path="url(#wl32-pad-clip)">
+    <path d="M6.5 25.2 L6.0 11.4 L20.6 3.2 L22.8 5.7 C22.2 9.7 21.0 13.7 19.3 17.9 C17.4 22.3 14.6 24.5 8.4 25.8 Z"
+          fill="#143523" opacity="0.30" filter="url(#wl32-shadow)"/>
+  </g>
+
+  <!-- Subtle matte underside curl at upper-right free end -->
+  <path d="M14.7 3.5 L16.40 2.97 L19.13 2.76 C19.90 2.70 20.31 3.10 20.23 3.90 C19.80 8.21 18.34 12.88 16.80 16.93 L15.0 15.3 Z"
+        fill="url(#wl32-under)"/>
+
+  <!-- Wind-arched peeling top leaf-sheet -->
+  <path d="M6.30 24.17 C4.59 19.40 3.70 16.67 3.70 13.47 C3.70 6.40 8.82 3.54 16.40 2.97 C18.27 2.83 19.10 4.40 18.93 6.53 C18.67 9.86 18.03 13.69 16.80 16.93 C15.05 21.55 12.87 23.71 7.47 25.17 C6.87 25.33 6.51 24.77 6.30 24.17 Z"
+        fill="url(#wl32-top)"/>
+</svg>

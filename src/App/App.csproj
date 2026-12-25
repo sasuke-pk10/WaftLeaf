@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets/**" />
+    <Content Include="../../THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Skia" Version="12.2.2" />

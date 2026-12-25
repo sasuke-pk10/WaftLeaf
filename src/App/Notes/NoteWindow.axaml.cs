@@ -41,8 +41,10 @@ public partial class NoteWindow : Window
         ApplyPaper();
         ApplyHotkeys();
 
-        Editor.TextChanged += (_, _) =>
+        // TextChanged は一拍遅れて届く。その間に閉じても文字を失わないよう、変わった瞬間に受け取る
+        Editor.PropertyChanged += (_, e) =>
         {
+            if (e.Property != TextBox.TextProperty) return;
             ApplyWord();
             if (_ready) _desk.SetText(_id, Editor.Text ?? "");
         };

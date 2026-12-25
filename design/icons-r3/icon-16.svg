@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="WaftLeaf App Icon 16px">
+  <defs>
+    <linearGradient id="wl16-pad" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#589A75"/>
+      <stop offset="100%" stop-color="#428560"/>
+    </linearGradient>
+    <linearGradient id="wl16-top" x1="25%" y1="6%" x2="75%" y2="94%">
+      <stop offset="0%" stop-color="#F5DC80"/>
+      <stop offset="100%" stop-color="#E6C55B"/>
+    </linearGradient>
+    <clipPath id="wl16-pad-clip">
+      <path d="M3.11 11.71 L3.68 7.68 C3.98 5.49 6.01 3.97 8.19 4.28 L13.28 4.99 C13.75 5.06 14.08 5.50 14.02 5.97 L13.62 8.78 C13.22 11.64 10.65 13.58 7.79 13.17 L3.79 12.61 C3.36 12.55 3.05 12.14 3.11 11.71 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Grounded diagonal pad (crisp single-tone extrusion at 16px) -->
+  <path d="M13.98 5.56 L14.43 6.71 C14.48 6.84 14.49 6.98 14.47 7.12 L14.07 9.93 C13.67 12.79 11.10 14.73 8.24 14.32 L4.24 13.76 C3.95 13.72 3.70 13.52 3.60 13.24 L3.15 12.09 L8 8 Z"
+        fill="#2A6043"/>
+  <path d="M3.11 11.71 L3.68 7.68 C3.98 5.49 6.01 3.97 8.19 4.28 L13.28 4.99 C13.75 5.06 14.08 5.50 14.02 5.97 L13.62 8.78 C13.22 11.64 10.65 13.58 7.79 13.17 L3.79 12.61 C3.36 12.55 3.05 12.14 3.11 11.71 Z"
+        fill="url(#wl16-pad)"/>
+
+  <!-- Crisp unblurred widening cast shadow -->
+  <g clip-path="url(#wl16-pad-clip)">
+    <path d="M3.3 12.6 L3.0 5.7 L10.4 1.6 L11.5 2.9 C11.2 4.9 10.6 6.9 9.7 9.0 C8.8 11.2 7.3 12.3 4.2 12.9 Z"
+          fill="#143523" opacity="0.32"/>
+  </g>
+
+  <!-- Subtle matte underside curl at upper-right free end -->
+  <path d="M7.3 1.7 L7.95 1.50 L9.65 1.37 C10.08 1.34 10.30 1.55 10.24 1.98 C10.00 4.14 9.22 6.46 8.40 8.47 L7.5 7.7 Z"
+        fill="#C9A23C"/>
+
+  <!-- Wind-arched peeling top leaf-sheet -->
+  <path d="M3.15 12.09 C2.30 9.70 1.85 8.33 1.85 6.73 C1.85 3.20 4.41 1.77 7.95 1.50 C8.88 1.43 9.32 2.22 9.24 3.28 C9.12 4.94 8.92 6.85 8.40 8.47 C7.52 10.77 6.44 11.86 3.73 12.58 C3.43 12.66 3.26 12.39 3.15 12.09 Z"
+        fill="url(#wl16-top)"/>
+</svg>
