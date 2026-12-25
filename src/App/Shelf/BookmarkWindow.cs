@@ -29,7 +29,7 @@ public sealed class BookmarkWindow : Window
     readonly double _scale;
     readonly bool _onRight;
     readonly StackPanel _rows = new() { Spacing = Gap };
-    readonly Panel _root = new() { Background = Brushes.Transparent };
+    readonly Panel _root = new() { Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left };
     readonly StackPanel _foot = new() { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new(8, 2) };
     readonly Button _more, _all, _search;
     readonly DispatcherTimer _timer = new();
@@ -67,6 +67,14 @@ public sealed class BookmarkWindow : Window
         _root.PointerEntered += (_, _) => { if (!_open) After(Pause, Open); else _timer.Stop(); };
         _root.PointerExited += (_, _) => { if (_open) After(Grace, Fold); else _timer.Stop(); };
         _timer.Tick += (_, _) => { _timer.Stop(); _then?.Invoke(); };
+        // Windows は、出した瞬間の窓を指定より広く作ることがある。余った透明な所がクリックを奪うので、縮め直す
+        Opened += (_, _) => Dispatcher.UIThread.Post(() =>
+        {
+            if (Math.Abs(ClientSize.Width - Width) < 1) return;
+            var width = Width;
+            Width = width + 1;
+            Width = width;
+        }, DispatcherPriority.Background);
         AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);
@@ -232,6 +240,8 @@ public sealed class BookmarkWindow : Window
     {
         var width = (_open ? Long : _notes.Count > Most ? 40 : Thin) + Shade;
         Position = new(_onRight ? _area.Right - (int)Math.Round(width * _scale) : _area.X, Top);
+        // 中身の場所は、窓の実際の幅に頼らず決める
+        _root.Width = width;
         Width = width;
         Height = Tall;
     }

@@ -1,5 +1,7 @@
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using SkiaSharp;
 using WaftLeaf.App.Paper;
 using WaftLeaf.Core;
 
@@ -16,6 +18,25 @@ public class PaperTests
                 Assert.True(Contrast(tone.Ink, tone.Front) >= 4.5, $"{kind.Name} 本文 {Contrast(tone.Ink, tone.Front):0.0}");
                 Assert.True(Contrast(tone.Faint, tone.Front) >= 4.5, $"{kind.Name} 補助 {Contrast(tone.Faint, tone.Front):0.0}");
             }
+    }
+
+    [AvaloniaFact]
+    public void 動いている間の紙も_止まっている紙と同じ色()
+    {
+        foreach (var kind in Papers.All)
+        {
+            var color = kind.Light.Front;
+            var sheet = new Border { Width = 260, Height = 210, Background = new SolidColorBrush(color) };
+            var window = new Window { Width = 300, Height = 300, Content = sheet };
+            window.Show();
+            TestDesk.Settle();
+            using var sprite = PaperSprite.Capture(sheet, 1, default, kind.Light.Back);
+            using var drawn = new SKBitmap(260, 210);
+            using (var canvas = new SKCanvas(drawn)) sprite.Draw(canvas, Motion.At(MotionKind.Paste, 1, 260, 210));
+            var seen = drawn.GetPixel(130, 105);
+            window.Close();
+            Assert.Equal((kind.Name, color.R, color.G, color.B), (kind.Name, seen.Red, seen.Green, seen.Blue));
+        }
     }
 
     [AvaloniaFact]

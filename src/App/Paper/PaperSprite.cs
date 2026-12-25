@@ -30,7 +30,9 @@ public sealed class PaperSprite(SKImage image, Size size, CornerRadius corners, 
         var pixels = new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width * scale)), Math.Max(1, (int)Math.Ceiling(size.Height * scale)));
         using var target = new RenderTargetBitmap(pixels, new Vector(96 * scale, 96 * scale));
         target.Render(visual);
-        using var bitmap = new SKBitmap(new SKImageInfo(pixels.Width, pixels.Height, SKColorType.Bgra8888, SKAlphaType.Premul));
+        // 色の並びは OS で違う。決めつけると、赤い紙が動いている間だけ紫になる
+        var order = target.Format == PixelFormat.Rgba8888 ? SKColorType.Rgba8888 : SKColorType.Bgra8888;
+        using var bitmap = new SKBitmap(new SKImageInfo(pixels.Width, pixels.Height, order, SKAlphaType.Premul));
         target.CopyPixels(new PixelRect(pixels), bitmap.GetPixels(), bitmap.ByteCount, bitmap.RowBytes);
         bitmap.SetImmutable();
         return new(SKImage.FromBitmap(bitmap), size, corners, back);

@@ -79,7 +79,8 @@ void First()
 
     Win.Keys(Win.Ctrl, (byte)'W');
     Check("Ctrl+W で隠れる", () => Notes().Count == 1 && Saved().Any(n => n is { Text: "hello", Hidden: true }));
-    Check("隠した付箋のしおりが、画面の左端に残る", () => Shelf() is { } s && s.Bounds.X == Screen.PrimaryScreen!.WorkingArea.X && s.Bounds.Width < 40);
+    Check("隠した付箋のしおりが、画面の左端に残る", () => Shelf() is { } s && s.Bounds.X == Screen.PrimaryScreen!.WorkingArea.X && s.Bounds.Width is > 15 and < 25);
+    Console.WriteLine($"    しおり {Shelf()?.Bounds}");
     Check("隠すと、それまで使っていたアプリに戻る", () => Win.GetForegroundWindow() == Handle());
     Win.Type("abc");
     Check("そのまま続きを打てる", () => Other() == "abc");
@@ -195,6 +196,7 @@ void RightEdge()
     Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
     var edge = Screen.PrimaryScreen!.WorkingArea.Right;
     Check("右端に決めると、しおりが右端に並ぶ", () => Notes().Count == 0 && Shelf() is { } s && Math.Abs(s.Bounds.Right - edge) <= 1 && s.Bounds.Width < 40);
+    Console.WriteLine($"    しおり {Shelf()?.Bounds}、画面の右端 {edge}");
     Thread.Sleep(600);
     var shelf = Shelf()!.Bounds;
     Win.Move(edge - 4, shelf.Y + 24);
