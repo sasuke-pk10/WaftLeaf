@@ -20,7 +20,7 @@ sealed class Tray : IDisposable
         var menu = new NativeMenu();
         Add(menu, "新しい付箋", HotkeyAction.NewNote);
         Add(menu, "一覧", HotkeyAction.Board, () => shell.ShowBoard(BoardTab.Notes));
-        Add(menu, "", HotkeyAction.ToggleAll, item: _toggle);
+        Add(menu, "", HotkeyAction.ToggleAll, () => { shell.Desk.ToggleAll(); shell.Desk.Platform.ReturnFocus(); }, _toggle);
         menu.Add(new NativeMenuItemSeparator());
         _update.Click += (_, _) =>
         {

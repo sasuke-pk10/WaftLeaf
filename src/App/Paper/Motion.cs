@@ -1,3 +1,5 @@
+using Avalonia;
+
 namespace WaftLeaf.App.Paper;
 
 /// <summary>演出の1コマ。位置は付箋の左上からのずれ（表示倍率をかける前）。</summary>
@@ -17,15 +19,18 @@ public static class Motion
     public static TimeSpan Duration(MotionKind kind) => TimeSpan.FromMilliseconds(kind switch
     {
         MotionKind.Paste => 340,
-        MotionKind.Peel => 620,
-        MotionKind.Hide => 200,
+        MotionKind.Peel => 680,
+        MotionKind.Hide => 300,
         _ => 280,
     });
 
-    public static Pose At(MotionKind kind, double t, double width, double height) => kind switch
+    /// <param name="travel">しおりまでの道のり。</param>
+    public static Pose At(MotionKind kind, double t, double width, double height, Vector travel = default) => kind switch
     {
         MotionKind.Paste => Paste(t),
         MotionKind.Peel => Peel(t, width, height),
+        MotionKind.Hide when travel != default => Along(travel, InOutSine(t), t < 0.8 ? 1 : (1 - t) / 0.2),
+        MotionKind.Call when travel != default => Along(travel, 1 - OutCubic(t), Math.Min(1, t * 5)),
         MotionKind.Hide => Hide(t),
         _ => Call(t),
     };
@@ -42,7 +47,7 @@ public static class Motion
 
     static Pose Peel(double t, double width, double height)
     {
-        // 前半で葉先からめくれ上がり、後半は離れた紙が風を受けて右上へ舞う
+        // 前半で葉先からめくれ上がり、後半は離れた紙が左右に揺れながら右下へ舞い落ちる
         var rise = InOutSine(Math.Min(1, t / 0.62));
         var drift = Math.Max(0, (t - 0.30) / 0.70);
         var reach = (width + height) * 0.72;
@@ -53,9 +58,17 @@ public static class Motion
         // 糊が残っている間は、その場に留まる
         var free = Math.Clamp((rise - 0.45) / 0.55, 0, 1);
         var back = (reach - Lifted.Lifted) * free * free * (3 - 2 * free) * 0.62;
-        return new(back * 0.8 + 46 * drift * drift, -back * 0.85 - 70 * drift * drift,
-            10 * Math.Sin(drift * Math.PI * 1.3) + 8 * drift, 1 - 0.08 * drift,
+        var fall = drift * drift;
+        return new(back * 0.8 + 40 * drift * drift + 16 * Math.Sin(drift * Math.PI * 2) * drift, -back * 0.85 + 190 * fall,
+            10 * Math.Sin(drift * Math.PI * 1.3) + 8 * drift, 1 - 0.10 * drift,
             1 - InQuad(Math.Max(0, (t - 0.68) / 0.32)), 34 * Math.Min(1, drift * 1.6), new((float)angle, (float)lifted, (float)radius));
+    }
+
+    // 剥がす動きと見分けられるよう、紙は平らなまま小さくなって、しおりへ向かう
+    static Pose Along(Vector travel, double way, double opacity)
+    {
+        var arc = Math.Sin(Math.PI * way);
+        return new(travel.X * way, travel.Y * way - 26 * arc, -4 * arc, 1 - 0.86 * way, opacity, 12 * arc, Flat);
     }
 
     static Pose Hide(double t)

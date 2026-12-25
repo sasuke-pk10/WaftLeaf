@@ -35,6 +35,7 @@ public sealed class Shell : IDisposable
 
     public void Start(bool background)
     {
+        Desk.BoardAsked += () => ShowBoard(BoardTab.Notes);
         ListenHotkeys();
         Desk.Start();
         _clock.Start();

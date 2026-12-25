@@ -78,6 +78,7 @@ void First()
 
     Win.Keys(Win.Ctrl, (byte)'W');
     Check("Ctrl+W で隠れる", () => Notes().Count == 1 && Saved().Any(n => n is { Text: "hello", Hidden: true }));
+    Check("隠した付箋のしおりが、画面の左端に残る", () => Shelf() is { } s && s.Bounds.X == Screen.PrimaryScreen!.WorkingArea.X && s.Bounds.Width < 40);
     Check("隠すと、それまで使っていたアプリに戻る", () => Win.GetForegroundWindow() == Handle());
     Win.Type("abc");
     Check("そのまま続きを打てる", () => Other() == "abc");
@@ -138,6 +139,7 @@ void First()
     Thread.Sleep(600);
 
     var note = Notes()[0];
+    // 「隠す」ボタンの上から引いても動かせる
     Win.Drag(new(note.Bounds.X + 180, note.Bounds.Y + 20), new(note.Bounds.X + 180 - 300, note.Bounds.Y + 220));
     Check("つかんで動かせ、場所が残る", () => Notes().Any(n => n.Handle == note.Handle && Math.Abs(n.Bounds.X - (note.Bounds.X - 300)) < 12)
         && Saved().Any(n => Math.Abs(n.X - (note.Bounds.X - 300)) < 12));
@@ -150,9 +152,12 @@ void First()
     Win.Keys(Win.Esc);
     var app = Process.GetProcessesByName("WaftLeaf")[0];
     Console.WriteLine($"    使っているメモリ {app.WorkingSet64 / 1048576} MB（うち専有 {app.PrivateMemorySize64 / 1048576} MB）");
-    var cpu = app.TotalProcessorTime;
+    UseOther();
+    Thread.Sleep(3000);
+    Dictionary<int, double> Threads() { app.Refresh(); return app.Threads.Cast<ProcessThread>().ToDictionary(t => t.Id, t => t.TotalProcessorTime.TotalMilliseconds); }
+    var (cpu, threads) = (app.TotalProcessorTime, Threads());
     Thread.Sleep(5000);
-    app.Refresh();
+    foreach (var (id, spent) in Threads().Select(t => (t.Key, t.Value - threads.GetValueOrDefault(t.Key))).OrderByDescending(t => t.Item2).Take(3)) Console.WriteLine($"    待機中に動いたスレッド {id}: {spent:0} ms");
     var idle = (app.TotalProcessorTime - cpu).TotalMilliseconds / 5000 * 100;
     Check($"何もしていない間は CPU を使わない（1コアの {idle:0.0}%）", () => idle < 3);
 
@@ -193,9 +198,20 @@ void ReturnsToLastUsed()
     Win.Keys(Win.Ctrl, (byte)'W');
     Check("付箋を直接クリックして書いた後も、最後に使っていたアプリに戻る", () => Win.GetForegroundWindow() == form.Invoke(() => second.Handle));
     form.Invoke(second.Close);
-    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
-    Check("隠した付箋を戻す", () => Notes().Count == 2);
-    Thread.Sleep(400);
+    Thread.Sleep(500);
+    var shelf = Shelf()!.Bounds;
+    Win.Move(shelf.X + 5, shelf.Y + 24);
+    Thread.Sleep(500);
+    Shot("bookmark-open");
+    Win.Click(shelf.X + 60, shelf.Y + 24);
+    Check("しおりを乗せて開き、クリックで付箋が戻る", () => Notes().Count == 2 && Shelf() is null);
+    Thread.Sleep(500);
+    Check("戻した付箋に、そのまま書ける", () => Notes().Any(n => n.Handle == Win.GetForegroundWindow()));
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
+    Check("書いている途中で全部隠すと、すぐ元のアプリに戻る", () => Notes().Count == 0 && Win.GetForegroundWindow() == Handle());
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Q');
+    Check("全部出しても、使っているアプリはそのまま", () => Notes().Count == 2 && Win.GetForegroundWindow() == Handle());
+    Thread.Sleep(600);
 }
 
 void Tray()
@@ -221,6 +237,7 @@ void Tray()
         Shot("tray-menu");
         Win.Keys(Win.Esc);
         Thread.Sleep(500);
+        Shot("tray-menu-closed");
         var count = Notes().Count;
         if (TrayIcon() is null) { Console.WriteLine("    （左クリックは、アイコンの置き場所が閉じたため確かめていません）"); return; }
         Win.Click(x, y);
@@ -250,6 +267,7 @@ int? StartupState() => Microsoft.Win32.Registry.GetValue(
 
 void Launch() => Process.Start("explorer.exe", $@"shell:AppsFolder\{family}!App");
 List<Win.Found> Notes() => Win.Windows(NoteTitle);
+Win.Found? Shelf() => Win.Windows("WaftLeaf しおり").FirstOrDefault();
 Win.Found? Board() => Win.Windows(BoardTitle).FirstOrDefault();
 string Other() => form.Invoke(() => other.Text);
 nint Handle() => form.Invoke(() => form.Handle);

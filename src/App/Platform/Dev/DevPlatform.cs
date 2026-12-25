@@ -13,6 +13,8 @@ sealed class DevPlatform : IPlatform
         public Task<UpdateInstall> InstallAsync() => Task.FromResult(UpdateInstall.Failed);
     }
 
+    public DevPlatform() { if (OperatingSystem.IsMacOS()) MacFocus.Watch(); }
+
     public IUpdateSource Updates { get; } = new NoStore();
     public bool ReduceMotion => false;
     public bool IsQuiet => false;
@@ -21,11 +23,11 @@ sealed class DevPlatform : IPlatform
     public bool TaskbarIsLight => true;
     public IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed) =>
         OperatingSystem.IsMacOS() ? MacHotkeys.Register(keys, pressed) : [];
-    public void MakeNote(Window window) { }
+    public void MakeNote(Window window, bool takesFocus) { }
     public void MakeOverlay(Window window) { }
     public void Raise(Window window) => (window.Topmost, window.Topmost) = (false, true);
     public void TakeFocus(Window window) => window.Activate();
-    public void ReturnFocus() { }
+    public void ReturnFocus() { if (OperatingSystem.IsMacOS()) MacFocus.Return(); }
     public Task<LaunchAtLogin> GetLaunchAtLoginAsync() => Task.FromResult(LaunchAtLogin.Unavailable);
     public Task<LaunchAtLogin> SetLaunchAtLoginAsync(bool on) => Task.FromResult(LaunchAtLogin.Unavailable);
 }

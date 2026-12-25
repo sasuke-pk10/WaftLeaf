@@ -26,7 +26,8 @@ public interface IPlatform
     IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed);
 
     /// <summary>付箋として振る舞うウィンドウにする（Alt+Tab に並べない、LiltSpace のスペース切り替えの対象にしない）。</summary>
-    void MakeNote(Window window);
+    /// <param name="takesFocus">クリックされたときに、使っているアプリからフォーカスを受け取るか。</param>
+    void MakeNote(Window window, bool takesFocus = true);
 
     /// <summary>見えるだけで、クリックもフォーカスも受けないウィンドウにする。</summary>
     void MakeOverlay(Window window);
@@ -37,7 +38,7 @@ public interface IPlatform
     /// <summary>別のアプリを使っている最中でも、キー入力を受け取れるようにする。</summary>
     void TakeFocus(Window window);
 
-    /// <summary>直前まで使っていた別のアプリへ戻る。</summary>
+    /// <summary>直前まで使っていた別のアプリへ戻る。すでに別のアプリを使っているなら、何もしない。</summary>
     void ReturnFocus();
 
     /// <summary>タスクバーが明るい配色か。トレイのアイコンの色を選ぶ。</summary>

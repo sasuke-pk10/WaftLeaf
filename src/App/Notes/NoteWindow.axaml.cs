@@ -53,7 +53,8 @@ public partial class NoteWindow : Window
         PeelButton.Click += (_, _) => AskPeel();
         ConfirmYes.Click += (_, _) => _desk.Peel(_id);
         ConfirmNo.Click += (_, _) => CancelPeel();
-        Handle.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e); };
+        AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
+        AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
         Grip.PointerPressed += (_, e) => { if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginResizeDrag(WindowEdge.SouthEast, e); };
         AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
         PositionChanged += (_, _) => SavePlace();
@@ -75,6 +76,8 @@ public partial class NoteWindow : Window
 
     /// <summary>紙の左上（画面の座標）。影の余白は含まない。</summary>
     public PixelPoint PaperOrigin => Position + new PixelVector((int)Math.Round(Root.Margin.Left * DesktopScaling), (int)Math.Round(Root.Margin.Top * DesktopScaling));
+
+    public Size PaperSize => Paper.Bounds.Size;
 
     /// <summary>演出の間だけ本物を見えなくする。入力は受け続ける。</summary>
     public bool ShowsPaper { set => Root.Opacity = value ? 1 : 0; }
@@ -190,6 +193,23 @@ public partial class NoteWindow : Window
         else if (pressed == next with { Mods = next.Mods ^ KeyMods.Shift }) _desk.FocusNext(_id, true);
         else return;
         e.Handled = true;
+    }
+
+    PointerPressedEventArgs? _grab;
+
+    void OnPressed(object? sender, PointerPressedEventArgs e) =>
+        _grab = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && !_confirming && Handle.Bounds.Contains(e.GetPosition(Handle)) ? e : null;
+
+    // 上の帯は狭く、色やボタンで埋まっている。その上から引いても動かせるよう、動いた時点で「つかんだ」とみなす
+    void OnMoved(object? sender, PointerEventArgs e)
+    {
+        if (_grab is not { } grab) return;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { _grab = null; return; }
+        var moved = e.GetPosition(this) - grab.GetPosition(this);
+        if (Math.Abs(moved.X) + Math.Abs(moved.Y) < 4) return;
+        _grab = null;
+        e.Pointer.Capture(null);
+        BeginMoveDrag(grab);
     }
 
     void SavePlace()

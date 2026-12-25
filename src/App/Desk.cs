@@ -5,6 +5,7 @@ using Avalonia.Threading;
 using WaftLeaf.App.Notes;
 using WaftLeaf.App.Paper;
 using WaftLeaf.App.Platform;
+using WaftLeaf.App.Shelf;
 using WaftLeaf.App.Stage;
 using WaftLeaf.Core;
 
@@ -25,6 +26,7 @@ public sealed class Desk : IDisposable
     readonly Dictionary<Guid, NoteWindow> _windows = [];
     readonly DispatcherTimer _purge;
     readonly StageWindow _stage;
+    readonly Bookmarks _bookmarks;
 
     public Desk(string directory, IPlatform platform, TimeProvider time)
     {
@@ -41,6 +43,7 @@ public sealed class Desk : IDisposable
         });
         if (LoadStatus != LoadStatus.TooNew) Book.Changed += _saver.Request;
         _stage = new(platform);
+        _bookmarks = new(this, _stage.Screens);
         _purge = new(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => PurgeTrash());
     }
 
@@ -65,7 +68,13 @@ public sealed class Desk : IDisposable
     public AppSettings Settings { get; }
     public LoadStatus LoadStatus { get; }
     public IReadOnlyCollection<NoteWindow> OpenNotes => _windows.Values;
+    public IReadOnlyCollection<BookmarkWindow> OpenBookmarks => _bookmarks.Windows;
     public event Action? SaveFailed;
+
+    /// <summary>しおりから、一覧を開くよう頼まれた。</summary>
+    public event Action? BoardAsked;
+    public void AskBoard() => BoardAsked?.Invoke();
+    public void RefreshBookmarks() => _bookmarks.Refresh();
 
     /// <summary>いま書いている付箋。</summary>
     public Guid? Writing => _windows.Values.FirstOrDefault(w => w.IsActive)?.NoteId;
@@ -89,6 +98,7 @@ public sealed class Desk : IDisposable
     {
         PurgeTrash();
         _purge.Start();
+        _bookmarks.Refresh();
         Call(Book.Notes.Where(n => !n.IsHidden));
     }
 
@@ -117,6 +127,7 @@ public sealed class Desk : IDisposable
     {
         Book.SetHidden(id, true);
         SaveNow();
+        _bookmarks.Refresh();
         Leave(id, MotionKind.Hide);
     }
 
@@ -171,10 +182,19 @@ public sealed class Desk : IDisposable
         var hidden = Book.ToggleAll();
         SaveNow();
         if (!hidden) { Call(Book.Notes); return; }
+        _bookmarks.Refresh();
         var wasWriting = Writing is not null;
         Fly([.. _windows.Values.Select(w => (w, MotionKind.Hide))]);
         _windows.Clear();
         if (wasWriting) Platform.ReturnFocus();
+    }
+
+    public void ShowAll()
+    {
+        var hidden = Book.Notes.Where(n => n.IsHidden).ToList();
+        foreach (var n in hidden) Book.SetHidden(n.Id, false);
+        SaveNow();
+        Call(hidden);
     }
 
     public void DeleteForever(Guid id)
@@ -193,7 +213,7 @@ public sealed class Desk : IDisposable
     public void Fling(PaperSprite sprite, MotionKind kind, PixelPoint origin, double scale)
     {
         if (Platform.ReduceMotion) sprite.Dispose();
-        else _stage.Play([new(sprite, kind, origin, scale, TimeSpan.Zero, null, null)]);
+        else _stage.Play([new(sprite, kind, origin, scale, TimeSpan.Zero, default, null, null)]);
     }
 
     public void SetText(Guid id, string text) => Book.SetText(id, text, Time.GetLocalNow());
@@ -259,10 +279,18 @@ public sealed class Desk : IDisposable
                 continue;
             }
             window.UpdateLayout();
-            flights.Add(new(window.TakeSprite(), kind, window.PaperOrigin, window.DesktopScaling, Stagger * flights.Count,
+            flights.Add(new(window.TakeSprite(), kind, window.PaperOrigin, window.DesktopScaling, Stagger * flights.Count, Travel(window, kind),
                 arriving ? null : window.Close, arriving ? window.ShowPaper : null));
         }
         _stage.Play(flights);
+    }
+
+    // 隠すときと戻すときは、しおりとの間を行き来する
+    Vector Travel(NoteWindow window, MotionKind kind)
+    {
+        if (kind is not (MotionKind.Hide or MotionKind.Call) || _bookmarks.SpotOf(window.NoteId) is not { } spot) return default;
+        var (from, scale, size) = (window.PaperOrigin, window.DesktopScaling, window.PaperSize);
+        return new((spot.X - from.X) / scale - size.Width / 2, (spot.Y - from.Y) / scale - size.Height / 2);
     }
 
     IReadOnlyList<ScreenArea> Screens() => [.. _stage.Screens.All.Select(ToArea)];
@@ -279,6 +307,7 @@ public sealed class Desk : IDisposable
     public void Dispose()
     {
         _purge.Stop();
+        _bookmarks.Dispose();
         _saver.Dispose();
     }
 }

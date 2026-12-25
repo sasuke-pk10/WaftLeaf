@@ -38,7 +38,7 @@ sealed class FakePlatform : IPlatform, IUpdateSource
 
     public Dictionary<HotkeyAction, Hotkey> Registered = [];
     public Action<HotkeyAction> Press = _ => { };
-    public void MakeNote(Window window) { }
+    public void MakeNote(Window window, bool takesFocus) { }
     public void MakeOverlay(Window window) { }
     public void Raise(Window window) { }
     public void TakeFocus(Window window) => window.Activate();
@@ -69,6 +69,13 @@ sealed class TestDesk : IDisposable
     }
 
     public NoteWindow Only => Assert.Single(Desk.OpenNotes);
+
+    /// <summary>タイマーも進めながら待つ。</summary>
+    public static async Task WaitAsync(int milliseconds)
+    {
+        await Task.Delay(milliseconds);
+        Settle(20);
+    }
 
     public static void Settle(int milliseconds = 0)
     {

@@ -11,9 +11,10 @@ namespace WaftLeaf.App.Stage;
 /// <summary>飛んでいる1枚。</summary>
 /// <param name="Origin">付箋の左上（画面の座標）。</param>
 /// <param name="Scale">画面の座標での拡大率。</param>
+/// <param name="Travel">しおりまでの道のり（表示倍率をかける前）。隠すときと戻すときに使う。</param>
 /// <param name="Started">舞台側の最初のコマが出たとき。ここで本物の付箋を隠すと、消えて見える瞬間がない。</param>
 /// <param name="Finished">動き終わったとき。ここで本物を見せ、画面に出たら渡された処理を呼ぶ。それまで舞台の紙を残し、途切れて見えないようにする。</param>
-public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Origin, double Scale, TimeSpan Delay, Action? Started, Action<Action>? Finished);
+public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Origin, double Scale, TimeSpan Delay, Vector Travel, Action? Started, Action<Action>? Finished);
 
 /// <summary>
 /// 付箋の動きだけを見せる、クリックを通す透明なウィンドウ。操作の結果は先に確定していて、ここが途中で止まっても付箋の状態は変わらない。
@@ -22,7 +23,7 @@ public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Orig
 public sealed class StageWindow : Window
 {
     // めくれた紙と影がはみ出す余地
-    const double Spill = 190;
+    const double Spill = 230;
 
     // 本物が出たという知らせが来なくても（直後に閉じられたときなど）、紙を残し続けない
     static readonly TimeSpan HandOverLimit = TimeSpan.FromMilliseconds(250);
@@ -81,6 +82,7 @@ public sealed class StageWindow : Window
             var m = (int)(Spill * f.Scale);
             var size = PixelSize.FromSize(f.Sprite.Size, f.Scale);
             var one = new PixelRect(f.Origin.X - m, f.Origin.Y - m, size.Width + m * 2, size.Height + m * 2);
+            if (f.Travel != default) one = one.Union(one.Translate(new((int)(f.Travel.X * f.Scale), (int)(f.Travel.Y * f.Scale))));
             area = area?.Union(one) ?? one;
         }
         if (area is not { } a) return;
@@ -122,7 +124,7 @@ public sealed class StageWindow : Window
             var t = Math.Clamp((_clock.Elapsed - r.From) / Motion.Duration(r.Flight.Kind), 0, 1);
             var f = r.Flight;
             var at = new Point((f.Origin.X - Position.X) / DesktopScaling, (f.Origin.Y - Position.Y) / DesktopScaling);
-            yield return (f.Sprite, Motion.At(f.Kind, t, f.Sprite.Size.Width, f.Sprite.Size.Height), at, f.Scale / DesktopScaling);
+            yield return (f.Sprite, Motion.At(f.Kind, t, f.Sprite.Size.Width, f.Sprite.Size.Height, f.Travel), at, f.Scale / DesktopScaling);
         }
     }
 

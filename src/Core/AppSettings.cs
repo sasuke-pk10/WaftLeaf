@@ -44,6 +44,9 @@ public sealed class AppSettings
     public bool CheckUpdates { get; set; } = true;
     public PaperBrightness Brightness { get; set; } = PaperBrightness.FollowSystem;
     public string? LastPaper { get; set; }
+
+    /// <summary>隠した付箋のしおりを置く高さ。画面の上端が 0、下端が 1。</summary>
+    public double BookmarkHeight { get; set; } = 0.3;
 }
 
 public sealed class SettingsFile(string directory)
@@ -63,6 +66,7 @@ public sealed class SettingsFile(string directory)
         if (bool.TryParse(Text(root, "checkUpdates"), out var c)) s.CheckUpdates = c;
         if (Enum.TryParse<PaperBrightness>(Text(root, "brightness"), out var b) && Enum.IsDefined(b)) s.Brightness = b;
         s.LastPaper = Text(root, "lastPaper");
+        if (double.TryParse(Text(root, "bookmarkHeight"), System.Globalization.CultureInfo.InvariantCulture, out var h) && h is >= 0 and <= 1) s.BookmarkHeight = h;
         foreach (var action in Enum.GetValues<HotkeyAction>())
             if (Hotkey.Parse(Text(root?["hotkeys"] as JsonObject, action.ToString())) is { } key && key.Fits(action)) s.Hotkeys[action] = key;
         return s;
@@ -77,6 +81,7 @@ public sealed class SettingsFile(string directory)
             s.CheckUpdates,
             Brightness = s.Brightness.ToString(),
             s.LastPaper,
+            s.BookmarkHeight,
             Hotkeys = s.Hotkeys.ToDictionary(p => p.Key.ToString(), p => p.Value.ToString()),
         }, Json.Options));
     }

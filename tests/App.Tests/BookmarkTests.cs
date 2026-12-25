@@ -1,0 +1,122 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.VisualTree;
+using WaftLeaf.App.Paper;
+using WaftLeaf.App.Shelf;
+using WaftLeaf.Core;
+
+namespace WaftLeaf.App.Tests;
+
+public class BookmarkTests
+{
+    static BookmarkWindow Hide(TestDesk t, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            t.Desk.NewNote();
+            var id = t.Desk.Book.Notes[0].Id;
+            t.Desk.OpenNotes.Single(n => n.NoteId == id).Write($"付箋 {i + 1}\nここに本文が続きます");
+            t.Desk.Hide(id);
+        }
+        TestDesk.Settle(30);
+        return Assert.Single(t.Desk.OpenBookmarks);
+    }
+
+    [AvaloniaFact]
+    public void 隠すと左端にしおりが残り_クリック1回で戻って_しおりは消える()
+    {
+        using var t = new TestDesk();
+        var shelf = Hide(t, 1);
+        shelf.Save("bookmark-one");
+        Assert.Equal(0, shelf.Position.X);
+        Click(shelf, new(5, 20));
+        Assert.Equal("付箋 1\nここに本文が続きます", t.Desk.Book.Find(t.Only.NoteId)!.Text);
+        Assert.Empty(t.Desk.OpenBookmarks);
+    }
+
+    [AvaloniaFact]
+    public async Task 乗せると札に伸びて中身が読め_離れると元の細さに戻る()
+    {
+        foreach (var dark in new[] { false, true })
+        {
+            using var t = new TestDesk();
+            t.Desk.Settings.Brightness = dark ? PaperBrightness.Dark : PaperBrightness.Light;
+            var shelf = Hide(t, 5);
+            shelf.Save(dark ? "bookmark-five-dark" : "bookmark-five");
+            var narrow = shelf.Width;
+            shelf.MouseMove(new(5, 20));
+            await TestDesk.WaitAsync(300);
+            Assert.True(shelf.IsOpen);
+            shelf.Save(dark ? "bookmark-open-dark" : "bookmark-open");
+            shelf.MouseMove(new(-50, -50));
+            await TestDesk.WaitAsync(700);
+            Assert.False(shelf.IsOpen);
+            Assert.Equal(narrow, shelf.Width);
+        }
+    }
+
+    [AvaloniaFact]
+    public void 何十枚隠しても長くならず_残りは一覧で探せる()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        shell.Start(background: true);
+        var tall = Hide(t, 6).Height;
+        var shelf = Hide(t, 24);
+        Assert.Equal(tall, shelf.Height);
+        shelf.Save("bookmark-many");
+        var more = shelf.GetVisualDescendants().OfType<Button>().Single(b => Equals(b.Content, "+25"));
+        Click(shelf, more.TranslatePoint(new(5, 8), shelf)!.Value);
+        Assert.NotNull(shell.OpenBoard);
+    }
+
+    [AvaloniaFact]
+    public void 上下に引くと場所が変わり_付箋は戻らず_次の起動でも同じ高さに出る()
+    {
+        using var t = new TestDesk();
+        var shelf = Hide(t, 2);
+        var from = shelf.Position.Y;
+        shelf.MouseDown(new(5, 20), MouseButton.Left);
+        for (var i = 1; i <= 10; i++) shelf.MouseMove(new(5, 30));
+        shelf.MouseUp(new(5, 30), MouseButton.Left);
+        TestDesk.Settle(20);
+        Assert.Empty(t.Desk.OpenNotes);
+        Assert.True(shelf.Position.Y > from);
+        var moved = shelf.Position.Y;
+        t.Reopen();
+        Assert.Equal(moved, Assert.Single(t.Desk.OpenBookmarks).Position.Y);
+    }
+
+    [AvaloniaFact]
+    public void 全画面の最中は引っ込み_終わるとまた出る()
+    {
+        using var t = new TestDesk();
+        var shelf = Hide(t, 1);
+        shelf.Withdraw(true);
+        Assert.False(shelf.IsVisible);
+        shelf.Withdraw(false);
+        Assert.True(shelf.IsVisible);
+    }
+
+    [Fact]
+    public void 隠す動きは_しおりの上で終わる()
+    {
+        var travel = new Vector(-900, 120);
+        var end = Motion.At(MotionKind.Hide, 1, 260, 210, travel);
+        Assert.Equal((-900, 120), (Math.Round(end.X), Math.Round(end.Y)));
+        Assert.Equal(0, end.Opacity, 3);
+        var start = Motion.At(MotionKind.Call, 0, 260, 210, travel);
+        Assert.Equal((-900, 120), (Math.Round(start.X), Math.Round(start.Y)));
+    }
+
+    static void Click(Window w, Point at)
+    {
+        w.MouseMove(at);
+        w.MouseDown(at, MouseButton.Left);
+        w.MouseUp(at, MouseButton.Left);
+        TestDesk.Settle(20);
+    }
+}

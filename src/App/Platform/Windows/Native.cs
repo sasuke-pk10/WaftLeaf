@@ -30,6 +30,8 @@ static partial class Native
     [DllImport("user32.dll")] public static extern bool UnregisterHotKey(nint hwnd, int id);
     [DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(nint hwnd);
+    [DllImport("user32.dll")] static extern nint GetForegroundWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(nint hwnd, char[] name, int size);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(nint hwnd);
     [DllImport("user32.dll")] static extern bool IsIconic(nint hwnd);
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(nint hwnd, out uint pid);
@@ -53,6 +55,17 @@ static partial class Native
     {
         const uint noSize = 1, noMove = 2, noActivate = 0x10;
         SetWindowPos(hwnd, -1, 0, 0, 0, 0, noSize | noMove | noActivate);
+    }
+
+    /// <summary>付箋かタスクバー（トレイから操作したとき）が前面にあり、使う人の手元に入力先がない状態か。</summary>
+    public static bool IsOursOrTaskbarInFront()
+    {
+        var front = GetForegroundWindow();
+        if (front == 0) return true;
+        GetWindowThreadProcessId(front, out var pid);
+        if (pid == (uint)Environment.ProcessId) return true;
+        var name = new char[64];
+        return new string(name, 0, GetClassNameW(front, name, name.Length)) is "Shell_TrayWnd" or "Shell_SecondaryTrayWnd" or "TopLevelWindowForOverflowXamlIsland" or "NotifyIconOverflowWindow";
     }
 
     /// <summary>

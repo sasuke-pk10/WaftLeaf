@@ -1,5 +1,6 @@
 #if WINDOWS
 using Avalonia.Controls;
+using Avalonia.Input;
 using Windows.ApplicationModel;
 using WaftLeaf.Core;
 
@@ -17,6 +18,8 @@ sealed class WindowsPlatform : IPlatform
     public WindowsPlatform()
     {
         _proc = OnMessage;
+        // トレイのメニューは Avalonia の内部のウィンドウで、Esc では閉じない
+        InputElement.KeyDownEvent.AddClassHandler<Window>((w, e) => { if (e.Key == Key.Escape && w.GetType().Name == "TrayPopupRoot") w.Close(); });
         _messages = Native.CreateMessageWindow("WaftLeaf.Messages", _proc);
         Updates = new StoreUpdates(() => DialogOwner is { } owner ? Handle(owner) : 0);
     }
@@ -56,8 +59,8 @@ sealed class WindowsPlatform : IPlatform
         return 0;
     }
 
-    public void MakeNote(Window window) =>
-        Win32Properties.AddWindowStylesCallback(window, (style, ex) => (style, (ex | Native.WS_EX_TOOLWINDOW) & ~Native.WS_EX_APPWINDOW));
+    public void MakeNote(Window window, bool takesFocus) =>
+        Win32Properties.AddWindowStylesCallback(window, (style, ex) => (style, (ex | Native.WS_EX_TOOLWINDOW | (takesFocus ? 0 : Native.WS_EX_NOACTIVATE)) & ~Native.WS_EX_APPWINDOW));
 
     public void MakeOverlay(Window window)
     {
@@ -77,6 +80,7 @@ sealed class WindowsPlatform : IPlatform
 
     public void ReturnFocus()
     {
+        if (!Native.IsOursOrTaskbarInFront()) return;
         if (Native.LastUsedWindowOfOthers() is not 0 and var last) Native.SetForegroundWindow(last);
     }
 
