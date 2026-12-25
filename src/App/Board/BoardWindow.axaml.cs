@@ -227,7 +227,7 @@ public partial class BoardWindow : Window
     void ShowKeys()
     {
         Keys.Inlines = [];
-        if (_tab == BoardTab.Settings) { Keys.Inlines.Add(new Run($"WaftLeaf {SettingsPage.Version}   © 2026 sasuke-pk10")); return; }
+        if (_tab == BoardTab.Settings) { Keys.Inlines.Add(new Run($"WaftLeaf {SettingsPage.Version}   © 2026 paosuke-pk10")); return; }
         (string, string)[] keys = Cards.Count == 0 ? [("Esc", "閉じる")]
             : _tab == BoardTab.Notes ? [("↑↓←→", "選ぶ"), ("Enter", "開く"), ("Space", "隠す・出す"), ("Del", "剥がす")]
             : [("↑↓", "選ぶ"), ("Enter", "元に戻す"), ("Del", "完全に消す")];

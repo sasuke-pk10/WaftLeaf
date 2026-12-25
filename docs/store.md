@@ -3,23 +3,25 @@
 ## 最初の1回
 
 1. [Partner Center](https://partner.microsoft.com/dashboard) の「アプリとゲーム」→「新しい製品」→「MSIX または PWA アプリ」で、名前 `WaftLeaf` を予約する
-2. 「製品管理」→「製品 ID」の3つの値を、GitHub の Settings → Secrets and variables → Actions → **Variables** に登録する
-
-   | 変数 | Partner Center の項目 |
-   | --- | --- |
-   | `STORE_PACKAGE_NAME` | Package/Identity/Name |
-   | `STORE_PUBLISHER` | Package/Identity/Publisher |
-   | `STORE_PUBLISHER_DISPLAY_NAME` | Package/Properties/PublisherDisplayName |
+2. 「製品管理」→「製品 ID」の Package/Identity/Publisher（`CN=` で始まる値）を、`packaging/publisher.local` に1行で書く。このファイルは Git に入らない
 
 ## 出すたびに
 
 1. `Directory.Build.props` の `<Version>` を上げて `main` に入れる（Store は前より大きい版しか受け付けない）
-2. Actions の「Microsoft Store に出すファイルを作る」を実行し、できた `.msixbundle` を取得する
-3. Partner Center の「パッケージ」にそのまま上げる。署名は、受け付けた後に Microsoft が行う
+2. `main` の CI がすべて成功したら、確かめ終えたものを受け取り、発行者だけを差し替える（Mac でも Windows でもよい）
+
+   ```sh
+   for a in x64 arm64; do
+     gh run download <CI の番号> -n msix-$a -D dist/$a
+     python3 packaging/identify.py dist/$a/v1.msix dist/WaftLeaf-$a.msix
+   done
+   ```
+
+3. できた2つを Partner Center の「パッケージ」に上げる。署名は、受け付けた後に Microsoft が行う
 4. 下の文面を入れて申請する。毎回、次の3つも入っているか確かめる（どれも必須）
    - **価格**: 無料。試用版はなし
    - **年齢区分**: 質問にすべて答える。暴力・性的表現・賭け事・課金・利用者どうしのやり取り・位置情報・個人情報の共有は、どれも「なし」
-   - **スクリーンショット**: 1枚以上（4枚以上を推奨）。PNG、1366×768 以上、50 MB 以下。CI の成果物 `use-x64` に、そのまま使える `store-1-desk.png` などが入っている（1920×1080）
+   - **スクリーンショット**: 1枚以上（4枚以上を推奨）。PNG、1366×768 以上、50 MB 以下。CI の成果物 `use-x64` に、そのまま使える `store-` で始まる画像が入っている（1600×900）
 
 ## 申請に入れる文面
 

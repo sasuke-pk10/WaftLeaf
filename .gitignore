@@ -8,3 +8,4 @@ TestResults/
 dist/
 publish/
 design/renders/
+*.local

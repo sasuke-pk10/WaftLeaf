@@ -5,10 +5,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Version>1.0.0</Version>
-    <Authors>sasuke-pk10</Authors>
-    <Company>sasuke-pk10</Company>
+    <Authors>paosuke-pk10</Authors>
+    <Company>paosuke-pk10</Company>
     <Product>WaftLeaf</Product>
-    <Copyright>Copyright (c) 2026 sasuke-pk10</Copyright>
+    <Copyright>Copyright (c) 2026 paosuke-pk10</Copyright>
     <RepositoryUrl>https://github.com/sasuke-pk10/WaftLeaf</RepositoryUrl>
   </PropertyGroup>
 </Project>

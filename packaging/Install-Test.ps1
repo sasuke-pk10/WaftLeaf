@@ -2,7 +2,7 @@
 .SYNOPSIS
     試験用。使い捨ての証明書で MSIX に署名し、この PC が信頼するようにする。GitHub Actions の中だけで使う。
 #>
-param([Parameter(Mandatory)][string[]]$Msix, [string]$Publisher = 'CN=sasuke-pk10')
+param([Parameter(Mandatory)][string[]]$Msix, [string]$Publisher = 'CN=WaftLeaf Test')
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if (-not $env:GITHUB_ACTIONS) { throw '証明書をこの PC に登録するため、GitHub Actions の外では実行しません' }

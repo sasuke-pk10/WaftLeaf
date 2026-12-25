@@ -188,8 +188,15 @@ void Updated()
 // Store のページに載せる画像。条件は 1366x768 以上の PNG
 void Showcase()
 {
+    var night = false;
+    void Night(bool on) => form.Invoke(() =>
+    {
+        night = on;
+        form.BackColor = on ? Color.FromArgb(0x2B, 0x30, 0x2C) : Color.FromArgb(0xE9, 0xEC, 0xE6);
+        form.Invalidate();
+    });
     Quit();
-    if (!Win.Resize(1920, 1080)) Console.WriteLine("    画面の大きさを変えられませんでした");
+    if (!Win.Resize(1600, 900)) Console.WriteLine("    画面の大きさを変えられませんでした");
     form.Invoke(() =>
     {
         // 使っているアプリの代わりに、文字の行だけの書類を置く
@@ -197,24 +204,25 @@ void Showcase()
         form.Text = "Document";
         form.WindowState = FormWindowState.Normal;
         form.WindowState = FormWindowState.Maximized;
-        form.BackColor = Color.FromArgb(0xE9, 0xEC, 0xE6);
+        form.ShowIcon = false;
         form.Paint += (_, e) =>
         {
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            e.Graphics.FillRectangle(Brushes.White, 480, 60, 860, 1100);
-            using var line = new SolidBrush(Color.FromArgb(0xDF, 0xE3, 0xDC));
-            using var head = new SolidBrush(Color.FromArgb(0xB9, 0xC4, 0xB6));
-            e.Graphics.FillRectangle(head, 560, 130, 330, 24);
-            for (var i = 0; i < 24; i++) e.Graphics.FillRectangle(line, 560, 200 + i * 34, i % 6 == 5 ? 380 : 700 - i * 37 % 90, 12);
+            using var page = new SolidBrush(night ? Color.FromArgb(0x38, 0x3E, 0x3A) : Color.White);
+            using var line = new SolidBrush(night ? Color.FromArgb(0x4A, 0x51, 0x4C) : Color.FromArgb(0xDF, 0xE3, 0xDC));
+            using var head = new SolidBrush(night ? Color.FromArgb(0x6B, 0x78, 0x6E) : Color.FromArgb(0xB9, 0xC4, 0xB6));
+            e.Graphics.FillRectangle(page, 400, 40, 700, 900);
+            e.Graphics.FillRectangle(head, 460, 95, 280, 22);
+            for (var i = 0; i < 20; i++) e.Graphics.FillRectangle(line, 460, 155 + i * 34, i % 6 == 5 ? 320 : 580 - i * 37 % 90, 12);
         };
-        form.Invalidate();
     });
+    Night(false);
     var today = new[]
     {
-        ("今日やること\n・見積もりの返信\n・図書館に本を返す\n・夕方までに議事録を送る", "wakaba", 1480, 90, 290, 220, false),
-        ("牛乳", "icho", 1560, 350, 200, 150, false),
-        ("来週の定例で話す\n・新しい日程の候補\n・写真の差し替え", "tsuyukusa", 1450, 540, 280, 200, false),
-        ("読みたい本\n森の図鑑、旅の随筆", "usubeni", 130, 640, 260, 170, false),
+        ("今日やること\n・見積もりの返信\n・図書館に本を返す\n・夕方までに議事録を送る", "wakaba", 1200, 60, 290, 220, false),
+        ("牛乳", "icho", 1270, 300, 200, 150, false),
+        ("来週の定例で話す\n・新しい日程の候補\n・写真の差し替え", "tsuyukusa", 1160, 480, 280, 200, false),
+        ("読みたい本\n森の図鑑、旅の随筆", "usubeni", 80, 520, 260, 170, false),
         ("母の誕生日は 3月8日\n花を予約する", "yogiri", 100, 100, 250, 180, true),
         ("自転車の空気を入れる", "kasumi", 100, 100, 250, 180, true),
         ("カレーの材料\nじゃがいも、玉ねぎ、にんじん", "icho", 100, 100, 250, 180, true),
@@ -229,7 +237,7 @@ void Showcase()
     Win.Move(shelf.X + 5, shelf.Y + 24);
     Thread.Sleep(900);
     Shot("store-2-bookmarks");
-    Win.Move(960, 1000);
+    Win.Move(760, 800);
     Thread.Sleep(900);
 
     var leaf = Notes().MinBy(n => n.Bounds.Y)!.Bounds;
@@ -250,7 +258,7 @@ void Showcase()
     Thread.Sleep(400);
 
     Quit();
-    form.Invoke(() => { form.BackColor = Color.FromArgb(0x2B, 0x30, 0x2C); form.Invalidate(); });
+    Night(true);
     Seed("Dark", today);
     Launch();
     Check("暗い紙でも並ぶ", () => Notes().Count == 4, 30000);

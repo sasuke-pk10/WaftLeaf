@@ -1,6 +1,6 @@
 # プライバシーポリシー / Privacy Policy
 
-WaftLeaf · sasuke-pk10 · 2026-12-25
+WaftLeaf · paosuke-pk10 · 2026-12-25
 
 ## 日本語
 

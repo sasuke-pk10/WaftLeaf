@@ -46,8 +46,16 @@ jobs:
       - name: 今の版と、上書きを試すための次の版を作る
         shell: pwsh
         run: |
-          ./packaging/Build-Msix.ps1 -PublishDir publish -Arch ${{ matrix.arch }} -Version 1.0.0 -Out "$PWD\dist\v1.msix"
-          ./packaging/Build-Msix.ps1 -PublishDir publish -Arch ${{ matrix.arch }} -Version 1.0.1 -Out "$PWD\dist\v2.msix"
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:PYTHONUTF8 = 1
+          $v = [version]([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          $versions = @{ v1 = "$v"; v2 = "$($v.Major).$($v.Minor).$($v.Build + 1)" }
+          foreach ($n in 'v1', 'v2') {
+            ./packaging/Build-Msix.ps1 -PublishDir publish -Arch ${{ matrix.arch }} -Version $versions[$n] -Out "$PWD\made\$n.msix"
+            # Store に出すときと同じ手順で発行者を差し替え、それを入れて確かめる
+            New-Item -ItemType Directory dist -Force | Out-Null
+            python packaging/identify.py made\$n.msix dist\$n.msix --publisher 'CN=WaftLeaf Test'
+          }
       - uses: actions/upload-artifact@v7
         with:
           name: msix-${{ matrix.arch }}
@@ -78,6 +86,8 @@ jobs:
           Set-WinUserLanguageList -LanguageList en-US,ja-JP -Force
           New-Item -Force HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE | New-ItemProperty -Force -Name DisablePrivacyExperience -Value 1 | Out-Null
           Get-Process WWAHost, UserOOBEBroker, CloudExperienceHostBroker, StartMenuExperienceHost, SearchHost -ErrorAction SilentlyContinue | Stop-Process -Force
+          # 試験の途中で「WSL を更新してください」の画面が割り込み、前面を奪うことがある
+          New-Item -Force 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\wsl.exe' | New-ItemProperty -Force -Name Debugger -Value "$env:windir\System32\systray.exe" | Out-Null
           choco install ffmpeg --no-progress -y | Select-Object -Last 3
       - name: 新しく入れて使う
         shell: pwsh
@@ -85,7 +95,7 @@ jobs:
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           ./packaging/Install-Test.ps1 -Msix dist\v1.msix, dist\v2.msix
           Add-AppxPackage dist\v1.msix
-          $family = (Get-AppxPackage sasuke-pk10.WaftLeaf).PackageFamilyName
+          $family = (Get-AppxPackage paosuke-pk10.WaftLeaf).PackageFamilyName
           "FAMILY=$family" >> $env:GITHUB_ENV
           New-Item -ItemType Directory shots -Force | Out-Null
           $ffmpeg = Get-Command ffmpeg -ErrorAction SilentlyContinue
@@ -102,10 +112,11 @@ jobs:
         shell: pwsh
         run: |
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $before = [version](Get-AppxPackage paosuke-pk10.WaftLeaf).Version
           Add-AppxPackage dist\v2.msix -ForceApplicationShutdown
-          $version = (Get-AppxPackage sasuke-pk10.WaftLeaf).Version
+          $version = (Get-AppxPackage paosuke-pk10.WaftLeaf).Version
           "入っている版: $version"
-          if ($version -ne '1.0.1.0') { throw '新しい版になっていません' }
+          if ([version]$version -le $before) { throw '新しい版になっていません' }
           ./e2e/E2E.exe $env:FAMILY updated shots
       - name: Store に載せる画像を撮る
         if: matrix.arch == 'x64' && (success() || failure())

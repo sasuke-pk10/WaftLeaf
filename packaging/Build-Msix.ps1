@@ -8,10 +8,10 @@ param(
     [Parameter(Mandatory)][string]$Out,
     # 4桁目は Store が使うので、必ず 0 にする
     [Parameter(Mandatory)][ValidatePattern('^[1-9]\d*\.\d+\.\d+$')][string]$Version,
-    # Partner Center の「製品 ID」に表示される値
-    [string]$Name = 'sasuke-pk10.WaftLeaf',
-    [string]$Publisher = 'CN=sasuke-pk10',
-    [string]$PublisherDisplayName = 'sasuke-pk10'
+    [string]$Name = 'paosuke-pk10.WaftLeaf',
+    # Store に出すときの値は公開せず、identify.py で差し替える
+    [string]$Publisher = 'CN=Placeholder',
+    [string]$PublisherDisplayName = 'paosuke-pk10'
 )
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
