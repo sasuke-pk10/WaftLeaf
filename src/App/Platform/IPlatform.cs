@@ -31,10 +31,13 @@ public interface IPlatform
     /// <summary>見えるだけで、クリックもフォーカスも受けないウィンドウにする。</summary>
     void MakeOverlay(Window window);
 
-    /// <summary>別のアプリを使っている最中でも、キー入力を受け取れるようにする。それまで使っていたアプリは覚えておく。</summary>
+    /// <summary>フォーカスを動かさずに、ほかの付箋より手前へ出す。</summary>
+    void Raise(Window window);
+
+    /// <summary>別のアプリを使っている最中でも、キー入力を受け取れるようにする。</summary>
     void TakeFocus(Window window);
 
-    /// <summary><see cref="TakeFocus"/> の前に使っていたアプリへ戻る。</summary>
+    /// <summary>直前まで使っていた別のアプリへ戻る。</summary>
     void ReturnFocus();
 
     /// <summary>タスクバーが明るい配色か。トレイのアイコンの色を選ぶ。</summary>

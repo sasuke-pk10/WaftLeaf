@@ -67,21 +67,17 @@ sealed class WindowsPlatform : IPlatform
         window.Opened += (_, _) => Native.SetLayeredWindowAttributes(Handle(window), 0, 255, Native.LWA_ALPHA);
     }
 
-    nint _previous;
+    public void Raise(Window window) => Native.RaiseTopmost(Handle(window));
 
     public void TakeFocus(Window window)
     {
-        var current = Native.GetForegroundWindow();
-        Native.GetWindowThreadProcessId(current, out var pid);
-        if (current != 0 && pid != (uint)Environment.ProcessId) _previous = current;
         window.Activate();
         Native.SetForegroundWindow(Handle(window));
     }
 
     public void ReturnFocus()
     {
-        if (_previous != 0 && Native.IsWindowVisible(_previous)) Native.SetForegroundWindow(_previous);
-        _previous = 0;
+        if (Native.LastUsedWindowOfOthers() is not 0 and var last) Native.SetForegroundWindow(last);
     }
 
     public bool TaskbarIsLight =>

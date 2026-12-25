@@ -40,6 +40,7 @@ sealed class FakePlatform : IPlatform, IUpdateSource
     public Action<HotkeyAction> Press = _ => { };
     public void MakeNote(Window window) { }
     public void MakeOverlay(Window window) { }
+    public void Raise(Window window) { }
     public void TakeFocus(Window window) => window.Activate();
     public void ReturnFocus() => ReturnedFocus++;
     public LaunchAtLogin Launch = LaunchAtLogin.Off;

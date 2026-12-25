@@ -83,6 +83,7 @@ public sealed class Shell : IDisposable
         {
             _board = new(this);
             _board.Closed += (_, _) => { _board = null; ListenHotkeys(); };
+            _board.FitTo(Desk.ScreenForNew());
             _board.Show();
         }
         if (_board.WindowState == WindowState.Minimized) _board.WindowState = WindowState.Normal;

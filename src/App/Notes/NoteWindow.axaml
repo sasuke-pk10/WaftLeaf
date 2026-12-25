@@ -5,7 +5,7 @@
         x:Class="WaftLeaf.App.Notes.NoteWindow"
         Title="WaftLeaf 付箋"
         WindowDecorations="None" CanMaximize="False" CanMinimize="False"
-        ShowInTaskbar="False" Topmost="True" Background="Transparent" TransparencyLevelHint="Transparent"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" Background="Transparent" TransparencyLevelHint="Transparent"
         WindowStartupLocation="Manual">
   <!-- 余白は影の分。ここはクリックを受けてしまうので、広げすぎない -->
   <Panel x:Name="Root" Margin="12,8,12,16">

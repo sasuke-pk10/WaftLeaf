@@ -161,8 +161,10 @@ public sealed class Desk : IDisposable
         var hidden = Book.ToggleAll();
         SaveNow();
         if (!hidden) { Call(Book.Notes); return; }
+        var wasWriting = Writing is not null;
         Fly([.. _windows.Values.Select(w => (w, MotionKind.Hide))]);
         _windows.Clear();
+        if (wasWriting) Platform.ReturnFocus();
     }
 
     public void DeleteForever(Guid id)
@@ -250,14 +252,14 @@ public sealed class Desk : IDisposable
             }
             window.UpdateLayout();
             flights.Add(new(window.TakeSprite(), kind, window.PaperOrigin, window.RenderScaling, Stagger * flights.Count,
-                arriving ? null : window.Close, arriving ? () => window.ShowsPaper = true : null));
+                arriving ? null : window.Close, arriving ? window.ShowPaper : null));
         }
         _stage.Play(flights);
     }
 
     IReadOnlyList<ScreenArea> Screens() => [.. _stage.Screens.All.Select(ToArea)];
 
-    ScreenArea ScreenForNew()
+    public ScreenArea ScreenForNew()
     {
         var active = _windows.Values.FirstOrDefault(w => w.IsActive);
         var screen = (active is null ? null : _stage.Screens.ScreenFromWindow(active)) ?? _stage.Screens.Primary ?? _stage.Screens.All.FirstOrDefault();

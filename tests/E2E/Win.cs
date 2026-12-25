@@ -19,6 +19,15 @@ static class Win
     [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(nint v);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextW(nint h, StringBuilder s, int n);
 
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")] static extern bool GetSetting(uint action, uint param, out int value, uint flags);
+    [DllImport("user32.dll", EntryPoint = "SystemParametersInfoW")] static extern bool SetSetting(uint action, uint param, nint value, uint flags);
+
+    public static bool Animations
+    {
+        get => GetSetting(0x1042, 0, out var on, 0) && on != 0;
+        set => SetSetting(0x1043, 0, value ? 1 : 0, 2);
+    }
+
     delegate bool EnumProc(nint h, nint l);
     struct RECT { public int L, T, R, B; }
 
@@ -77,11 +86,30 @@ static class Win
         foreach (var c in letters) Keys((byte)char.ToUpperInvariant(c));
     }
 
+    public static Bitmap Grab(Rectangle area)
+    {
+        var b = new Bitmap(area.Width, area.Height);
+        using var g = Graphics.FromImage(b);
+        g.CopyFromScreen(area.Location, default, area.Size);
+        return b;
+    }
+
+    /// <summary>見た目が違う点の割合。</summary>
+    public static double Difference(Bitmap a, Bitmap b)
+    {
+        int differ = 0, all = 0;
+        for (var y = 0; y < a.Height; y += 4)
+            for (var x = 0; x < a.Width; x += 4, all++)
+            {
+                var (p, q) = (a.GetPixel(x, y), b.GetPixel(x, y));
+                if (Math.Abs(p.R - q.R) + Math.Abs(p.G - q.G) + Math.Abs(p.B - q.B) > 12) differ++;
+            }
+        return (double)differ / all;
+    }
+
     public static void Shot(string path)
     {
-        var area = System.Windows.Forms.Screen.PrimaryScreen!.Bounds;
-        using var b = new Bitmap(area.Width, area.Height);
-        using (var g = Graphics.FromImage(b)) g.CopyFromScreen(area.Location, default, area.Size);
+        using var b = Grab(System.Windows.Forms.Screen.PrimaryScreen!.Bounds);
         b.Save(path, ImageFormat.Png);
     }
 }

@@ -102,6 +102,45 @@ public class ShellTests
         Assert.Equal(TrashRetention.OneHour, t.Desk.Settings.TrashRetention);
     }
 
+    [AvaloniaFact]
+    public void ゴミ箱から戻しても_一覧の操作は途切れない()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        t.Desk.NewNote();
+        var id = t.Only.NoteId;
+        t.Desk.Peel(id);
+        shell.ShowBoard(BoardTab.Trash);
+        TestDesk.Settle(20);
+        t.Desk.Restore(id);
+        TestDesk.Settle(20);
+        Assert.False(t.Only.IsActive);
+        Assert.True(shell.OpenBoard!.IsActive);
+    }
+
+    [AvaloniaFact]
+    public void 書いている付箋ごと全部隠すと_元のアプリへ戻る()
+    {
+        using var t = new TestDesk();
+        t.Desk.NewNote();
+        TestDesk.Settle();
+        t.Desk.ToggleAll();
+        Assert.Equal(1, t.Platform.ReturnedFocus);
+        t.Desk.ToggleAll();
+        Assert.False(t.Only.IsActive);
+    }
+
+    [AvaloniaFact]
+    public void 低い画面では_一覧が収まる高さになる()
+    {
+        using var t = new TestDesk();
+        using var shell = new Shell(t.Desk);
+        var board = new BoardWindow(shell);
+        board.FitTo(new(0, 0, 1920, 1032, 2));
+        Assert.Equal(516, board.Height);
+        board.Close();
+    }
+
     static void Click(Window window, string label)
     {
         TestDesk.Settle(20);

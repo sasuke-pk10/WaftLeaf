@@ -29,6 +29,14 @@ public partial class BoardWindow : Window
     bool _refreshQueued, _askingEmpty;
     Action? _emptyAction, _emptyLink;
 
+    /// <summary>小さい画面や拡大表示でも、上下が切れない大きさで開く。</summary>
+    public void FitTo(ScreenArea screen)
+    {
+        var room = screen.Height / screen.Scale;
+        MinHeight = Math.Min(MinHeight, room);
+        Height = Math.Min(Height, room);
+    }
+
     public BoardWindow(Shell shell)
     {
         (_shell, _desk) = (shell, shell.Desk);

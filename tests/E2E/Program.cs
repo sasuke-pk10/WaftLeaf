@@ -10,6 +10,9 @@ using System.Windows.Forms;
 // first は新しく入れた直後、updated は新しい版を上書きした直後に実行する。
 
 Win.SetProcessDpiAwarenessContext(-4);
+// サーバー版の Windows では切られていることがあり、そのままだと動きを確かめられない
+Console.WriteLine($"    Windows のアニメーション設定: {(Win.Animations ? "入" : "切。入れて試します")}");
+Win.Animations = true;
 var (family, stage, output) = (args[0], args[1], Directory.CreateDirectory(args[2]).FullName);
 var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", family, "LocalCache", "Local", "WaftLeaf");
 var failures = 0;
@@ -92,10 +95,14 @@ void First()
     Check("Ctrl+D では、まだ剥がれない", () => Saved().All(n => !n.Peeled));
     var before = clicks;
     Win.Keys(Win.Enter);
-    Thread.Sleep(120);
-    Shot("peeling");
-    Win.Click(peeled.X + peeled.Width / 2, peeled.Y + peeled.Height / 2);
+    Thread.Sleep(150);
+    // 重なっている「ようこそ」の付箋に当たらない、左端を押す
+    Win.Click(peeled.X + 26, peeled.Y + peeled.Height / 2);
+    var flying = Win.Grab(peeled);
     Check("剥がれて舞っている紙は、下のアプリへのクリックを邪魔しない", () => clicks == before + 1);
+    Thread.Sleep(900);
+    Check("剥がした紙が舞うのが見える", () => Win.Difference(flying, Win.Grab(peeled)) > 0.05, 0);
+    flying.Save(Path.Combine(output, "first-peeling.png"));
     Check("Enter で剥がれ、ゴミ箱に入る", () => Saved().Any(n => n is { Text: "hellox", Peeled: true }));
     Thread.Sleep(900);
 
@@ -108,6 +115,8 @@ void First()
     Shot("trash");
     Win.Keys(Win.Enter);
     Check("ゴミ箱で Enter を押すと元に戻る", () => Saved().Any(n => n is { Text: "hellox", Peeled: false, Hidden: false }) && Notes().Count == 2);
+    Check("元に戻しても、一覧の操作を続けられる", () => Win.GetForegroundWindow() == Board()?.Handle, 0);
+    Check("一覧が画面からはみ出さない", () => Screen.PrimaryScreen!.WorkingArea.Contains(Board()!.Bounds), 0);
 
     Win.Keys((byte)Win.Ctrl, (byte)'3');
     Thread.Sleep(500);
@@ -133,6 +142,7 @@ void First()
     Check("つかんで動かせ、場所が残る", () => Notes().Any(n => n.Handle == note.Handle && Math.Abs(n.Bounds.X - (note.Bounds.X - 300)) < 12)
         && Saved().Any(n => Math.Abs(n.X - (note.Bounds.X - 300)) < 12));
 
+    ReturnsToLastUsed();
     Tray();
 
     Launch();
@@ -161,6 +171,31 @@ void Updated()
     Check("更新の直前に書いた文字が残っている", () => Saved().Any(n => n.Text == "kept") && Saved().Any(n => n.Text == "hellox"));
     Thread.Sleep(1000);
     Shot("after-update");
+}
+
+// 付箋を呼び出した後で別のアプリに移り、付箋を直接クリックして書いた場合
+void ReturnsToLastUsed()
+{
+    UseOther();
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+    Thread.Sleep(400);
+    var second = form.Invoke(() =>
+    {
+        var f = new Form { Text = "Second app", StartPosition = FormStartPosition.Manual, Bounds = new(40, 420, 300, 200) };
+        f.Show();
+        return f;
+    });
+    Win.Click(190, 520);
+    Thread.Sleep(300);
+    var note = Notes().MaxBy(n => n.Bounds.X)!;
+    Win.Click(note.Bounds.Right - 60, note.Bounds.Y + 100);
+    Thread.Sleep(300);
+    Win.Keys(Win.Ctrl, (byte)'W');
+    Check("付箋を直接クリックして書いた後も、最後に使っていたアプリに戻る", () => Win.GetForegroundWindow() == form.Invoke(() => second.Handle));
+    form.Invoke(second.Close);
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+    Check("隠した付箋を戻す", () => Notes().Count == 2);
+    Thread.Sleep(400);
 }
 
 void Tray()

@@ -11,8 +11,8 @@ namespace WaftLeaf.App.Stage;
 /// <summary>飛んでいる1枚。</summary>
 /// <param name="Origin">付箋の左上（画面の物理ピクセル）。</param>
 /// <param name="Started">舞台側の最初のコマが出たとき。ここで本物の付箋を隠すと、消えて見える瞬間がない。</param>
-/// <param name="Finished">動き終わったとき。ここで本物を見せる。</param>
-public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Origin, double Scale, TimeSpan Delay, Action? Started, Action? Finished);
+/// <param name="Finished">動き終わったとき。ここで本物を見せ、画面に出たら渡された処理を呼ぶ。それまで舞台の紙を残し、途切れて見えないようにする。</param>
+public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Origin, double Scale, TimeSpan Delay, Action? Started, Action<Action>? Finished);
 
 /// <summary>
 /// 付箋の動きだけを見せる、クリックを通す透明なウィンドウ。操作の結果は先に確定していて、ここが途中で止まっても付箋の状態は変わらない。
@@ -23,6 +23,10 @@ public sealed class StageWindow : Window
     // めくれた紙と影がはみ出す余地
     const double Spill = 190;
 
+    // 本物が出たという知らせが来なくても（直後に閉じられたときなど）、紙を残し続けない
+    static readonly TimeSpan HandOverLimit = TimeSpan.FromMilliseconds(250);
+
+    readonly IPlatform _platform;
     readonly View _view;
     readonly List<Running> _running = [];
     readonly Stopwatch _clock = new();
@@ -33,10 +37,12 @@ public sealed class StageWindow : Window
         public readonly Flight Flight = flight;
         public readonly TimeSpan From = from;
         public int Frames;
+        public bool Finished, HandedOver;
     }
 
     public StageWindow(IPlatform platform)
     {
+        _platform = platform;
         Title = "";
         WindowDecorations = WindowDecorations.None;
         CanResize = false;
@@ -60,6 +66,7 @@ public sealed class StageWindow : Window
         _running.AddRange(flights.Select(f => new Running(f, now + f.Delay)));
         Cover();
         if (!IsVisible) Show();
+        _platform.Raise(this);
         if (!_ticking) { _ticking = true; RequestAnimationFrame(Tick); }
         _view.InvalidateVisual();
     }
@@ -88,9 +95,16 @@ public sealed class StageWindow : Window
         {
             // 2コマ目の時点で、1コマ目は画面に出ている
             if (++r.Frames == 2) r.Flight.Started?.Invoke();
-            if (now - r.From < Motion.Duration(r.Flight.Kind)) continue;
+            var over = now - r.From - Motion.Duration(r.Flight.Kind);
+            if (over < TimeSpan.Zero) continue;
+            if (!r.Finished)
+            {
+                r.Finished = true;
+                if (r.Flight.Finished is { } finished) finished(() => r.HandedOver = true);
+                else r.HandedOver = true;
+            }
+            if (!r.HandedOver && over < HandOverLimit) continue;
             _running.Remove(r);
-            r.Flight.Finished?.Invoke();
             r.Flight.Sprite.Dispose();
         }
         _view.InvalidateVisual();

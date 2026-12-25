@@ -30,9 +30,15 @@ static partial class Native
     [DllImport("user32.dll")] public static extern bool UnregisterHotKey(nint hwnd, int id);
     [DllImport("user32.dll")] public static extern bool SetLayeredWindowAttributes(nint hwnd, uint key, byte alpha, uint flags);
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(nint hwnd);
-    [DllImport("user32.dll")] public static extern nint GetForegroundWindow();
-    [DllImport("user32.dll")] public static extern bool IsWindowVisible(nint hwnd);
-    [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(nint hwnd, out uint pid);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(nint hwnd);
+    [DllImport("user32.dll")] static extern bool IsIconic(nint hwnd);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(nint hwnd, out uint pid);
+    [DllImport("user32.dll")] static extern int GetWindowLongW(nint hwnd, int index);
+    [DllImport("user32.dll")] static extern nint MonitorFromWindow(nint hwnd, uint flags);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc proc, nint param);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int w, int h, uint flags);
+    [DllImport("dwmapi.dll")] static extern int DwmGetWindowAttribute(nint hwnd, int attribute, out int value, int size);
+    delegate bool EnumProc(nint hwnd, nint param);
     [DllImport("user32.dll")] static extern bool SystemParametersInfoW(uint action, uint param, out int value, uint flags);
     [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern nint GetModuleHandleW(string? name);
@@ -42,6 +48,34 @@ static partial class Native
 
     // 2: 全画面のアプリ、3: 全画面の Direct3D、4: プレゼンテーション
     public static bool IsPresenting => SHQueryUserNotificationState(out var state) == 0 && state is 2 or 3 or 4;
+
+    public static void RaiseTopmost(nint hwnd)
+    {
+        const uint noSize = 1, noMove = 2, noActivate = 0x10;
+        SetWindowPos(hwnd, -1, 0, 0, 0, 0, noSize | noMove | noActivate);
+    }
+
+    /// <summary>
+    /// ほかのアプリのうち、最後に使っていたウィンドウ。使ったウィンドウほど手前にあることを利用する。付箋を直接クリックして
+    /// 書き始めたときも正しく戻れるよう、こちらで覚えておくことはしない。LiltSpace が画面の外へ退避したウィンドウは選ばない
+    /// （選ぶと、別のスペースへ切り替わってしまう）。
+    /// </summary>
+    public static nint LastUsedWindowOfOthers()
+    {
+        const uint topmost = 8;
+        const int exStyle = -20, cloaked = 14;
+        nint found = 0;
+        EnumWindows((h, _) =>
+        {
+            GetWindowThreadProcessId(h, out var pid);
+            if (pid == (uint)Environment.ProcessId || !IsWindowVisible(h) || IsIconic(h) || MonitorFromWindow(h, 0) == 0) return true;
+            if (((uint)GetWindowLongW(h, exStyle) & (topmost | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE)) != 0) return true;
+            if (DwmGetWindowAttribute(h, cloaked, out var hidden, sizeof(int)) == 0 && hidden != 0) return true;
+            found = h;
+            return false;
+        }, 0);
+        return found;
+    }
 
     /// <summary>画面に出ない、メッセージを受けるだけのウィンドウ。proc は呼び出し側が参照を保ち続けること。</summary>
     public static nint CreateMessageWindow(string className, WndProc proc)

@@ -79,6 +79,14 @@ public partial class NoteWindow : Window
     /// <summary>演出の間だけ本物を見えなくする。入力は受け続ける。</summary>
     public bool ShowsPaper { set => Root.Opacity = value ? 1 : 0; }
 
+    /// <summary>本物を見せ、実際に画面へ出たところで知らせる。</summary>
+    public void ShowPaper(Action shown)
+    {
+        ShowsPaper = true;
+        // 1回目で描き始め、2回目の時点で画面に出ている
+        RequestAnimationFrame(_ => RequestAnimationFrame(_ => shown()));
+    }
+
     /// <summary>いまの見た目を写し取る。確認中なら、葉先が持ち上がった状態から続けられる絵を渡す。</summary>
     public PaperSprite TakeSprite()
     {

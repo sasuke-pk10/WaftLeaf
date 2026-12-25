@@ -22,6 +22,7 @@ sealed class DevPlatform : IPlatform
     public IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed) => [];
     public void MakeNote(Window window) { }
     public void MakeOverlay(Window window) { }
+    public void Raise(Window window) => (window.Topmost, window.Topmost) = (false, true);
     public void TakeFocus(Window window) => window.Activate();
     public void ReturnFocus() { }
     public Task<LaunchAtLogin> GetLaunchAtLoginAsync() => Task.FromResult(LaunchAtLogin.Unavailable);
