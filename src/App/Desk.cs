@@ -96,11 +96,21 @@ public sealed class Desk : IDisposable
     {
         var screen = ScreenForNew();
         var place = Placement.ForNew(screen, NewWidth, NewHeight, Book.Notes.Where(n => !n.IsHidden).Select(n => n.Place));
-        var note = Book.Add(Time.GetLocalNow(), "", Papers.Get(Settings.LastPaper).Key, place);
+        var note = Book.Add(Time.GetLocalNow(), "", NextPaper(), place);
         // 直後の打鍵を取りこぼさないよう、動きを待たずに本物を出して入力を受け始める
         var window = Open(note);
         Platform.TakeFocus(window);
         Fly([(window, MotionKind.Paste)]);
+    }
+
+    // 色で見分けられるよう、出すたびに次の色にする
+    string NextPaper()
+    {
+        var last = Papers.All.ToList().FindIndex(p => p.Key == Settings.LastPaper);
+        var next = Papers.All[(last + 1) % Papers.All.Count].Key;
+        Settings.LastPaper = next;
+        SaveSettings();
+        return next;
     }
 
     public void Hide(Guid id)
@@ -193,8 +203,6 @@ public sealed class Desk : IDisposable
     public void SetPaper(Guid id, string key)
     {
         Book.SetPaper(id, key);
-        Settings.LastPaper = key;
-        SaveSettings();
         if (_windows.TryGetValue(id, out var window)) window.SetPaper(key);
     }
 
@@ -251,7 +259,7 @@ public sealed class Desk : IDisposable
                 continue;
             }
             window.UpdateLayout();
-            flights.Add(new(window.TakeSprite(), kind, window.PaperOrigin, window.RenderScaling, Stagger * flights.Count,
+            flights.Add(new(window.TakeSprite(), kind, window.PaperOrigin, window.DesktopScaling, Stagger * flights.Count,
                 arriving ? null : window.Close, arriving ? window.ShowPaper : null));
         }
         _stage.Play(flights);

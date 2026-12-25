@@ -139,6 +139,8 @@
       </Transitions>
     </Setter>
   </Style>
+  <Style Selector="Border.cardtools"><Setter Property="Opacity" Value="0" /><Setter Property="IsHitTestVisible" Value="False" /></Style>
+  <Style Selector="Border.card:pointerover Border.cardtools"><Setter Property="Opacity" Value="1" /><Setter Property="IsHitTestVisible" Value="True" /></Style>
   <Style Selector="Border.card.away"><Setter Property="Opacity" Value="0.66" /></Style>
   <Style Selector="Border.card:pointerover">
     <Setter Property="RenderTransform" Value="translateY(-1px)" />

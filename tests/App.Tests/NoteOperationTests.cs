@@ -8,6 +8,16 @@ namespace WaftLeaf.App.Tests;
 public class NoteOperationTests
 {
     [AvaloniaFact]
+    public void 新しい付箋は_出すたびに色が変わり_一巡する()
+    {
+        using var t = new TestDesk();
+        for (var i = 0; i < 7; i++) t.Desk.NewNote();
+        var papers = t.Desk.Book.Notes.Select(n => n.Paper).Reverse().ToList();
+        Assert.Equal(6, papers.Take(6).Distinct().Count());
+        Assert.Equal(papers[0], papers[6]);
+    }
+
+    [AvaloniaFact]
     public void 新しい付箋は_出した直後から打った文字を受け取る()
     {
         using var t = new TestDesk();

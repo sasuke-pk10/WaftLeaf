@@ -1,3 +1,6 @@
+using Avalonia.VisualTree;
+using Avalonia.Controls;
+using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -59,6 +62,71 @@ public class BoardTests
         Press(board, PhysicalKey.Enter);
         Assert.Empty(t.Desk.Book.Trash);
         Assert.Contains(t.Desk.OpenNotes, w => w.NoteId == target.Id);
+    }
+
+    [AvaloniaFact]
+    public void マウスだけで_開く_隠す_出す_剥がす_元に戻すができる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        var board = shell.OpenBoard!;
+        var id = t.Desk.Book.Notes[0].Id;
+        Click(board, Card(board, id).FindControl<TextBlock>("Title")!);
+        Assert.Contains(t.Desk.OpenNotes, w => w.NoteId == id);
+
+        ClickTool(board, id, "Toggle");
+        Assert.True(t.Desk.Book.Find(id)!.IsHidden);
+        ClickTool(board, id, "Toggle");
+        Assert.False(t.Desk.Book.Find(id)!.IsHidden);
+
+        ClickTool(board, id, "Peel");
+        Assert.Empty(t.Desk.Book.Trash);
+        Click(board, Card(board, id).FindControl<Button>("Yes")!);
+        Assert.Single(t.Desk.Book.Trash);
+
+        Click(board, board.FindControl<Control>("TrashTab")!);
+        Click(board, Card(board, id).FindControl<TextBlock>("Title")!);
+        Assert.Single(t.Desk.Book.Trash);
+        Click(board, Card(board, id).FindControl<Button>("Restore")!);
+        Assert.Empty(t.Desk.Book.Trash);
+    }
+
+    [AvaloniaFact]
+    public void ゴミ箱の最後の1枚を戻した後も_キー操作を続けられる()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        t.Desk.Peel(t.Desk.Book.Notes[0].Id);
+        var board = shell.OpenBoard!;
+        Press(board, PhysicalKey.Digit2, RawInputModifiers.Control);
+        Press(board, PhysicalKey.Enter);
+        Assert.Empty(t.Desk.Book.Trash);
+        Press(board, PhysicalKey.Digit3, RawInputModifiers.Control);
+        Assert.Equal(BoardTab.Settings, board.Tab);
+    }
+
+    static CardView Card(BoardWindow board, Guid id) =>
+        board.GetVisualDescendants().OfType<CardView>().First(c => c.Model?.Note.Id == id && c.IsEffectivelyVisible);
+
+    // 道具は、紙にマウスを乗せると出る
+    static void ClickTool(BoardWindow board, Guid id, string name)
+    {
+        board.MouseMove(Center(board, Card(board, id)));
+        TestDesk.Settle(250);
+        if (name == "Toggle") board.Save("board-hover");
+        Click(board, Card(board, id).FindControl<Button>(name)!);
+    }
+
+    static Point Center(Window window, Control c) => c.TranslatePoint(new(c.Bounds.Width / 2, c.Bounds.Height / 2), window)!.Value;
+
+    static void Click(BoardWindow board, Control target)
+    {
+        TestDesk.Settle(20);
+        var at = Center(board, target);
+        board.MouseMove(at);
+        board.MouseDown(at, MouseButton.Left);
+        board.MouseUp(at, MouseButton.Left);
+        TestDesk.Settle(20);
     }
 
     [AvaloniaFact]

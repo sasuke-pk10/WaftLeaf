@@ -127,6 +127,8 @@ public sealed class CardList : UserControl
 
     public void Open(CardModel m) => Opened?.Invoke(m.Note);
 
+    public void Toggle(CardModel m) => Toggled?.Invoke(m.Note);
+
     public void AskRemove(CardModel m)
     {
         Mark(m, true);
@@ -160,7 +162,7 @@ public sealed class CardList : UserControl
         switch (e.Key)
         {
             case Key.Enter: Open(m); break;
-            case Key.Space: Toggled?.Invoke(m.Note); break;
+            case Key.Space: Toggle(m); break;
             case Key.Delete or Key.Back: AskRemove(m); break;
             case Key.Left: Move(-1); break;
             case Key.Right: Move(1); break;

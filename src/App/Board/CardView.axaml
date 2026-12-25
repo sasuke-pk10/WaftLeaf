@@ -27,6 +27,12 @@
           <TextBlock x:Name="Body" FontSize="11.5" LineHeight="18" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
         </StackPanel>
       </DockPanel>
+      <Border x:Name="Tools" Classes="cardtools" Background="{Binding #Card.Background}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,8" CornerRadius="6">
+        <StackPanel Orientation="Horizontal" Spacing="2">
+          <Button x:Name="Toggle" Classes="tool" Focusable="False" />
+          <Button x:Name="Peel" Classes="tool peel" Focusable="False" Content="剥がす" />
+        </StackPanel>
+      </Border>
       <Border x:Name="Ask" Classes="confirm" VerticalAlignment="Bottom" Margin="8" Padding="9,8">
         <StackPanel Spacing="7">
           <TextBlock x:Name="Question" Foreground="{DynamicResource Text1}" FontSize="12" FontWeight="Bold" />

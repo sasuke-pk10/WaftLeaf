@@ -9,7 +9,8 @@ using WaftLeaf.App.Platform;
 namespace WaftLeaf.App.Stage;
 
 /// <summary>飛んでいる1枚。</summary>
-/// <param name="Origin">付箋の左上（画面の物理ピクセル）。</param>
+/// <param name="Origin">付箋の左上（画面の座標）。</param>
+/// <param name="Scale">画面の座標での拡大率。</param>
 /// <param name="Started">舞台側の最初のコマが出たとき。ここで本物の付箋を隠すと、消えて見える瞬間がない。</param>
 /// <param name="Finished">動き終わったとき。ここで本物を見せ、画面に出たら渡された処理を呼ぶ。それまで舞台の紙を残し、途切れて見えないようにする。</param>
 public sealed record Flight(PaperSprite Sprite, MotionKind Kind, PixelPoint Origin, double Scale, TimeSpan Delay, Action? Started, Action<Action>? Finished);
@@ -84,8 +85,8 @@ public sealed class StageWindow : Window
         }
         if (area is not { } a) return;
         Position = a.Position;
-        Width = a.Width / RenderScaling;
-        Height = a.Height / RenderScaling;
+        Width = a.Width / DesktopScaling;
+        Height = a.Height / DesktopScaling;
     }
 
     void Tick(TimeSpan _)
@@ -120,8 +121,8 @@ public sealed class StageWindow : Window
         {
             var t = Math.Clamp((_clock.Elapsed - r.From) / Motion.Duration(r.Flight.Kind), 0, 1);
             var f = r.Flight;
-            var at = new Point((f.Origin.X - Position.X) / RenderScaling, (f.Origin.Y - Position.Y) / RenderScaling);
-            yield return (f.Sprite, Motion.At(f.Kind, t, f.Sprite.Size.Width, f.Sprite.Size.Height), at, f.Scale / RenderScaling);
+            var at = new Point((f.Origin.X - Position.X) / DesktopScaling, (f.Origin.Y - Position.Y) / DesktopScaling);
+            yield return (f.Sprite, Motion.At(f.Kind, t, f.Sprite.Size.Width, f.Sprite.Size.Height), at, f.Scale / DesktopScaling);
         }
     }
 

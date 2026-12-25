@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using WaftLeaf.App.Paper;
 using WaftLeaf.Core;
 
@@ -19,7 +20,10 @@ public partial class CardView : UserControl
         _list = list;
         InitializeComponent();
         PointerPressed += (_, e) => { if (Model is { } m && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) _list.Select(m, focus: true); };
-        DoubleTapped += (_, _) => { if (Model is { Asking: false } m) _list.Open(m); };
+        // ゴミ箱の紙は「元に戻す」を押したときだけ戻す。眺めるつもりのクリックで画面に出てこないようにする
+        Tapped += (_, e) => { if (Model is { Asking: false, Note.PeeledAt: null } m && (e.Source as Visual)?.FindAncestorOfType<Button>(true) is null) _list.Open(m); };
+        Toggle.Click += (_, _) => { if (Model is { } m) _list.Toggle(m); };
+        Peel.Click += (_, _) => { if (Model is { } m) _list.AskRemove(m); };
         GotFocus += (_, _) => { if (Model is { } m) _list.Select(m, focus: false); };
         Restore.Click += (_, _) => { if (Model is { } m) _list.Open(m); };
         Discard.Click += (_, _) => { if (Model is { } m) _list.AskRemove(m); };
@@ -84,6 +88,8 @@ public partial class CardView : UserControl
         State.Text = m.Writing ? "入力中" : note.IsHidden ? "非表示" : m.Time;
         Meta.IsVisible = !trash;
         Meta.Text = m.Selected ? "開く ↵" : note.IsHidden ? m.Time : "";
+        Tools.IsVisible = !trash && !m.Asking;
+        Toggle.Content = note.IsHidden ? "出す" : "隠す";
 
         TrashRow.IsVisible = trash;
         if (trash)
@@ -106,7 +112,7 @@ public partial class CardView : UserControl
     public (PaperSprite Sprite, PixelPoint Origin, double Scale) TakeSprite()
     {
         Ask.IsVisible = false;
-        var scale = TopLevel.GetTopLevel(this)!.RenderScaling;
-        return (PaperSprite.Capture(Card, scale, Card.CornerRadius, Model!.Tone.Back), Card.PointToScreen(default), scale);
+        var window = (Window)TopLevel.GetTopLevel(this)!;
+        return (PaperSprite.Capture(Card, window.RenderScaling, Card.CornerRadius, Model!.Tone.Back), Card.PointToScreen(default), window.DesktopScaling);
     }
 }

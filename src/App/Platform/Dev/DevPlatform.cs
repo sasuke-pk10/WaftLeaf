@@ -3,7 +3,7 @@ using WaftLeaf.Core;
 
 namespace WaftLeaf.App.Platform.Dev;
 
-/// <summary>Windows 以外で、見た目と動きを確かめるための実装。どこでも効くキーと自動起動は働かない。</summary>
+/// <summary>Windows 以外で、見た目と動きを確かめるための実装。自動起動と更新は働かない。</summary>
 sealed class DevPlatform : IPlatform
 {
     sealed class NoStore : IUpdateSource
@@ -19,7 +19,8 @@ sealed class DevPlatform : IPlatform
     public bool LaunchedAtLogin => false;
     public Window? DialogOwner { get; set; }
     public bool TaskbarIsLight => true;
-    public IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed) => [];
+    public IReadOnlyList<HotkeyAction> RegisterHotkeys(IReadOnlyDictionary<HotkeyAction, Hotkey> keys, Action<HotkeyAction> pressed) =>
+        OperatingSystem.IsMacOS() ? MacHotkeys.Register(keys, pressed) : [];
     public void MakeNote(Window window) { }
     public void MakeOverlay(Window window) { }
     public void Raise(Window window) => (window.Topmost, window.Topmost) = (false, true);

@@ -63,9 +63,9 @@ public partial class NoteWindow : Window
             Hint.IsVisible = Paper.Bounds.Width >= 230;
             SavePlace();
         };
-        Activated += (_, _) => { Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
+        Activated += (_, _) => { if (!_confirming) Editor.Focus(); Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
         Deactivated += (_, _) => { Classes.Remove("writing"); _desk.SaveNow(); _desk.OnWritingChanged(); };
-        Opened += (_, _) => { _ready = true; Editor.CaretIndex = Editor.Text?.Length ?? 0; Editor.Focus(); };
+        Opened += (_, _) => { _ready = true; Editor.CaretIndex = Editor.Text?.Length ?? 0; };
     }
 
     public Guid NoteId => _id;
@@ -73,8 +73,8 @@ public partial class NoteWindow : Window
 
     Size ShadeSize => new(Root.Margin.Left + Root.Margin.Right, Root.Margin.Top + Root.Margin.Bottom);
 
-    /// <summary>紙の左上（画面の物理ピクセル）。影の余白は含まない。</summary>
-    public PixelPoint PaperOrigin => Position + new PixelVector((int)Math.Round(Root.Margin.Left * RenderScaling), (int)Math.Round(Root.Margin.Top * RenderScaling));
+    /// <summary>紙の左上（画面の座標）。影の余白は含まない。</summary>
+    public PixelPoint PaperOrigin => Position + new PixelVector((int)Math.Round(Root.Margin.Left * DesktopScaling), (int)Math.Round(Root.Margin.Top * DesktopScaling));
 
     /// <summary>演出の間だけ本物を見えなくする。入力は受け続ける。</summary>
     public bool ShowsPaper { set => Root.Opacity = value ? 1 : 0; }

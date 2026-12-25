@@ -140,6 +140,7 @@ public partial class BoardWindow : Window
 
     void Refresh()
     {
+        var hadFocus = Cards.IsKeyboardFocusWithin;
         var now = _desk.Time.GetLocalNow();
         var keep = _desk.Settings.TrashRetention.ToTimeSpan();
         var (all, trash) = (_desk.Book.Notes, _desk.Book.Trash);
@@ -172,6 +173,8 @@ public partial class BoardWindow : Window
         EmptyTrashButton.Content = _askingEmpty ? "すべて消す" : "ゴミ箱を空にする";
         EmptyTrashCancel.IsVisible = _askingEmpty;
         _settings.Refresh();
+        // 選んでいた紙が最後の1枚だったときに、キーを受ける相手がいなくならないようにする
+        if (hadFocus && _tab != BoardTab.Settings && Cards.Count == 0) Dispatcher.UIThread.Post(FocusPage);
         ShowEmpty(all.Count, trash.Count, query);
         ShowKeys();
     }
