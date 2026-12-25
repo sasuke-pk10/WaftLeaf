@@ -320,6 +320,21 @@ public class BoardTests
     }
 
     [AvaloniaFact]
+    public void 一覧から開いた付箋を剥がしても_一覧へ戻る()
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t);
+        var board = shell.OpenBoard!;
+        Press(board, PhysicalKey.Enter);
+        t.Only.KeyPressQwerty(PhysicalKey.D, RawInputModifiers.Control);
+        TestDesk.Settle(20);
+        t.Only.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        TestDesk.Settle(20);
+        Assert.Single(t.Desk.Book.Trash);
+        Assert.Equal((true, 0), (board.IsActive, t.Platform.ReturnedFocus));
+    }
+
+    [AvaloniaFact]
     public void 一覧から開いて隠した後も_矢印とDelで続けて片付けられる()
     {
         using var t = new TestDesk();
