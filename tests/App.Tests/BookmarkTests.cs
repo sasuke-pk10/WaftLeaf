@@ -134,6 +134,110 @@ public class BookmarkTests
         Assert.False(shelf.IsVisible);
     }
 
+    static (Shell Shell, BookmarkWindow Shelf) Pick(TestDesk t, int count)
+    {
+        var shell = new Shell(t.Desk);
+        shell.Start(background: true);
+        TestDesk.Settle(20);
+        foreach (var n in t.Desk.Book.Notes.ToList()) { t.Desk.Peel(n.Id); t.Desk.DeleteForever(n.Id); }
+        var shelf = Hide(t, count);
+        t.Platform.Press(HotkeyAction.Shelf);
+        TestDesk.Settle(20);
+        return (shell, shelf);
+    }
+
+    static string Picked(TestDesk t) => t.Desk.OpenBookmarks.Single(w => w.IsPicking).Picked is { } id ? t.Desk.Book.Find(id)!.Text.Split('\n')[0] : "";
+
+    static void Press(Window w, params PhysicalKey[] keys)
+    {
+        foreach (var key in keys) w.KeyPressQwerty(key, RawInputModifiers.None);
+        TestDesk.Settle(20);
+    }
+
+    [AvaloniaFact]
+    public void キーで開いて矢印で選び_Enterでその1枚だけが戻って書ける()
+    {
+        using var t = new TestDesk();
+        var (shell, shelf) = Pick(t, 3);
+        using var _ = shell;
+        Assert.True(shelf.IsOpen);
+        Assert.Equal("付箋 3", Picked(t));
+        Press(shelf, PhysicalKey.ArrowDown);
+        Assert.Equal("付箋 2", Picked(t));
+        shelf.Save("bookmark-pick");
+        Press(shelf, PhysicalKey.Enter);
+        Assert.StartsWith("付箋 2", t.Desk.Book.Find(t.Only.NoteId)!.Text);
+        Assert.Equal(t.Only.NoteId, t.Desk.Writing);
+        Assert.Equal(2, t.Desk.Book.Notes.Count(n => n.IsHidden));
+        Assert.False(shelf.IsPicking || shelf.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void 並びきらない付箋も_送って選べて_端では反対側へ回る()
+    {
+        using var t = new TestDesk();
+        t.Desk.Settings.Brightness = PaperBrightness.Dark;
+        var (shell, shelf) = Pick(t, 8);
+        using var _ = shell;
+        Press(shelf, PhysicalKey.ArrowUp);
+        Assert.Equal("付箋 1", Picked(t));
+        shelf.Save("bookmark-pick-many");
+        Press(shelf, PhysicalKey.ArrowUp, PhysicalKey.ArrowUp);
+        Assert.Equal("付箋 3", Picked(t));
+        Press(shelf, PhysicalKey.End, PhysicalKey.ArrowDown);
+        Assert.Equal("付箋 8", Picked(t));
+        Press(shelf, PhysicalKey.End, PhysicalKey.Enter);
+        Assert.StartsWith("付箋 1", t.Desk.Book.Find(t.Only.NoteId)!.Text);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Escかもう一度同じキーでやめると_何も出さずに元のアプリへ戻る(bool again)
+    {
+        using var t = new TestDesk();
+        var (shell, shelf) = Pick(t, 2);
+        using var _ = shell;
+        var returned = t.Platform.ReturnedFocus;
+        if (again) t.Platform.Press(HotkeyAction.Shelf);
+        else Press(shelf, PhysicalKey.Escape);
+        TestDesk.Settle(20);
+        Assert.False(shelf.IsPicking || shelf.IsOpen);
+        Assert.Empty(t.Desk.OpenNotes);
+        Assert.Equal(returned + 1, t.Platform.ReturnedFocus);
+    }
+
+    [AvaloniaFact]
+    public void 付箋を書いている途中でやめると_その付箋へ戻る()
+    {
+        using var t = new TestDesk();
+        var (shell, shelf) = Pick(t, 1);
+        using var _ = shell;
+        Press(shelf, PhysicalKey.Escape);
+        t.Desk.NewNote();
+        TestDesk.Settle(20);
+        var writing = t.Desk.Writing;
+        t.Platform.Press(HotkeyAction.Shelf);
+        TestDesk.Settle(20);
+        Assert.Null(t.Desk.Writing);
+        Press(shelf, PhysicalKey.Escape);
+        Assert.Equal(writing, t.Desk.Writing);
+    }
+
+    [AvaloniaFact]
+    public void 選んでいる途中で全部出しても_隠した付箋がないときに押しても_困らない()
+    {
+        using var t = new TestDesk();
+        var (shell, _) = Pick(t, 2);
+        using var _ = shell;
+        t.Platform.Press(HotkeyAction.ToggleAll);
+        TestDesk.Settle(20);
+        Assert.Empty(t.Desk.OpenBookmarks);
+        t.Platform.Press(HotkeyAction.Shelf);
+        TestDesk.Settle(20);
+        Assert.False(t.Desk.IsPickingBookmark);
+    }
+
     [Fact]
     public void 隠す動きは_しおりの上で終わる()
     {

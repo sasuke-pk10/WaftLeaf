@@ -67,14 +67,33 @@ public sealed class Shell : IDisposable
         {
             case HotkeyAction.NewNote: Desk.NewNote(); break;
             case HotkeyAction.Board: ToggleBoard(); break;
-            case HotkeyAction.ToggleAll: Desk.ToggleAll(); break;
+            case HotkeyAction.ToggleAll:
+                // しおりは出し入れで作り直される。フォーカスを持ったまま消えないよう、先に元の場所へ返す
+                Desk.CancelPicking();
+                Desk.ToggleAll();
+                break;
+            case HotkeyAction.Shelf: PickBookmark(); break;
             // お知らせはフォーカスを奪わずに出るので、キーボードだけで答える道をここに用意する
             case HotkeyAction.LastNote when _notice is { IsActive: false } notice:
-                _beforeNotice = _board is { IsActive: true } ? _board : Desk.OpenNotes.FirstOrDefault(w => w.IsActive);
+                _beforeNotice = Using;
                 Desk.Platform.TakeFocus(notice);
                 break;
             case HotkeyAction.LastNote: Desk.FocusLast(); break;
         }
+    }
+
+    /// <summary>いま使っている、WaftLeaf のウィンドウ。</summary>
+    Window? Using => _board is { IsActive: true } ? _board : Desk.OpenNotes.FirstOrDefault(w => w.IsActive);
+
+    void PickBookmark()
+    {
+        if (Desk.IsPickingBookmark) { Desk.CancelPicking(); return; }
+        var before = Using;
+        Desk.PickBookmark(() =>
+        {
+            if (before is { IsVisible: true }) Desk.Platform.TakeFocus(before);
+            else Desk.Platform.ReturnFocus();
+        });
     }
 
     public void ToggleBoard()

@@ -106,7 +106,7 @@ static class Win
         mouse_event(4, 0, 0, 0, 0);
     }
 
-    public const byte Ctrl = 0x11, Shift = 0x10, Alt = 0x12, Enter = 0x0D, Esc = 0x1B, Tab = 0x09, F4 = 0x73;
+    public const byte Ctrl = 0x11, Shift = 0x10, Alt = 0x12, Enter = 0x0D, Esc = 0x1B, Tab = 0x09, Down = 0x28, F4 = 0x73;
 
     public static void Keys(params byte[] keys)
     {

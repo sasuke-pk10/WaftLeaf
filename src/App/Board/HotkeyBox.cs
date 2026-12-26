@@ -37,6 +37,7 @@ public sealed class HotkeyBox : UserControl
         HotkeyAction.Board => "一覧を開く",
         HotkeyAction.ToggleAll => "全部隠す・出す",
         HotkeyAction.LastNote => "最後の付箋へ",
+        HotkeyAction.Shelf => "しおりから選ぶ",
         HotkeyAction.NextNote => "次の付箋へ",
         HotkeyAction.Hide => "この付箋を隠す",
         HotkeyAction.NextPaper => "紙を次の色に",

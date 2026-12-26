@@ -235,7 +235,7 @@ public class BoardTests
         Listen(shell, box);
         Press(shell.OpenBoard!, PhysicalKey.W, RawInputModifiers.Alt | RawInputModifiers.Shift);
         Assert.Equal(("Alt+Shift+S", "「一覧を開く」と同じです"), (box.Shown, box.Note));
-        Assert.Equal(4, t.Platform.Registered.Count);
+        Assert.Equal(5, t.Platform.Registered.Count);
 
         Listen(shell, box);
         Press(shell.OpenBoard!, PhysicalKey.N, RawInputModifiers.Alt | RawInputModifiers.Control);

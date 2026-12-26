@@ -3,12 +3,12 @@ using System.Text.Json.Nodes;
 
 namespace WaftLeaf.Core;
 
-public enum HotkeyAction { NewNote, Board, ToggleAll, LastNote, NextNote, Hide, Peel, NextPaper }
+public enum HotkeyAction { NewNote, Board, ToggleAll, LastNote, NextNote, Hide, Peel, NextPaper, Shelf }
 
 public static class HotkeyActionExtensions
 {
     /// <summary>どのアプリを使っていても効くか。そうでないものは、付箋に書いている間だけ効く。</summary>
-    public static bool IsGlobal(this HotkeyAction a) => a is HotkeyAction.NewNote or HotkeyAction.Board or HotkeyAction.ToggleAll or HotkeyAction.LastNote;
+    public static bool IsGlobal(this HotkeyAction a) => a is HotkeyAction.NewNote or HotkeyAction.Board or HotkeyAction.ToggleAll or HotkeyAction.LastNote or HotkeyAction.Shelf;
 }
 
 public enum TrashRetention { OneHour, TwelveHours, OneDay, SevenDays }
@@ -38,6 +38,7 @@ public sealed class AppSettings
         [HotkeyAction.Hide] = new(KeyMods.Ctrl, 'W'),
         [HotkeyAction.Peel] = new(KeyMods.Ctrl, 'D'),
         [HotkeyAction.NextPaper] = new(KeyMods.Ctrl, 'E'),
+        [HotkeyAction.Shelf] = new(KeyMods.Alt | KeyMods.Shift, 'A'),
     };
 
     public Dictionary<HotkeyAction, Hotkey> Hotkeys { get; } = new(DefaultHotkeys);

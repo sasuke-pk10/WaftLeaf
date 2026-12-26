@@ -16,6 +16,7 @@ public sealed class Bookmarks : IDisposable
     readonly Dictionary<(PixelRect Screen, bool OnRight), BookmarkWindow> _windows = [];
     readonly Dictionary<Guid, PixelPoint> _spots = [];
     readonly DispatcherTimer _watch;
+    Action? _cancelled;
     bool _queued;
 
     public Bookmarks(Desk desk, Screens screens)
@@ -33,6 +34,36 @@ public sealed class Bookmarks : IDisposable
 
     /// <summary>しおりの中心（画面の座標）。隠していない付箋なら null。</summary>
     public PixelPoint? SpotOf(Guid id) => _spots.TryGetValue(id, out var at) ? at : null;
+
+    public bool IsPicking => _windows.Values.Any(w => w.IsPicking);
+
+    /// <summary>キーボードで選び始める。作業している画面のしおりを先にする。</summary>
+    public bool Pick(Action cancelled)
+    {
+        if (_queued) Refresh();
+        if (_windows.Count == 0) return false;
+        _cancelled = cancelled;
+        var here = _desk.ScreenForNew();
+        var latest = _desk.Book.Notes.First(n => n.IsHidden).Id;
+        _windows.Values.OrderByDescending(w => w.IsOn(here)).ThenByDescending(w => w.Has(latest)).First().Pick();
+        return true;
+    }
+
+    public void Cancel()
+    {
+        if (_windows.Values.FirstOrDefault(w => w.IsPicking) is not { } window) return;
+        window.StopPicking();
+        _cancelled?.Invoke();
+    }
+
+    // 端まで来たら、別の画面のしおりへ続ける。ほかになければ反対の端へ回る
+    void Pass(BookmarkWindow from, int by)
+    {
+        var all = _windows.Values.OrderBy(w => w.Position.X).ThenBy(w => w.Position.Y).ToList();
+        var next = all[(all.IndexOf(from) + by + all.Count) % all.Count];
+        if (next != from) from.StopPicking();
+        next.Pick(fromEnd: by < 0);
+    }
 
     void Queue()
     {
@@ -66,7 +97,7 @@ public sealed class Bookmarks : IDisposable
         }
         foreach (var (end, (screen, notes)) in groups)
         {
-            if (!_windows.TryGetValue(end, out var window)) _windows[end] = window = new(_desk, screen.WorkingArea, screen.Scaling, end.OnRight);
+            if (!_windows.TryGetValue(end, out var window)) _windows[end] = window = new(_desk, screen.WorkingArea, screen.Scaling, end.OnRight, Pass, Cancel);
             window.Show(notes);
             foreach (var n in notes) _spots[n.Id] = window.SpotOf(n.Id);
         }

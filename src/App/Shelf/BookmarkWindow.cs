@@ -15,13 +15,13 @@ using WaftLeaf.Core;
 namespace WaftLeaf.App.Shelf;
 
 /// <summary>
-/// 画面の端に並ぶしおり。カーソルを乗せると札に伸び、クリックで付箋が元の場所へ戻る。
+/// 画面の端に並ぶしおり。カーソルを乗せるかキーを押すと札に伸び、クリックか Enter で付箋が元の場所へ戻る。
 /// 透明な所もクリックを受けてしまうので、閉じている間はしおりの大きさまでウィンドウを縮める。
 /// </summary>
 public sealed class BookmarkWindow : Window
 {
     const int Most = 5;
-    const double Thin = 12, Long = 204, Row = 40, Gap = 4, Shade = 9, Above = 4, Foot = 34;
+    const double Thin = 12, Long = 204, Row = 40, Gap = 4, Shade = 9, Above = 4, Foot = 34, Inset = 16;
     static readonly TimeSpan Stretch = TimeSpan.FromMilliseconds(170), Pause = TimeSpan.FromMilliseconds(80), Grace = TimeSpan.FromMilliseconds(420), Landing = TimeSpan.FromMilliseconds(230);
 
     readonly Desk _desk;
@@ -32,14 +32,18 @@ public sealed class BookmarkWindow : Window
     readonly Panel _root = new() { Background = Brushes.Transparent, HorizontalAlignment = HorizontalAlignment.Left };
     readonly StackPanel _foot = new() { Orientation = Orientation.Horizontal, Spacing = 6, Margin = new(8, 2) };
     readonly Button _more, _all, _search;
+    readonly TextBlock _where = new() { FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center };
+    readonly Border _guide;
     readonly DispatcherTimer _timer = new();
     readonly HashSet<Guid> _known = [];
     IReadOnlyList<Note> _notes = [];
     double? _grab;
     PixelPoint _grabbedAt;
     bool _open, _dragging, _shown;
+    Guid? _picked;
+    int _from;
 
-    public BookmarkWindow(Desk desk, PixelRect area, double scale, bool onRight)
+    public BookmarkWindow(Desk desk, PixelRect area, double scale, bool onRight, Action<BookmarkWindow, int> passed, Action cancelled)
     {
         (_desk, _area, _scale, _onRight) = (desk, area, scale, onRight);
         Title = "WaftLeaf しおり";
@@ -58,7 +62,11 @@ public sealed class BookmarkWindow : Window
         _all = Foottool("すべて戻す", "primary", desk.ShowAll);
         _search = Foottool("一覧で探す", "plain", desk.AskBoard);
         _more.Click += (_, _) => desk.AskBoard();
-        _foot.Children.AddRange([_all, _search]);
+        _guide = new() { Height = 26, Padding = new(10, 0), CornerRadius = Rounded(10), BorderThickness = new(1), IsVisible = false, Child = _where };
+        _guide.Bind(Border.BackgroundProperty, this.GetResourceObservable("Field"));
+        _guide.Bind(Border.BorderBrushProperty, this.GetResourceObservable("Frame"));
+        _where.Bind(TextBlock.ForegroundProperty, this.GetResourceObservable("Text1"));
+        _foot.Children.AddRange([_all, _search, _guide]);
         _rows.HorizontalAlignment = _foot.HorizontalAlignment = Edge;
         _root.Children.Add(_rows);
         _rows.Margin = new(0, Above, 0, 0);
@@ -70,11 +78,107 @@ public sealed class BookmarkWindow : Window
         AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);
+        AddHandler(KeyDownEvent, OnKey, RoutingStrategies.Tunnel);
+        Deactivated += (_, _) => StopPicking();
+        // 選んでいる間に Alt+F4 を押されても、しおりは消さない
+        Closing += (_, e) =>
+        {
+            if (e.IsProgrammatic || e.CloseReason != WindowCloseReason.WindowClosing) return;
+            e.Cancel = true;
+            Dispatcher.UIThread.Post(cancelled);
+        };
+        (_passed, _cancelled) = (passed, cancelled);
     }
+
+    readonly Action<BookmarkWindow, int> _passed;
+    readonly Action _cancelled;
 
     Action? _then;
 
     public bool IsOpen => _open;
+    public bool IsPicking => _picked is not null;
+    public Guid? Picked => _picked;
+    public bool Has(Guid id) => _notes.Any(n => n.Id == id);
+    public bool IsOn(ScreenArea screen) => (_area.X, _area.Y) == (screen.X, screen.Y);
+
+    /// <summary>キーボードで選び始める。</summary>
+    public void Pick(bool fromEnd = false)
+    {
+        _timer.Stop();
+        var started = !IsPicking;
+        _picked = (fromEnd ? _notes[^1] : _notes[0]).Id;
+        if (!IsVisible) Show();
+        Open();
+        Mark();
+        if (!started) return;
+        _desk.Platform.TakeFocus(this);
+        FocusPicked();
+    }
+
+    public void StopPicking()
+    {
+        if (!IsPicking) return;
+        _picked = null;
+        if (_from > 0) { _from = 0; Build(); }
+        ShowFoot();
+        Reach();
+        Fold();
+    }
+
+    void OnKey(object? sender, KeyEventArgs e)
+    {
+        if (_picked is not { } picked || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift)) return;
+        var at = IndexOf(picked);
+        switch (e.Key)
+        {
+            case Key.Enter: StopPicking(); _desk.Reveal(picked); break;
+            case Key.Escape: _cancelled(); break;
+            case Key.Up or Key.Down or Key.Tab:
+                var to = at + (e.Key == Key.Up || (e.Key == Key.Tab && e.KeyModifiers == KeyModifiers.Shift) ? -1 : 1);
+                if (to < 0 || to >= _notes.Count) _passed(this, to - at);
+                else { _picked = _notes[to].Id; Mark(); }
+                break;
+            case Key.Home: _picked = _notes[0].Id; Mark(); break;
+            case Key.End: _picked = _notes[^1].Id; Mark(); break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+
+    int IndexOf(Guid id) => _notes.TakeWhile(n => n.Id != id).Count();
+
+    /// <summary>選んでいる札だけを前へ出す。並びきらない分は、送って見せる。</summary>
+    void Mark()
+    {
+        var at = IndexOf(_picked!.Value);
+        var from = Math.Clamp(_from, Math.Max(0, at - Most + 1), at);
+        if (from != _from) { _from = from; Build(); }
+        _where.Text = $"{(_notes.Count > Most ? $"{at + 1}/{_notes.Count}   " : "")}↑↓ 選ぶ   Enter 出す";
+        ShowFoot();
+        Reach();
+        FocusPicked();
+    }
+
+    void FocusPicked() => _rows.Children.OfType<Button>().FirstOrDefault(b => b.Tag is Guid id && id == _picked)?.Focus();
+
+    void ShowFoot()
+    {
+        _guide.IsVisible = IsPicking;
+        _search.IsVisible = !IsPicking;
+        _all.IsVisible = !IsPicking && _notes.Count > 1;
+    }
+
+    // 暗い紙どうしは明るさの差が小さいので、選んでいる札は縁の色でも分かるようにする
+    void Edging(Button slip, Guid id)
+    {
+        var picked = id == _picked;
+        var line = picked ? 2 : 1;
+        slip.BorderThickness = _onRight ? new(line, line, 0, line) : new(0, line, line, line);
+        slip.BorderBrush = picked && _notes.FirstOrDefault(n => n.Id == id) is { } note ? new SolidColorBrush(Papers.Get(note.Paper).Tone(_desk.IsDark).Rib)
+            : SolidColorBrush.Parse(_desk.IsDark ? "#52F4F4F0" : "#571D2C1A");
+    }
+
+    double WidthOf(Guid id) => !_open ? Thin : IsPicking && id != _picked ? Long - Inset : Long;
 
     HorizontalAlignment Edge => _onRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
     // 画面の端に付いている側は角を丸めない
@@ -109,25 +213,26 @@ public sealed class BookmarkWindow : Window
     /// <summary>全画面のアプリを使っている間だけ引っ込める。</summary>
     public void Withdraw(bool quiet)
     {
-        if (quiet == !IsVisible) return;
+        if (quiet == !IsVisible || (quiet && IsPicking)) return;
         if (quiet) Hide();
         else Show();
     }
 
     public PixelPoint SpotOf(Guid id)
     {
-        var i = _notes.TakeWhile(n => n.Id != id).Count();
+        var i = Math.Max(0, IndexOf(id) - _from);
         return new(_onRight ? _area.Right - (int)(Thin / 2 * _scale) : _area.X + (int)(Thin / 2 * _scale), Top + (int)((Above + Math.Min(i, Most) * (Row + Gap) + Row / 2) * _scale));
     }
 
     void Build()
     {
+        if (_picked is { } picked && !Has(picked)) _picked = _notes[0].Id;
         _rows.Children.Clear();
-        foreach (var note in _notes.Take(Most)) _rows.Children.Add(Slip(note));
+        foreach (var note in _notes.Skip(_from).Take(Most)) _rows.Children.Add(Slip(note));
         var rest = _notes.Count - Most;
         _more.Content = $"+{rest}";
         AutomationProperties.SetName(_more, $"ほか{rest}枚を一覧で探す");
-        _all.IsVisible = _notes.Count > 1;
+        ShowFoot();
         if (_open) _rows.Children.Add(_foot);
         else if (rest > 0) _rows.Children.Add(_more);
         _known.Clear();
@@ -147,32 +252,31 @@ public sealed class BookmarkWindow : Window
             Children =
             {
                 new TextBlock { Text = title, FontSize = 12, FontWeight = FontWeight.Bold, Foreground = new SolidColorBrush(tone.Ink), TextTrimming = TextTrimming.CharacterEllipsis },
-                new TextBlock { Text = body.Length > 0 ? body.Split('\n')[0] : "クリックで戻す", FontSize = 10.5, FontWeight = FontWeight.Normal, Foreground = new SolidColorBrush(tone.Faint), TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = body.Length > 0 ? body.Split('\n')[0] : "元の場所へ戻す", FontSize = 10.5, FontWeight = FontWeight.Normal, Foreground = new SolidColorBrush(tone.Faint), TextTrimming = TextTrimming.CharacterEllipsis },
             },
         };
         var slip = new Button
         {
             Height = Row,
-            Width = _known.Contains(note.Id) || _desk.Platform.ReduceMotion ? _open ? Long : Thin : 0,
+            Width = _known.Contains(note.Id) || _desk.Platform.ReduceMotion ? WidthOf(note.Id) : 0,
             Padding = new(14, 0, 0, 0),
-            Focusable = false,
+            FocusAdorner = null,
             HorizontalAlignment = Edge,
             HorizontalContentAlignment = HorizontalAlignment.Left,
             CornerRadius = Rounded(13),
             Background = new SolidColorBrush(tone.Front),
-            BorderThickness = _onRight ? new(1, 1, 0, 1) : new(0, 1, 1, 1),
-            BorderBrush = SolidColorBrush.Parse(_desk.IsDark ? "#52F4F4F0" : "#571D2C1A"),
             Content = new Border { ClipToBounds = true, Child = text },
         };
         AutomationProperties.SetName(slip, $"隠した付箋を戻す: {title}");
         slip.Tag = note.Id;
+        Edging(slip, note.Id);
         slip.Click += (_, _) => _desk.Reveal(note.Id);
         if (!_desk.Platform.ReduceMotion)
         {
             slip.Transitions = [new DoubleTransition { Property = WidthProperty, Duration = Stretch, Easing = new CubicEaseOut() }];
             text.Transitions = [new DoubleTransition { Property = OpacityProperty, Duration = Stretch }];
             // 飛んできた紙が着くのに合わせて、端から顔を出す
-            if (!_known.Contains(note.Id)) DispatcherTimer.RunOnce(() => slip.Width = _open ? Long : Thin, Landing);
+            if (!_known.Contains(note.Id)) DispatcherTimer.RunOnce(() => slip.Width = WidthOf(note.Id), Landing);
         }
         return slip;
     }
@@ -189,7 +293,7 @@ public sealed class BookmarkWindow : Window
 
     void Fold()
     {
-        if (!_open || IsPointerOver) return;
+        if (!_open || IsPicking || IsPointerOver) return;
         _open = false;
         _rows.Children.Remove(_foot);
         if (_notes.Count > Most) _rows.Children.Add(_more);
@@ -203,7 +307,10 @@ public sealed class BookmarkWindow : Window
     {
         foreach (var slip in _rows.Children.OfType<Button>().Where(b => b.Tag is Guid))
         {
-            slip.Width = _open ? Long : Thin;
+            var id = (Guid)slip.Tag!;
+            slip.Width = WidthOf(id);
+            slip.Opacity = IsPicking && id != _picked ? 0.82 : 1;
+            Edging(slip, id);
             ((Border)slip.Content!).Child!.Opacity = _open ? 1 : 0;
         }
     }

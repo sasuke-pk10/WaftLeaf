@@ -296,6 +296,21 @@ void Lists()
     Win.Keys(Win.Ctrl, (byte)'W');
     Check("順に出した後に隠すと、元のアプリに戻る", () => Notes().Count == count && Win.GetForegroundWindow() == Handle());
 
+    Win.Keys(Win.Alt, Win.Shift, (byte)'A');
+    Check("Alt+Shift+A でしおりが開き、キーを受け取る", () => Shelf() is { } s && s.Handle == Win.GetForegroundWindow() && s.Bounds.Width > 150);
+    Win.Keys(Win.Esc);
+    Check("Esc でやめると、元のアプリに戻ってしおりが細くなる", () => Win.GetForegroundWindow() == Handle() && Shelf() is { Bounds.Width: < 40 });
+    Win.Keys(Win.Alt, Win.Shift, (byte)'A');
+    Check("もう一度しおりを開ける", () => Shelf()?.Handle == Win.GetForegroundWindow());
+    Win.Keys(Win.Down);
+    Thread.Sleep(400);
+    Shot("pick");
+    Win.Keys(Win.Enter);
+    Check("矢印で選んだ1枚だけが出て、そのまま書ける", () => Notes().Count == count + 1 && Out().Contains("third") && Notes().Any(n => n.Handle == Win.GetForegroundWindow()));
+    Thread.Sleep(400);
+    Win.Keys(Win.Ctrl, (byte)'W');
+    Check("また隠せる", () => Notes().Count == count && Win.GetForegroundWindow() == Handle());
+
     for (var left = 3; left > 0; left--)
     {
         Win.Keys(Win.Alt, Win.Shift, (byte)'Z');

@@ -22,7 +22,7 @@ Windows 10 / 11 · 無料 · Microsoft Store で審査中
 <td width="50%" valign="top">
 <img src="docs/images/bookmarks.png" alt="画面の左端に、隠した付箋のしおりが並んでいる">
 <h4>隠した付箋は、しおりになる</h4>
-画面の端に、紙の色で細く残ります。カーソルを乗せると中身が見え、クリックで元の場所へ。<code>Alt+Shift+Z</code> を続けて押せば、キーボードだけで新しい順に出せます。
+画面の端に、紙の色で細く残ります。カーソルを乗せると中身が見え、クリックで元の場所へ。<code>Alt+Shift+A</code> なら、矢印で選んで <code>Enter</code> で出せます。
 </td>
 <td width="50%" valign="top">
 <img src="docs/images/board.png" alt="一覧に付箋がカードで並んでいる">
@@ -60,6 +60,7 @@ Windows 10 / 11 · 無料 · Microsoft Store で審査中
 | 新しい付箋を出す | `Alt+Shift+S`（タスクトレイのアイコンを左クリックでも） |
 | 一覧を開く・閉じる | `Alt+Shift+W` |
 | 全部隠す・出す | `Alt+Shift+Q` |
+| 隠した付箋から選ぶ | `Alt+Shift+A` で開き、`↑` `↓` で選んで `Enter`、`Esc` でやめる |
 | 最後に使った付箋へ。続けて押すと、隠した付箋を新しい順に | `Alt+Shift+Z`（お知らせが出ているときは、先にお知らせへ移り、`Enter` か `Esc` で答えられます） |
 
 **付箋に書いている間**
