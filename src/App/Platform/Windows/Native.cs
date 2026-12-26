@@ -6,7 +6,7 @@ namespace WaftLeaf.App.Platform.Windows;
 static partial class Native
 {
     public const uint WS_EX_TRANSPARENT = 0x20, WS_EX_TOOLWINDOW = 0x80, WS_EX_APPWINDOW = 0x40000, WS_EX_LAYERED = 0x80000, WS_EX_NOACTIVATE = 0x08000000;
-    public const uint WM_HOTKEY = 0x0312, WM_MOUSEACTIVATE = 0x21, MOD_NOREPEAT = 0x4000, LWA_ALPHA = 2;
+    public const uint WM_HOTKEY = 0x0312, WM_MOUSEACTIVATE = 0x21, WM_LBUTTONDOWN = 0x201, WM_RBUTTONDOWN = 0x204, WM_MBUTTONDOWN = 0x207, WM_XBUTTONDOWN = 0x20B, MOD_NOREPEAT = 0x4000, LWA_ALPHA = 2;
     const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
 
     public delegate nint WndProc(nint hwnd, uint msg, nint wParam, nint lParam);
@@ -47,6 +47,24 @@ static partial class Native
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern int RegisterApplicationRestart(string? commandLine, uint flags);
 
     public const int MA_NOACTIVATE = 3;
+    const int WH_CBT = 5, HCBT_ACTIVATE = 5, HCBT_SETFOCUS = 9;
+
+    delegate nint HookProc(int code, nint wParam, nint lParam);
+    [DllImport("user32.dll")] static extern nint SetWindowsHookExW(int kind, HookProc proc, nint module, uint thread);
+    [DllImport("user32.dll")] static extern nint CallNextHookEx(nint hook, int code, nint wParam, nint lParam);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+
+    static readonly HookProc _refuse = (code, wParam, lParam) =>
+        code is HCBT_ACTIVATE or HCBT_SETFOCUS && wParam != 0 && wParam == Refusing ? 1 : CallNextHookEx(0, code, wParam, lParam);
+    static nint _refuseHook;
+
+    /// <summary>いまフォーカスを受け取らせないウィンドウ。このスレッドの中だけで効く。</summary>
+    public static nint Refusing { get; set; }
+
+    public static void WatchFocus()
+    {
+        if (_refuseHook == 0) _refuseHook = SetWindowsHookExW(WH_CBT, _refuse, 0, GetCurrentThreadId());
+    }
 
     public static bool AnimationsEnabled => !SystemParametersInfoW(SPI_GETCLIENTAREAANIMATION, 0, out var on, 0) || on != 0;
 
