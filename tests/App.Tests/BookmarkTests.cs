@@ -205,6 +205,10 @@ public class BookmarkTests
         Assert.False(shelf.IsPicking || shelf.IsOpen);
         Assert.Empty(t.Desk.OpenNotes);
         Assert.Equal(returned + 1, t.Platform.ReturnedFocus);
+
+        // 戻る先のアプリがなく、しおりが前に残ったままでも、続く Enter で出してしまわない
+        Press(shelf, PhysicalKey.Enter, PhysicalKey.Space);
+        Assert.Empty(t.Desk.OpenNotes);
     }
 
     [AvaloniaFact]
@@ -236,6 +240,22 @@ public class BookmarkTests
         t.Platform.Press(HotkeyAction.Shelf);
         TestDesk.Settle(20);
         Assert.False(t.Desk.IsPickingBookmark);
+    }
+
+    [AvaloniaFact]
+    public void 書いている途中でしおりを引いても_続きは付箋に入る()
+    {
+        using var t = new TestDesk();
+        var shelf = Hide(t, 2);
+        t.Desk.NewNote();
+        TestDesk.Settle(20);
+        t.Only.KeyTextInput("前");
+        shelf.MouseDown(new(5, 20), MouseButton.Left);
+        for (var i = 1; i <= 10; i++) shelf.MouseMove(new(5, 30));
+        shelf.MouseUp(new(5, 30), MouseButton.Left);
+        TestDesk.Settle(20);
+        t.Only.KeyTextInput("後");
+        Assert.Equal("前後", t.Desk.Book.Find(t.Only.NoteId)!.Text);
     }
 
     [Fact]

@@ -38,15 +38,14 @@ public sealed class Bookmarks : IDisposable
     public bool IsPicking => _windows.Values.Any(w => w.IsPicking);
 
     /// <summary>キーボードで選び始める。作業している画面のしおりを先にする。</summary>
-    public bool Pick(Action cancelled)
+    public void Pick(Action cancelled)
     {
         if (_queued) Refresh();
-        if (_windows.Count == 0) return false;
+        if (_windows.Count == 0) return;
         _cancelled = cancelled;
         var here = _desk.ScreenForNew();
         var latest = _desk.Book.Notes.First(n => n.IsHidden).Id;
         _windows.Values.OrderByDescending(w => w.IsOn(here)).ThenByDescending(w => w.Has(latest)).First().Pick();
-        return true;
     }
 
     public void Cancel()

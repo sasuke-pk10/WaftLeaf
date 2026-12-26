@@ -87,8 +87,8 @@ public sealed class Desk : IDisposable
     public void AskBoard() => BoardAsked?.Invoke();
     public void RefreshBookmarks() => _bookmarks.Refresh();
 
-    /// <summary>しおりを開き、キーボードで1枚選べるようにする。隠した付箋がなければ false。</summary>
-    public bool PickBookmark(Action cancelled) => _bookmarks.Pick(cancelled);
+    /// <summary>しおりを開き、キーボードで1枚選べるようにする。隠した付箋がなければ何もしない。</summary>
+    public void PickBookmark(Action cancelled) => _bookmarks.Pick(cancelled);
     public bool IsPickingBookmark => _bookmarks.IsPicking;
     public void CancelPicking() => _bookmarks.Cancel();
 

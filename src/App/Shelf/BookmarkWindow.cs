@@ -119,6 +119,8 @@ public sealed class BookmarkWindow : Window
     {
         if (!IsPicking) return;
         _picked = null;
+        // 残しておくと、やめた後の Enter で付箋が出てしまう
+        FocusManager?.Focus(null);
         if (_from > 0) { _from = 0; Build(); }
         ShowFoot();
         Reach();
@@ -172,6 +174,8 @@ public sealed class BookmarkWindow : Window
     void Edging(Button slip, Guid id)
     {
         var picked = id == _picked;
+        // 選んでいないときにフォーカスを受けると、書いている付箋から打鍵を奪ってしまう
+        slip.Focusable = IsPicking;
         var line = picked ? 2 : 1;
         slip.BorderThickness = _onRight ? new(line, line, 0, line) : new(0, line, line, line);
         slip.BorderBrush = picked && _notes.FirstOrDefault(n => n.Id == id) is { } note ? new SolidColorBrush(Papers.Get(note.Paper).Tone(_desk.IsDark).Rib)
@@ -247,6 +251,8 @@ public sealed class BookmarkWindow : Window
         var text = new StackPanel
         {
             Width = Long - 26,
+            // 札が短いときも、文字の始まりは欠けさせない
+            HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Center,
             Opacity = _open ? 1 : 0,
             Children =

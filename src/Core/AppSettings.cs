@@ -73,9 +73,21 @@ public sealed class SettingsFile(string directory)
         if (Enum.TryParse<ShelfSide>(Text(root, "bookmarkSide"), out var side) && Enum.IsDefined(side)) s.BookmarkSide = side;
         s.LastPaper = Text(root, "lastPaper");
         if (double.TryParse(Text(root, "bookmarkHeight"), System.Globalization.CultureInfo.InvariantCulture, out var h) && h is >= 0 and <= 1) s.BookmarkHeight = h;
+        var unsaved = new List<HotkeyAction>();
         foreach (var action in Enum.GetValues<HotkeyAction>())
             if (Hotkey.Parse(Text(root?["hotkeys"] as JsonObject, action.ToString())) is { } key && key.Fits(action)) s.Hotkeys[action] = key;
+            else unsaved.Add(action);
+        foreach (var action in unsaved) GiveWay(s.Hotkeys, action);
         return s;
+    }
+
+    // 後の版で増えた操作の既定値が、使う人が前に決めたキーと重なることがある。決めたほうを残し、空いているキーへ移る
+    static void GiveWay(Dictionary<HotkeyAction, Hotkey> keys, HotkeyAction action)
+    {
+        bool Free(Hotkey k) => !keys.Any(p => p.Key != action && p.Value == k);
+        var mine = keys[action];
+        if (Free(mine)) return;
+        keys[action] = "AXDEFGHJKNRTUVBCMOPIYLQSWZ".Select(c => mine with { Vk = c }).First(k => k.Fits(action) && !k.IsLiltSpaceDefault && Free(k));
     }
 
     public void Save(AppSettings s)

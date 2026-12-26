@@ -22,6 +22,18 @@ public sealed class SettingsFileTests : IDisposable
     }
 
     [Theory]
+    [InlineData("NewNote")]
+    [InlineData("Peel")]
+    public void 後の版で増えたキーが_使う人の決めたキーと重なるなら_増えたほうが空いているキーへ移る(string mine)
+    {
+        File.WriteAllText(Path.Combine(_dir, "settings.json"), $$$"""{"hotkeys":{"{{{mine}}}":"Alt+Shift+A"}}""");
+        var keys = new SettingsFile(_dir).Load().Hotkeys;
+        Assert.Equal("Alt+Shift+A", keys[Enum.Parse<HotkeyAction>(mine)].ToString());
+        Assert.Equal("Alt+Shift+X", keys[HotkeyAction.Shelf].ToString());
+        Assert.Equal(keys.Count, keys.Values.Distinct().Count());
+    }
+
+    [Theory]
     [InlineData("壊れた")]
     [InlineData("""{"trashRetention":"Forever","hotkeys":{"NewNote":"S"}}""")]
     [InlineData("null")]
