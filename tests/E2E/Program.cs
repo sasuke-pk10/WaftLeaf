@@ -354,10 +354,13 @@ void Tour()
     UseOther();
     Win.Keys(Win.Alt, Win.Shift, (byte)'S');
     Check("案内どおりに付箋を出すと、次へ進む", () => GuideSays("隠す"));
+    Check("出した付箋を使っている", () => Notes().Any(n => n.Handle == Win.GetForegroundWindow()));
     var guide = Guide()!.Bounds;
+    using var trace = new Win.FrontTrace();
     Win.Click(guide.X + 300, guide.Bottom - 100);
     Win.Type("to");
     Check("案内の余白を押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "to"));
+    Console.WriteLine($"    案内 {Guide()?.Handle:X}、前にあった窓: {trace.Read()}");
     Check("見本が止まると「もう一度見る」が出る", () => !InGuide("もう一度見る").Current.IsOffscreen, 10000);
     ClickOn(InGuide("もう一度見る"));
     Win.Type("ur");

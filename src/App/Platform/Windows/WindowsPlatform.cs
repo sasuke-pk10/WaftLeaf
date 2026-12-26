@@ -61,8 +61,18 @@ sealed class WindowsPlatform : IPlatform
         return 0;
     }
 
-    public void MakeNote(Window window, bool takesFocus) =>
+    public void MakeNote(Window window, bool takesFocus)
+    {
         Win32Properties.AddWindowStylesCallback(window, (style, ex) => (style, (ex | Native.WS_EX_TOOLWINDOW | (takesFocus ? 0 : Native.WS_EX_NOACTIVATE)) & ~Native.WS_EX_APPWINDOW));
+        if (takesFocus) return;
+        // WS_EX_NOACTIVATE だけでは、付箋を書いている途中に押されたときに使用中になる。押されるたびの問い合わせで断る
+        Win32Properties.AddWndProcHookCallback(window, (nint _, uint msg, nint _, nint _, ref bool handled) =>
+        {
+            if (msg != Native.WM_MOUSEACTIVATE) return 0;
+            handled = true;
+            return Native.MA_NOACTIVATE;
+        });
+    }
 
     public void MakeOverlay(Window window)
     {

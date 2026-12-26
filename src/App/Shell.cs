@@ -90,7 +90,7 @@ public sealed class Shell : IDisposable
                 _beforeNotice = Using;
                 Desk.Platform.TakeFocus(notice);
                 break;
-            case HotkeyAction.LastNote when _guide is { IsActive: false, WantsAnswer: true } guide: Desk.Platform.TakeFocus(guide); break;
+            case HotkeyAction.LastNote when _guide is { IsActive: false, WantsAnswer: true } guide: guide.TakeKeys(Using); break;
             case HotkeyAction.LastNote: Desk.FocusLast(); break;
         }
     }

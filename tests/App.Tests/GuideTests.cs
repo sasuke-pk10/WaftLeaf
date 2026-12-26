@@ -179,13 +179,54 @@ public class GuideTests
         using var t = new TestDesk();
         var (shell, guide) = First(t);
         using var _ = shell;
-        t.Desk.NewNote().Write("大事なメモ");
+        var memo = t.Desk.NewNote();
+        memo.Write("大事なメモ");
         await PraisedAsync();
         Click(guide, "Skip");
         Click(guide, "Skip");
         Click(guide, "Act");
         Assert.Equal("はじめての付箋", Assert.Single(t.Desk.Book.Trash).Text);
         Assert.Equal(2, t.Desk.OpenNotes.Count);
+        Assert.Equal(memo.NoteId, t.Desk.Writing);
+        Assert.Equal(0, t.Platform.ReturnedFocus);
+
+        // 書いている途中でキーで答えても、書いていた付箋へ戻る
+        await PraisedAsync();
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        Press(guide, PhysicalKey.Enter);
+        Assert.Null(shell.OpenGuide);
+        Assert.Equal(memo.NoteId, t.Desk.Writing);
+        Assert.Equal(0, t.Platform.ReturnedFocus);
+    }
+
+    [AvaloniaFact]
+    public async Task 案内が出した付箋でも_書き足してあれば代わりに剥がさない()
+    {
+        using var t = new TestDesk();
+        var (shell, guide) = First(t);
+        using var _ = shell;
+        Click(guide, "Act");
+        await PraisedAsync();
+        var note = t.Desk.OpenNotes.Single(w => w.NoteId == t.Desk.Writing);
+        note.KeyTextInput("に書いたメモ");
+        Click(guide, "Skip");
+        Click(guide, "Skip");
+        Click(guide, "Act");
+        Assert.Equal("はじめての付箋", Assert.Single(t.Desk.Book.Trash).Text);
+        Assert.Equal("はじめての付箋に書いたメモ", t.Desk.Book.Find(note.NoteId)!.Text);
+    }
+
+    [AvaloniaFact]
+    public void 開いたまま次へで進んでも_終わりの場面は_Enterで閉じる()
+    {
+        using var t = new TestDesk();
+        var (shell, guide) = First(t);
+        using var _ = shell;
+        for (var i = 0; i < 4; i++) Click(guide, "Skip");
+        Assert.True(guide.IsActive);
+        Press(guide, PhysicalKey.Enter);
+        Assert.Null(shell.OpenGuide);
     }
 
     [AvaloniaFact]

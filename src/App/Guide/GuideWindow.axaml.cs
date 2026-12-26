@@ -18,6 +18,7 @@ namespace WaftLeaf.App.Guide;
 /// </summary>
 public partial class GuideWindow : Window
 {
+    const string Sample = "はじめての付箋";
     static readonly TimeSpan Praising = TimeSpan.FromMilliseconds(980);
 
     readonly Shell _shell;
@@ -27,6 +28,7 @@ public partial class GuideWindow : Window
     bool _closed, _moved;
     PixelVector? _grab;
     Guid? _own;
+    Window? _before;
 
     public GuideWindow(Shell shell)
     {
@@ -64,7 +66,7 @@ public partial class GuideWindow : Window
         {
             LetKeysIn(true);
             ShowKeys();
-            if (WantsAnswer) Act.Focus(NavigationMethod.Tab);
+            OfferEnter();
         };
         Deactivated += (_, _) => { LetKeysIn(false); ShowKeys(); };
         KeyDown += (_, e) => { if (e.Key == Key.Escape && Step == LessonStep.Done) { e.Handled = true; Finish(); } };
@@ -89,6 +91,18 @@ public partial class GuideWindow : Window
 
     /// <summary>ボタンを押さないと先へ進めないか。キーボードだけの人が、案内へ移れるようにする。</summary>
     public bool WantsAnswer => Step == LessonStep.Done || (!Works(Action) && !_lesson.IsDone);
+
+    /// <param name="from">いま使っている WaftLeaf のウィンドウ。答えた後に、ここへ戻る。</param>
+    public void TakeKeys(Window? from)
+    {
+        _before = from;
+        _desk.Platform.TakeFocus(this);
+    }
+
+    void OfferEnter()
+    {
+        if (IsActive && WantsAnswer) Act.Focus(NavigationMethod.Tab);
+    }
 
     // 使っていないときにボタンがフォーカスを受けると、書いている付箋から打鍵を奪ってしまう
     void LetKeysIn(bool active)
@@ -119,6 +133,7 @@ public partial class GuideWindow : Window
         var wasActive = IsActive;
         Close();
         if (!wasActive) _desk.KeepWriting();
+        else if (_before is { IsVisible: true }) _desk.Platform.TakeFocus(_before);
         else if (Step != LessonStep.Done && _desk.Book.Notes.FirstOrDefault(n => !n.IsHidden) is { } note) _desk.Reveal(note.Id);
         else _desk.Platform.ReturnFocus();
     }
@@ -136,13 +151,19 @@ public partial class GuideWindow : Window
                 _desk.Reveal(_desk.Book.Notes.First(n => n.IsHidden).Id);
                 break;
             // 確認なしで剥がすので、案内が出した付箋だけを相手にする。使う人の書いたものや、キーの控えには触れない
-            case LessonStep.Peel: _desk.Peel(_own is { } own && _desk.Book.Find(own) is { PeeledAt: null, IsHidden: false } ? own : Written()); break;
+            case LessonStep.Peel:
+                var writing = _desk.Writing;
+                var peeled = _own is { } own && _desk.Book.Find(own) is { PeeledAt: null, IsHidden: false, Text: Sample } ? own : Written();
+                // 剥がす付箋を使ったまま剥がすと、ほかのアプリへ移ってしまう。書いていた付箋へ先に戻す
+                if (writing is { } back && back != peeled) _desk.Reveal(back);
+                _desk.Peel(peeled);
+                break;
         }
 
         Guid Written()
         {
             var note = _desk.NewNote();
-            note.Write("はじめての付箋");
+            note.Write(Sample);
             return (_own = note.NoteId).Value;
         }
     }
@@ -180,6 +201,7 @@ public partial class GuideWindow : Window
         ShowMarks();
         ShowKeys();
         ShowAgain();
+        OfferEnter();
     }
 
     void ShowKeys()

@@ -1,6 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:guide="using:WaftLeaf.App.Guide"
         x:Class="WaftLeaf.App.Guide.GuideWindow" Title="WaftLeaf 案内"
-        WindowDecorations="None" CanResize="False" ShowInTaskbar="False" Topmost="True"
+        WindowDecorations="None" CanResize="False" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         Background="Transparent" TransparencyLevelHint="Transparent" SizeToContent="Height" Width="508" WindowStartupLocation="Manual">
   <Window.Styles>
     <Style Selector="Border.key">
