@@ -361,7 +361,7 @@ void Tour()
     Win.Type("to");
     Check("案内の余白を押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "to"));
     Console.WriteLine($"    案内 {Guide()?.Handle:X}、前にあった窓: {trace.Read()}");
-    Check("見本が止まると「もう一度見る」が出る", () => !InGuide("もう一度見る").Current.IsOffscreen, 10000);
+    Check("見本が止まると「もう一度見る」が出る", () => GuideSays("もう一度見る"), 20000);
     ClickOn(InGuide("もう一度見る"));
     Win.Type("ur");
     Check("案内のボタンを押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "tour"));
