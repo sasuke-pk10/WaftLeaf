@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -68,7 +69,7 @@ public partial class NoteWindow : Window
             SavePlace();
         };
         Activated += (_, _) => { if (!_confirming) Editor.Focus(); Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
-        Deactivated += (_, _) => { LetGo(); Classes.Remove("writing"); _desk.SaveNow(); _desk.OnWritingChanged(); };
+        Deactivated += (_, _) => { LetGo(); Classes.Remove("writing"); _desk.OnLeft(_id); _desk.SaveNow(); _desk.OnWritingChanged(); };
         // Alt+F4 などで閉じられたら、消えたように見えないよう、しおりにする
         Closing += (_, e) =>
         {
@@ -197,7 +198,12 @@ public partial class NoteWindow : Window
             e.Handled = true;
             return;
         }
-        if (KeyMap.ToHotkey(e) is not { } pressed) return;
+        e.Handled = RunHotkey(e) || (Editor.IsFocused && !IsComposing && HelpWriting(e));
+    }
+
+    bool RunHotkey(KeyEventArgs e)
+    {
+        if (KeyMap.ToHotkey(e) is not { } pressed) return false;
         var keys = _desk.Settings.Hotkeys;
         var next = keys[HotkeyAction.NextNote];
         if (pressed == keys[HotkeyAction.Hide]) _desk.Hide(_id);
@@ -205,8 +211,69 @@ public partial class NoteWindow : Window
         else if (pressed == keys[HotkeyAction.NextPaper]) _desk.SetPaper(_id, Papers.After(_kind.Key).Key);
         else if (pressed == next) _desk.FocusNext(_id, false);
         else if (pressed == next with { Mods = next.Mods ^ KeyMods.Shift }) _desk.FocusNext(_id, true);
-        else return;
-        e.Handled = true;
+        else return false;
+        return true;
+    }
+
+    /// <summary>箇条書きの続きや入れ子を、文字のまま整える。</summary>
+    bool HelpWriting(KeyEventArgs e)
+    {
+        var text = Editor.Text ?? "";
+        var (from, to) = (Math.Min(Editor.SelectionStart, Editor.SelectionEnd), Math.Max(Editor.SelectionStart, Editor.SelectionEnd));
+        if (from == to && Application.Current?.PlatformSettings?.HotkeyConfiguration.Copy.Any(g => g.Matches(e)) == true) return CopyAll(text);
+        var edit = (e.Key, e.KeyModifiers) switch
+        {
+            (Key.Enter, KeyModifiers.None) => ListEdit.Enter(text, from, to, Editor.NewLine),
+            (Key.Enter, KeyModifiers.Control) => ListEdit.Check(text, from, to, Editor.NewLine),
+            (Key.Tab, KeyModifiers.None) => ListEdit.Shift(text, from, to, false, Editor.NewLine),
+            (Key.Tab, KeyModifiers.Shift) => ListEdit.Shift(text, from, to, true, Editor.NewLine),
+            (Key.L, KeyModifiers.Control) => ListEdit.Cycle(text, from, to, Editor.NewLine),
+            _ => null,
+        };
+        if (edit is null) return false;
+        if (edit.Apply(text) != text)
+        {
+            // まとめて置き換えると、Ctrl+Z の1回で元に戻せる
+            (Editor.SelectionStart, Editor.SelectionEnd) = (edit.From, edit.To);
+            Editor.SelectedText = edit.Insert;
+        }
+        (Editor.SelectionStart, Editor.SelectionEnd) = (edit.SelectFrom, edit.SelectTo);
+        return true;
+    }
+
+    // 選ばずにコピーしたら、付箋を丸ごと写す
+    bool CopyAll(string text)
+    {
+        if (text.Length == 0 || Clipboard is not { } clipboard) return false;
+        _ = Copy();
+        return true;
+
+        async Task Copy()
+        {
+            try
+            {
+                await clipboard.SetTextAsync(text);
+                Say("全文をコピーしました");
+            }
+            catch (Exception e)
+            {
+                // ほかのアプリがクリップボードを使っている間は、書き込めないことがある
+                Log.Write("コピーできない", e);
+                Say("コピーできませんでした");
+            }
+        }
+    }
+
+    /// <summary>右下の案内を、少しの間だけ別の言葉にする。</summary>
+    void Say(string words)
+    {
+        (Hint.Text, Hint.IsVisible) = (words, true);
+        DispatcherTimer.RunOnce(() =>
+        {
+            if (Hint.Text != words) return;
+            ApplyHotkeys();
+            Hint.IsVisible = Paper.Bounds.Width >= 230;
+        }, TimeSpan.FromSeconds(1.6));
     }
 
     PointerPressedEventArgs? _grab;
@@ -280,6 +347,8 @@ public partial class NoteWindow : Window
         Resources["Ink"] = new SolidColorBrush(_tone.Ink);
         Resources["Faint"] = new SolidColorBrush(_tone.Faint);
         Resources["Rib"] = new SolidColorBrush(_tone.Rib);
+        // 印と同じ色で塗りつぶすと、選んだときに印が見えなくなる
+        Resources["Selection"] = new SolidColorBrush(_tone.Rib, 0.28);
         foreach (var dot in Swatches.Children.OfType<Button>())
         {
             var kind = (PaperKind)dot.Tag!;

@@ -15,6 +15,7 @@ public class HotkeyActionTests
 
     [Theory]
     [InlineData("Ctrl+C", HotkeyAction.Hide, false)]
+    [InlineData("Ctrl+L", HotkeyAction.Hide, false)]
     [InlineData("Ctrl+Z", HotkeyAction.Peel, false)]
     [InlineData("Ctrl+Shift+Left", HotkeyAction.NextNote, false)]
     [InlineData("Alt+C", HotkeyAction.Hide, true)]

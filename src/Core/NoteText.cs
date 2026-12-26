@@ -21,11 +21,11 @@ public static class NoteText
     {
         var trimmed = text.Trim();
         var end = trimmed.IndexOf('\n');
-        return end < 0 ? (trimmed, "") : (trimmed[..end].TrimEnd(), trimmed[(end + 1)..].Trim());
+        return end < 0 ? (Markup.WithoutMark(trimmed), "") : (Markup.WithoutMark(trimmed[..end].TrimEnd()), trimmed[(end + 1)..].Trim());
     }
 
     /// <summary>1語だけの短い付箋か。離れていても読めるよう大きく見せる。</summary>
-    public static bool IsWord(string text) => text.Trim() is { Length: > 0 and <= 8 } t && !t.Contains('\n');
+    public static bool IsWord(string text) => text.Trim() is { Length: > 0 and <= 8 } t && !t.Contains('\n') && Markup.WithoutMark(t) == t;
 
     public static string When(DateTimeOffset at, DateTimeOffset now)
     {

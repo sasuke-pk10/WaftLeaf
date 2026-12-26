@@ -243,6 +243,73 @@ public class NoteOperationTests
         Assert.Empty(t.Desk.Book.Trash);
     }
 
+    static void HideNew(TestDesk t, params string[] texts)
+    {
+        foreach (var text in texts)
+        {
+            t.Desk.NewNote();
+            var id = t.Desk.Book.LastUsed()!.Id;
+            t.Desk.OpenNotes.First(w => w.NoteId == id).Write(text);
+            t.Desk.Hide(id);
+            TestDesk.Settle();
+        }
+    }
+
+    static string Leaf(TestDesk t)
+    {
+        t.Desk.FocusLast();
+        TestDesk.Settle();
+        return t.Desk.Book.Find(t.Desk.Writing!.Value)!.Text;
+    }
+
+    [AvaloniaFact]
+    public void 最後の付箋へを続けて押すと_隠した付箋が新しい順に1枚ずつ出て_通り過ぎた付箋はしおりへ戻る()
+    {
+        using var t = new TestDesk();
+        HideNew(t, "古い", "中", "新しい");
+        var returned = t.Platform.ReturnedFocus;
+        Assert.Equal(["新しい", "中", "古い", "新しい"], new[] { Leaf(t), Leaf(t), Leaf(t), Leaf(t) });
+        Assert.Single(t.Desk.OpenNotes);
+        Assert.Equal(2, t.Desk.Book.Notes.Count(n => n.IsHidden));
+        Assert.Equal(returned, t.Platform.ReturnedFocus);
+    }
+
+    [AvaloniaFact]
+    public void めくって止めた付箋だけが_最後に使った付箋になり_通り過ぎた順は変わらない()
+    {
+        using var t = new TestDesk();
+        HideNew(t, "古い", "中", "新しい");
+        Leaf(t); Leaf(t); Leaf(t);
+        t.Desk.Hide(t.Only.NoteId);
+        TestDesk.Settle();
+        Assert.Equal(["古い", "新しい", "中"], t.Desk.Book.Notes.Select(n => n.Text));
+        Assert.Equal("古い", Leaf(t));
+    }
+
+    [AvaloniaFact]
+    public void めくった付箋に書いたら_次へ進んでも出たまま残る()
+    {
+        using var t = new TestDesk();
+        HideNew(t, "古い", "新しい");
+        Leaf(t);
+        t.Only.KeyTextInput("！");
+        Assert.Equal("古い", Leaf(t));
+        Assert.Equal(2, t.Desk.OpenNotes.Count);
+    }
+
+    [AvaloniaFact]
+    public void 初めから出ていた付箋は_めくってもしまわれない()
+    {
+        using var t = new TestDesk();
+        HideNew(t, "隠した");
+        t.Desk.NewNote();
+        TestDesk.Settle();
+        t.Only.KeyTextInput("出ている");
+        Assert.Equal("隠した", Leaf(t));
+        Assert.Equal("隠した", Leaf(t));
+        Assert.Equal(2, t.Desk.OpenNotes.Count);
+    }
+
     static void Press(TestDesk t, PhysicalKey key, RawInputModifiers mods = RawInputModifiers.None)
     {
         t.Only.KeyPressQwerty(key, mods);

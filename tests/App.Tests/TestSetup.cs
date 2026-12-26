@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -43,7 +44,20 @@ sealed class FakePlatform : IPlatform, IUpdateSource
     public void MakeOverlay(Window window) { }
     public void ClipTo(Window window, PixelSize size) { }
     public void Raise(Window window) { }
-    public void TakeFocus(Window window) => window.Activate();
+    Window? _focused;
+
+    // 仮の画面では、ほかへ移っても前のウィンドウがフォーカスを失わない。本物と同じように失わせる
+    public void TakeFocus(Window window)
+    {
+        if (_focused is { IsActive: true } before && before != window)
+        {
+            var impl = typeof(TopLevel).GetProperty("PlatformImpl", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(before);
+            // 閉じた後のウィンドウには何も届かない
+            ((Action?)impl?.GetType().GetProperty("Deactivated")!.GetValue(impl))?.Invoke();
+        }
+        _focused = window;
+        window.Activate();
+    }
     public void ReturnFocus() => ReturnedFocus++;
     public LaunchAtLogin Launch = LaunchAtLogin.Off;
     public Task<LaunchAtLogin> GetLaunchAtLoginAsync() => Task.FromResult(Launch);

@@ -28,8 +28,8 @@ public readonly record struct Hotkey(KeyMods Mods, int Vk)
     /// <summary>この操作に割り当ててよいか。</summary>
     public bool Fits(HotkeyAction action) => IsUsable && !IsTextEditing && !(action.IsGlobal() && Vk == Tab);
 
-    // 文字を書くときに使う、コピーや取り消し、単語ごとの移動など。どこでも効くキーにすると、ほかのアプリでも使えなくなる
-    bool IsTextEditing => Mods.HasFlag(KeyMods.Ctrl) && !Mods.HasFlag(KeyMods.Alt) && Vk is 'A' or 'C' or 'V' or 'X' or 'Y' or 'Z' or (>= 0x21 and <= 0x28) or 0x2D;
+    // 文字を書くときに使う、コピーや取り消し、箇条書き、単語ごとの移動など。どこでも効くキーにすると、ほかのアプリでも使えなくなる
+    bool IsTextEditing => Mods.HasFlag(KeyMods.Ctrl) && !Mods.HasFlag(KeyMods.Alt) && Vk is 'A' or 'C' or 'L' or 'V' or 'X' or 'Y' or 'Z' or (>= 0x21 and <= 0x28) or 0x2D;
 
     /// <summary>ショートカットとして使える組み合わせか。Ctrl か Alt を含まないと、普段の文字入力を奪ってしまう。</summary>
     public bool IsUsable => (Mods & (KeyMods.Ctrl | KeyMods.Alt)) != 0 && KeyName(Vk) is not null && !(Mods == KeyMods.Alt && Vk is 0x73 or 0x20 or Tab);

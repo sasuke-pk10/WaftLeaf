@@ -154,6 +154,7 @@ void First()
     ClosedByWindows();
     Tray();
     RightEdge();
+    Lists();
 
     Launch();
     Check("もう一度起動しても、増えずに一覧が開く", () => Board() is not null && Process.GetProcessesByName("WaftLeaf").Length == 1);
@@ -249,6 +250,62 @@ void Demo()
     Win.Keys(Win.Enter);
     Thread.Sleep(2600);
     Check("書いて、しおりにして、戻して、剥がすまでが済む", () => Notes().Count == 2 && Saved().Any(n => n.Peeled && n.Text == "コーヒー豆を買う"));
+}
+
+// 箇条書きの手助けと、隠した付箋を順に出すこと
+void Lists()
+{
+    UseOther();
+    var count = Notes().Count;
+    List<string> Out() => [.. Saved().Where(n => n is { Hidden: false, Peeled: false }).Select(n => n.Text.ReplaceLineEndings("\n"))];
+    const string list = "1. aa\n   1. bb\n2. cc";
+
+    Win.Keys(Win.Alt, Win.Shift, (byte)'S');
+    Check("箇条書き用の付箋が出る", () => Notes().Count == count + 1);
+    Win.Write("1. aa", 20);
+    Win.Keys(Win.Enter);
+    Win.Keys(Win.Tab);
+    Win.Write("bb", 20);
+    Win.Keys(Win.Enter);
+    Win.Keys(Win.Shift, Win.Tab);
+    Win.Write("cc", 20);
+    Check("Enter で番号が続き、Tab で入れ子になる", () => Out().Contains(list));
+    Win.Keys(Win.Ctrl, (byte)'C');
+    Check("選ばずにコピーすると、全文がそのまま写る", () => form.Invoke(() => Clipboard.GetText()).ReplaceLineEndings("\n") == list);
+    Shot("list");
+    Win.Keys(Win.Ctrl, (byte)'W');
+    Check("箇条書きの付箋が隠れる", () => Notes().Count == count);
+    foreach (var text in new[] { "second", "third" })
+    {
+        Win.Keys(Win.Alt, Win.Shift, (byte)'S');
+        Check($"{text} の付箋が出る", () => Notes().Count == count + 1);
+        Win.Write(text, 20);
+        Check($"{text} が入る", () => Out().Contains(text));
+        Win.Keys(Win.Ctrl, (byte)'W');
+        Check($"{text} が隠れる", () => Notes().Count == count && Win.GetForegroundWindow() == Handle());
+    }
+
+    foreach (var text in new[] { "third", "second", list })
+    {
+        Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+        Check($"Alt+Shift+Z を続けて押すと、隠した付箋が1枚ずつ出る（{text[..5]}）", () => Out().Contains(text) && Out().Count == count + 1 && Notes().Count == count + 1
+            && Notes().Any(n => n.Handle == Win.GetForegroundWindow()));
+        Thread.Sleep(400);
+    }
+    Shot("leafed");
+    Win.Keys(Win.Ctrl, (byte)'W');
+    Check("順に出した後に隠すと、元のアプリに戻る", () => Notes().Count == count && Win.GetForegroundWindow() == Handle());
+
+    for (var left = 3; left > 0; left--)
+    {
+        Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+        Check("片付ける付箋が出る", () => Notes().Count == count + 1 && Notes().Any(n => n.Handle == Win.GetForegroundWindow()));
+        Thread.Sleep(500);
+        Win.Keys(Win.Ctrl, (byte)'D');
+        Thread.Sleep(500);
+        Win.Keys(Win.Enter);
+        Check("片付ける", () => Notes().Count == count && Win.GetForegroundWindow() == Handle());
+    }
 }
 
 // Store のページに載せる画像。条件は 1366x768 以上の PNG

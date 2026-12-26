@@ -29,6 +29,7 @@ public sealed class Desk : IDisposable
     readonly Bookmarks _bookmarks;
     volatile bool _saveTrouble;
     (Guid Note, Window Window)? _cameFrom;
+    Leafing? _leafing;
     long _screensChangedAt;
     bool _disposed;
 
@@ -139,6 +140,7 @@ public sealed class Desk : IDisposable
 
     public void Hide(Guid id)
     {
+        StopLeafing(id);
         Book.SetHidden(id, true);
         SaveNow();
         _bookmarks.Refresh();
@@ -147,6 +149,7 @@ public sealed class Desk : IDisposable
 
     public void Peel(Guid id)
     {
+        StopLeafing(id);
         Book.Peel(id, Time.GetLocalNow());
         SaveNow();
         Leave(id, MotionKind.Peel);
@@ -189,10 +192,48 @@ public sealed class Desk : IDisposable
         if (Book.Find(id) is { PeeledAt: null } note) Call([note]);
     }
 
+    /// <summary>隠した付箋を順にめくっている途中。<see cref="Shown"/> は、読むだけのつもりでいま出している1枚。</summary>
+    sealed record Leafing(IReadOnlyList<Guid> Order, Guid Shown);
+
+    /// <summary>最後に使った付箋へ移る。すでにそこにいるなら、隠した付箋を新しい順に1枚ずつ出す。</summary>
     public void FocusLast()
     {
-        if (Book.LastUsed() is { } note) Reveal(note.Id);
-        else NewNote();
+        if (Book.LastUsed() is not { } last) { NewNote(); return; }
+        var writing = Writing;
+        if (_leafing is { } now && writing == now.Shown) LeafOn(now.Order, now.Shown);
+        else if (writing != last.Id && last.IsHidden) LeafTo(last.Id, HiddenOnes(), null);
+        else if (writing != last.Id) Reveal(last.Id);
+        else LeafOn(HiddenOnes(), null);
+    }
+
+    IReadOnlyList<Guid> HiddenOnes() => [.. Book.Notes.Where(n => n.IsHidden).Select(n => n.Id)];
+
+    void LeafOn(IReadOnlyList<Guid> order, Guid? shown)
+    {
+        var at = shown is { } s ? order.ToList().IndexOf(s) : -1;
+        var next = Enumerable.Range(1, order.Count).Select(i => order[(at + i) % order.Count])
+            .FirstOrDefault(id => Book.Find(id) is { PeeledAt: null, IsHidden: true });
+        if (next != default) LeafTo(next, order, shown);
+    }
+
+    void LeafTo(Guid next, IReadOnlyList<Guid> order, Guid? passed)
+    {
+        // 先に次を手前へ出す。通り過ぎた1枚を先にしまうと、フォーカスが一度ほかのアプリへ移る
+        _leafing = new(order, next);
+        Reveal(next);
+        if (passed is not { } id) return;
+        Book.SetHidden(id, true);
+        SaveNow();
+        _bookmarks.Refresh();
+        Leave(id, MotionKind.Hide, returnsFocus: false);
+    }
+
+    /// <summary>めくるのをやめ、いま出している1枚を「使った」ことにする。</summary>
+    void StopLeafing(Guid id)
+    {
+        if (_leafing?.Shown != id) return;
+        _leafing = null;
+        Book.Touch(id);
     }
 
     public void FocusNext(Guid from, bool backwards)
@@ -241,8 +282,16 @@ public sealed class Desk : IDisposable
         else _stage.Play([new(sprite, kind, origin, scale, TimeSpan.Zero, default, null, null)]);
     }
 
-    public void SetText(Guid id, string text) => Book.SetText(id, text, Time.GetLocalNow());
-    public void SetPlace(Guid id, NotePlace place) => Book.SetPlace(id, place);
+    public void SetText(Guid id, string text)
+    {
+        StopLeafing(id);
+        Book.SetText(id, text, Time.GetLocalNow());
+    }
+    public void SetPlace(Guid id, NotePlace place)
+    {
+        StopLeafing(id);
+        Book.SetPlace(id, place);
+    }
 
     /// <summary>
     /// 使う人が動かしたのではない、位置の変化。モニターを外すと Windows が付箋を別の画面へ寄せるので、
@@ -274,10 +323,17 @@ public sealed class Desk : IDisposable
         }, TimeSpan.FromSeconds(1));
     }
 
-    public void Touch(Guid id) => Book.Touch(id);
+    // めくって通り過ぎるだけの付箋まで「使った」ことにすると、次にめくる順番が入れ替わってしまう
+    public void Touch(Guid id)
+    {
+        if (_leafing?.Shown != id) Book.Touch(id);
+    }
+
+    public void OnLeft(Guid id) => StopLeafing(id);
 
     public void SetPaper(Guid id, string key)
     {
+        StopLeafing(id);
         Book.SetPaper(id, key);
         SaveNow();
         if (_windows.TryGetValue(id, out var window)) window.SetPaper(key);
@@ -324,14 +380,14 @@ public sealed class Desk : IDisposable
         return window;
     }
 
-    void Leave(Guid id, MotionKind kind)
+    void Leave(Guid id, MotionKind kind, bool returnsFocus = true)
     {
         if (!_windows.Remove(id, out var window)) return;
         var wasActive = window.IsActive;
         var back = _cameFrom is { } from && from.Note == id && from.Window.IsVisible ? from.Window : null;
-        _cameFrom = null;
+        if (returnsFocus) _cameFrom = null;
         Fly([(window, kind)]);
-        if (!wasActive) return;
+        if (!wasActive || !returnsFocus) return;
         if (back is not null) Platform.TakeFocus(back);
         else Platform.ReturnFocus();
     }

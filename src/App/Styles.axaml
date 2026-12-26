@@ -1,4 +1,4 @@
-<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:notes="using:WaftLeaf.App.Notes">
   <Style Selector="Window"><Setter Property="FontFamily" Value="{DynamicResource Maru}" /></Style>
   <Style Selector="TextBlock.mono"><Setter Property="FontFamily" Value="{DynamicResource Mono}" /></Style>
   <Style Selector="TextBlock.faint">
@@ -25,8 +25,36 @@
     <Setter Property="LineHeight" Value="22" />
     <Setter Property="Foreground" Value="{DynamicResource Ink}" />
     <Setter Property="CaretBrush" Value="{DynamicResource Rib}" />
-    <Setter Property="SelectionBrush" Value="{DynamicResource Rib}" />
-    <Setter Property="PlaceholderForeground" Value="{DynamicResource Faint}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Selection}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ScrollViewer x:Name="PART_ScrollViewer" Padding="0" Background="Transparent" AllowAutoHide="{TemplateBinding (ScrollViewer.AllowAutoHide)}"
+                      HorizontalScrollBarVisibility="{TemplateBinding (ScrollViewer.HorizontalScrollBarVisibility)}"
+                      VerticalScrollBarVisibility="{TemplateBinding (ScrollViewer.VerticalScrollBarVisibility)}">
+          <ScrollViewer.Styles>
+            <Style Selector="ScrollContentPresenter#PART_ContentPresenter"><Setter Property="Cursor" Value="IBeam" /></Style>
+          </ScrollViewer.Styles>
+          <Panel Margin="{TemplateBinding Padding}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+            <TextBlock x:Name="PART_Placeholder" Text="{TemplateBinding PlaceholderText}" Foreground="{DynamicResource Faint}" LineHeight="{TemplateBinding LineHeight}"
+                       TextWrapping="{TemplateBinding TextWrapping}" IsHitTestVisible="False">
+              <!-- 変換中の文字は、まだ Text に入っていない。重ならないよう、そちらも見る -->
+              <TextBlock.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding ElementName="PART_TextPresenter" Path="PreeditText" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                  <Binding RelativeSource="{RelativeSource TemplatedParent}" Path="Text" Converter="{x:Static StringConverters.IsNullOrEmpty}" />
+                </MultiBinding>
+              </TextBlock.IsVisible>
+            </TextBlock>
+            <notes:NotePresenter x:Name="PART_TextPresenter" FaintBrush="{DynamicResource Faint}" MarkBrush="{DynamicResource Rib}" CodeFont="{DynamicResource Mono}"
+                                 Text="{TemplateBinding Text, Mode=TwoWay}" CaretIndex="{TemplateBinding CaretIndex}"
+                                 SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}"
+                                 TextAlignment="{TemplateBinding TextAlignment}" TextWrapping="{TemplateBinding TextWrapping}"
+                                 LineHeight="{TemplateBinding LineHeight}" LetterSpacing="{TemplateBinding LetterSpacing}"
+                                 SelectionBrush="{TemplateBinding SelectionBrush}" CaretBrush="{TemplateBinding CaretBrush}" />
+          </Panel>
+        </ScrollViewer>
+      </ControlTemplate>
+    </Setter>
     <Style Selector="^:pointerover, ^:focus"><Setter Property="Foreground" Value="{DynamicResource Ink}" /></Style>
     <Style Selector="^:not(:focus).word">
       <Setter Property="FontSize" Value="20" />
