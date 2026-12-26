@@ -153,8 +153,8 @@ void First()
     ReturnsToLastUsed();
     ClosedByWindows();
     Tray();
-    RightEdge();
     Lists();
+    RightEdge();
 
     Launch();
     Check("もう一度起動しても、増えずに一覧が開く", () => Board() is not null && Process.GetProcessesByName("WaftLeaf").Length == 1);

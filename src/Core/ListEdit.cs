@@ -20,7 +20,7 @@ public static class ListEdit
         if (line.Body.Trim().Length == 0) return line.Indent.Length > 0 ? Shift(text, from, to, true, newLine) : page.ReplaceTo(at, at, [""], at, 0);
 
         var tidy = page.IsTidy(at);
-        var rest = page.Lines[at][(to - page.Start(at))..];
+        var rest = page.Lines[at][Math.Min(to - page.Start(at), page.Lines[at].Length)..];
         var next = line with { Check = line.Check.Length > 0 ? "[ ] " : "", Body = rest };
         if (line.Number is { } n) next = next.Numbered(n + 1);
         var (first, last) = page.Block(at);
@@ -35,7 +35,7 @@ public static class ListEdit
     public static TextEdit? Shift(string text, int from, int to, bool outward, string newLine)
     {
         var page = new Page(text, newLine);
-        var (a, b) = (page.LineAt(from), page.LineAt(to));
+        var (a, b) = page.Chosen(from, to);
         if (ListLine.Parse(page.Lines[a]) is not { } head) return null;
         var (first, last) = page.Block(a);
         b = Math.Min(b, last);
@@ -70,7 +70,7 @@ public static class ListEdit
     public static TextEdit Cycle(string text, int from, int to, string newLine)
     {
         var page = new Page(text, newLine);
-        var (a, b) = (page.LineAt(from), page.LineAt(to));
+        var (a, b) = page.Chosen(from, to);
         var lines = page.Lines[a..(b + 1)];
         var head = ListLine.Parse(lines.Find(l => l.Trim().Length > 0) ?? "");
         for (var i = 0; i < lines.Count; i++)
@@ -88,12 +88,13 @@ public static class ListEdit
     public static TextEdit? Check(string text, int from, int to, string newLine)
     {
         var page = new Page(text, newLine);
-        var (a, b) = (page.LineAt(from), page.LineAt(to));
+        var (a, b) = page.Chosen(from, to);
         var lines = page.Lines[a..(b + 1)];
         if (lines.Select(ListLine.Parse).FirstOrDefault(l => l is not null) is not { } head) return null;
+        // 先頭にチェックがなければ、まだない行に付けるだけにする。済んだ行の印を消さないため
         var check = head.Check.Length > 0 && !head.IsDone ? "[x] " : "[ ] ";
         for (var i = 0; i < lines.Count; i++)
-            if (ListLine.Parse(lines[i]) is { } l) lines[i] = (l with { Check = check }).ToString();
+            if (ListLine.Parse(lines[i]) is { } l && (head.Check.Length > 0 || l.Check.Length == 0)) lines[i] = (l with { Check = check }).ToString();
         return page.Replace(a, b, lines, from, to);
     }
 
@@ -109,9 +110,25 @@ public static class ListEdit
             if (l.Number is { } n)
             {
                 var right = before + 1 ?? (levels.Count > 0 ? 1 : n);
-                if (right != n) lines[i] = (l = l.Numbered(right)).ToString();
+                if (right != n)
+                {
+                    var wider = -l.Mark.Length;
+                    lines[i] = (l = l.Numbered(right)).ToString();
+                    // 9 が 10 になると文字の始まりがずれる。子もそろえないと、貼り付け先で子として読まれない
+                    if ((wider += l.Mark.Length) != 0) MoveChildren(lines, i, l.Depth, wider);
+                }
             }
             levels.Push((l.Depth, l.Number));
+        }
+    }
+
+    static void MoveChildren(List<string> lines, int parent, int depth, int by)
+    {
+        for (var i = parent + 1; i < lines.Count; i++)
+        {
+            if (ListLine.Parse(lines[i]) is not { } child) continue;
+            if (child.Depth <= depth) return;
+            lines[i] = (child with { Indent = new(' ', Math.Max(0, child.Depth + by)) }).ToString();
         }
     }
 
@@ -131,6 +148,13 @@ public static class ListEdit
         public List<string> Lines { get; }
         public int Start(int line) => _starts[line];
         public int LineAt(int index) => _starts.FindLastIndex(s => s <= index);
+
+        /// <summary>選んでいる行。次の行の先頭まで選んだときは、その行の文字は選んでいないので含めない。</summary>
+        public (int First, int Last) Chosen(int from, int to)
+        {
+            var (a, b) = (LineAt(from), LineAt(to));
+            return (a, b > a && to == Start(b) ? b - 1 : b);
+        }
 
         /// <summary>空の行で区切られた、ひとまとまり。</summary>
         public (int First, int Last) Block(int at)
@@ -157,12 +181,13 @@ public static class ListEdit
         public TextEdit Replace(int first, int last, List<string> lines, int from, int to)
         {
             var (a, b) = (LineAt(from), LineAt(to));
+            var grown = string.Join(_newLine, lines).Length - (Start(last) + Lines[last].Length - Start(first));
             return Make(first, last, lines, Move(a, from), Move(b, to));
 
             int Move(int line, int index)
             {
                 var start = Start(first);
-                if (line > last) return index;
+                if (line > last) return index + grown;
                 for (var i = first; i < line; i++) start += lines[i - first].Length + _newLine.Length;
                 return start + Math.Max(0, lines[line - first].Length - (Lines[line].Length - (index - Start(line))));
             }

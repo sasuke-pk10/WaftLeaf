@@ -55,6 +55,7 @@ public class ListEditTests
     [Theory]
     [InlineData("1. a|\n2. b\n3. c", "1. a\n2. |\n3. b\n4. c")]
     [InlineData("3. a|\n4. b", "3. a\n4. |\n5. b")]
+    [InlineData("8. a|\n9. b\n   - c", "8. a\n9. |\n10. b\n    - c")]
     [InlineData("1. a|\n   - x\n2. b", "1. a\n2. |\n   - x\n3. b")]
     public void 番号の途中に足すと_続きの番号がずれる(string before, string after) => Assert.Equal(after, Enter(before));
 
@@ -67,6 +68,7 @@ public class ListEditTests
     [InlineData("- a\n- b|", "- a\n  - b|")]
     [InlineData("1. a\n2. b|\n3. c", "1. a\n   1. b|\n2. c")]
     [InlineData("10. a\n11. b|", "10. a\n    1. b|")]
+    [InlineData("- z\n|- a\n- b\n|メモ", "- z\n  |- a\n  - b\n|メモ")]
     [InlineData("- a\n- |b\n- c|", "- a\n  - |b\n  - c|")]
     [InlineData("- a|", "- a|")]
     [InlineData("- a\n  - b|", "- a\n  - b|")]
@@ -76,6 +78,7 @@ public class ListEditTests
     [Theory]
     [InlineData("- a\n  - b|", "- a\n- b|")]
     [InlineData("1. a\n   1. b|\n2. c", "1. a\n2. b|\n3. c")]
+    [InlineData("- z\n|  - a\n  - b\n|メモ", "- z\n|- a\n- b\n|メモ")]
     [InlineData("- a\n  - b|\n    - c", "- a\n- b|\n  - c")]
     [InlineData("- a|", "- a|")]
     [InlineData("- a\n\t- b\n\t\t- c|", "- a\n\t- b\n    - c|")]
@@ -89,12 +92,15 @@ public class ListEditTests
     [InlineData("|", "- |")]
     [InlineData("- 牛乳|", "- [ ] 牛乳|")]
     [InlineData("- [x] 牛乳|", "牛乳|")]
+    [InlineData("|牛乳\nパン\n|メモ", "- |牛乳\n- パン\n|メモ")]
     [InlineData("|牛乳\n\nパン|", "- |牛乳\n\n- パン|")]
     public void 箇条書き_チェック_ただの行の順に変わる(string before, string after) => Assert.Equal(after, Cycle(before));
 
     [Theory]
     [InlineData("- [ ] 牛乳|", "- [x] 牛乳|")]
     [InlineData("- [x] 牛乳|", "- [ ] 牛乳|")]
+    [InlineData("- [ ] |a\n|- [ ] b", "- [x] |a\n|- [ ] b")]
+    [InlineData("- |a\n- [x] b|", "- [ ] |a\n- [x] b|")]
     [InlineData("1. [ ] |a\n2. [x] b|", "1. [x] |a\n2. [x] b|")]
     [InlineData("- 牛乳|", "- [ ] 牛乳|")]
     [InlineData("牛乳|", "そのまま")]

@@ -286,13 +286,18 @@ public class NoteOperationTests
         Assert.Equal("古い", Leaf(t));
     }
 
-    [AvaloniaFact]
-    public void めくった付箋に書いたら_次へ進んでも出たまま残る()
+    [AvaloniaTheory]
+    [InlineData("書く")]
+    [InlineData("色を変える")]
+    [InlineData("動かす")]
+    public void めくった付箋を使ったら_次へ進んでも出たまま残る(string use)
     {
         using var t = new TestDesk();
         HideNew(t, "古い", "新しい");
         Leaf(t);
-        t.Only.KeyTextInput("！");
+        if (use == "書く") t.Only.KeyTextInput("！");
+        else if (use == "動かす") t.Desk.SetPlace(t.Only.NoteId, t.Only.Place with { X = 40 });
+        else t.Desk.SetPaper(t.Only.NoteId, "kasumi");
         Assert.Equal("古い", Leaf(t));
         Assert.Equal(2, t.Desk.OpenNotes.Count);
     }
