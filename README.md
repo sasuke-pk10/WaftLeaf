@@ -39,6 +39,7 @@ Windows 10 / 11 · 無料 · Microsoft Store で審査中
 <td width="50%" valign="top">
 <h4>ほかにも</h4>
 <ul>
+<li>初めて入れたときだけ、触って覚える短い案内が出ます</li>
 <li>いつも一番手前。邪魔なときは <code>Alt+Shift+Q</code> でまとめて隠せます</li>
 <li>書いたものは自動で保存されます</li>
 <li>箇条書きや番号は <code>Enter</code> で続き、見出しやチェックも書けます。どれもただの文字なので、コピーしても崩れません</li>

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 using WaftLeaf.App.Board;
+using WaftLeaf.App.Guide;
 using WaftLeaf.App.Notes;
 using WaftLeaf.Core;
 
@@ -12,6 +13,7 @@ public sealed class Shell : IDisposable
     readonly DispatcherTimer _clock;
     BoardWindow? _board;
     NoticeWindow? _notice;
+    GuideWindow? _guide;
     Window? _beforeNotice;
 
     public Shell(Desk desk)
@@ -32,6 +34,7 @@ public sealed class Shell : IDisposable
     public event Action? HotkeysChanged;
     public BoardWindow? OpenBoard => _board;
     public NoticeWindow? OpenNotice => _notice;
+    public GuideWindow? OpenGuide => _guide;
 
     public void Start(bool background)
     {
@@ -41,12 +44,21 @@ public sealed class Shell : IDisposable
         _clock.Start();
         if (Desk.LoadStatus == LoadStatus.New)
         {
-            Desk.NewNote();
             var keys = Desk.Settings.Hotkeys;
-            Desk.OpenNotes.First().Write($"ようこそ。書けば自動で残ります。\n{keys[HotkeyAction.NewNote]}  新しい付箋\n{keys[HotkeyAction.Board]}  一覧\n\nいつも使うなら、一覧の「設定」で自動起動を入れてください。");
+            // 案内を途中でやめても、キーの控えは残す。先に出しておけば、終わり方を気にしなくてよい
+            Desk.NewNote().Write($"ようこそ。書けば自動で残ります。\n{keys[HotkeyAction.NewNote]}  新しい付箋\n{keys[HotkeyAction.Board]}  一覧\n\nいつも使うなら、一覧の「設定」で自動起動を入れてください。");
+            if (!background) ShowGuide();
         }
         else if (!background && Desk.OpenNotes.Count == 0) ShowBoard();
         TellStartTroubles();
+    }
+
+    void ShowGuide()
+    {
+        _guide = new(this);
+        _guide.Closed += (_, _) => _guide = null;
+        _guide.Show();
+        Desk.Platform.TakeFocus(_guide);
     }
 
     void TellStartTroubles()
@@ -184,6 +196,7 @@ public sealed class Shell : IDisposable
     public void Dispose()
     {
         _clock.Stop();
+        _guide?.Close();
         _notice?.Close();
         _board?.Close();
         Desk.Dispose();

@@ -201,7 +201,7 @@ public partial class BoardWindow : Window
             Say("ゴミ箱は空です", $"剥がした付箋はここへ移り、{_desk.RetentionText}のうちは元の場所へ戻せます。", null, null, "保持時間を変える", () => Tab = BoardTab.Settings,
                 "M18 30 C30 24 44 24 56 29 C64 32 72 31 76 26 M24 40 C36 36 48 36 60 40 M20 56 H72 C72 62 67 66 60 66 H32 C25 66 20 62 20 56 Z");
         else if (notes == 0)
-            Say("まだ付箋がありません", $"思いついたことを、画面の隅へ留めておけます。どの画面からでも {_desk.Settings.Hotkeys[HotkeyAction.NewNote]} で出せます。", "最初の付箋を作る", _desk.NewNote, null, null,
+            Say("まだ付箋がありません", $"思いついたことを、画面の隅へ留めておけます。どの画面からでも {_desk.Settings.Hotkeys[HotkeyAction.NewNote]} で出せます。", "最初の付箋を作る", () => _desk.NewNote(), null, null,
                 "M36 14 L74 14 A3 3 0 0 1 77 17 L77 48 A18 18 0 0 1 59 66 L21 66 A3 3 0 0 1 18 63 L18 32 A18 18 0 0 1 36 14 Z M32 36 H56 M32 46 H48");
         else
         {

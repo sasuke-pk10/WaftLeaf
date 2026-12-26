@@ -56,6 +56,7 @@
 
 ### この版の新しい点（1.1.0）
 
+> ・初めて入れたときに、触って覚える短い案内が出るようになりました
 > ・箇条書き、番号、チェックが Enter で続くようになりました。Tab で入れ子にできます
 > ・見出し、太字、コードなど、マークダウンの印を付けた所の見た目が整います。文字はそのままなので、コピーしても崩れません
 > ・何も選ばずに Ctrl+C を押すと、付箋を丸ごとコピーします
@@ -100,7 +101,7 @@ Updates and network:
 The app makes no network calls of its own. It only uses Windows.Services.Store.StoreContext to check for an update and installs it after the user presses "更新して再起動" (Update and restart). No data is collected.
 
 How to test:
-1. Launch WaftLeaf. A welcome note appears near the top right of the screen.
+1. Launch WaftLeaf. A welcome note appears near the top right of the screen. On the first launch only, a short guide also appears at the bottom center. It moves on when you press the keys it shows, or press 代わりにやる to let the app do it. 次へ goes to the next page, and × closes the guide.
 2. Press Alt+Shift+S in any app to add a note, and type.
 3. Press Ctrl+W to hide it, then Alt+Shift+Z to bring it back.
 4. Press Ctrl+D, then Enter, to peel it off. It moves to the trash.

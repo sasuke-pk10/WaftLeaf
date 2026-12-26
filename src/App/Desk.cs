@@ -123,7 +123,7 @@ public sealed class Desk : IDisposable
         Call(Book.Notes.Where(n => !n.IsHidden));
     }
 
-    public void NewNote()
+    public NoteWindow NewNote()
     {
         var screen = ScreenForNew();
         var place = Placement.ForNew(screen, NewWidth, NewHeight, Book.Notes.Where(n => !n.IsHidden).Select(n => n.Place));
@@ -132,6 +132,7 @@ public sealed class Desk : IDisposable
         var window = Open(note);
         Platform.TakeFocus(window);
         Fly([(window, MotionKind.Paste)]);
+        return window;
     }
 
     // 色で見分けられるよう、出すたびに次の色にする

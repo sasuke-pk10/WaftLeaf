@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WaftLeaf はじめの案内 — デザインモック</title>
+<style>
+  @font-face {
+    font-family: "Zen Maru Gothic";
+    src: url("../../src/App/Assets/Fonts/ZenMaruGothic-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Zen Maru Gothic";
+    src: url("../../src/App/Assets/Fonts/ZenMaruGothic-Medium.ttf") format("truetype");
+    font-weight: 500;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "Zen Maru Gothic";
+    src: url("../../src/App/Assets/Fonts/ZenMaruGothic-Bold.ttf") format("truetype");
+    font-weight: 700;
+    font-style: normal;
+  }
+  @font-face {
+    font-family: "JetBrains Mono";
+    src: url("../../src/App/Assets/Fonts/JetBrainsMono.ttf") format("truetype");
+    font-weight: 100 800;
+    font-style: normal;
+  }
+
+  /* Theme.axaml 資源値の1対1対応 */
+  :root {
+    --desk: #F6F4EF;
+    --desk-foot: #EFECE5;
+    --hollow: #ECE9E1;
+    --field: #FFFFFF;
+    --line: rgba(34, 37, 33, 0.09);
+    --frame: rgba(34, 37, 33, 0.16);
+    --text1: #222521;
+    --text2: #5E645E;
+    --leaf: #2C6245;
+    --leaf-hover: #235038;
+    --leaf-text: #2C6245;
+    --rust: #A63A24;
+    --rust-text: #A63A24;
+    --rust-field: #FDF2EF;
+    --rust-line: rgba(166, 58, 36, 0.32);
+    --chip: #FFFFFF;
+    --track: #CECAC0;
+    --hover: rgba(34, 37, 33, 0.08);
+
+    /* Papers.cs 明紙 */
+    --wakaba-front: #E4F0D8;
+    --wakaba-back: #D3E3C4;
+    --wakaba-ink: #1D2C1A;
+    --wakaba-faint: #475A44;
+    --wakaba-edge: #C6D3BB;
+    --wakaba-rib: #2C6245;
+
+    --tsuyukusa-front: #DFEEF7;
+    --tsuyukusa-edge: #BFCED8;
+    --tsuyukusa-ink: #152836;
+    --tsuyukusa-faint: #445B6B;
+
+    --icho-front: #FCF0C2;
+    --icho-edge: #DBD0A6;
+    --icho-ink: #30260D;
+    --icho-faint: #62532B;
+
+    --maru: "Zen Maru Gothic", "Yu Gothic UI", sans-serif;
+    --mono: "JetBrains Mono", "Zen Maru Gothic", monospace;
+  }
+
+  .theme-dark {
+    --desk: #1C1C1E;
+    --desk-foot: #171719;
+    --hollow: #141416;
+    --field: #27272A;
+    --line: rgba(244, 244, 240, 0.08);
+    --frame: rgba(244, 244, 240, 0.15);
+    --text1: #EDEDEA;
+    --text2: #A6A6A2;
+    --leaf: #357553;
+    --leaf-hover: #3E8760;
+    --leaf-text: #6EC292;
+    --rust: #BA4630;
+    --rust-text: #F08C78;
+    --rust-field: #331F1D;
+    --rust-line: rgba(240, 140, 120, 0.32);
+    --chip: #303034;
+    --track: #3A3A3F;
+    --hover: rgba(244, 244, 240, 0.09);
+
+    /* Papers.cs 暗紙 */
+    --wakaba-front: #284D31;
+    --wakaba-back: #35603F;
+    --wakaba-ink: #EBF7EC;
+    --wakaba-faint: #B4D5BA;
+    --wakaba-edge: #4F6F56;
+    --wakaba-rib: #8CD69E;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 36px 32px 64px;
+    background: #E5E2DA;
+    color: #222521;
+    font-family: var(--maru);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-head {
+    max-width: 1064px;
+    margin: 0 auto 24px;
+    padding: 0 20px 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(34, 37, 33, 0.12);
+  }
+  .page-head h1 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .page-head p {
+    margin: 0;
+    font-size: 11.5px;
+    color: #5E645E;
+    font-family: var(--mono);
+  }
+
+  .section-label {
+    max-width: 1064px;
+    margin: 26px auto 6px;
+    padding: 0 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #5E645E;
+  }
+
+  .grid {
+    max-width: 1064px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 520px);
+    gap: 12px 24px;
+    justify-content: start;
+  }
+  @media (max-width: 1120px) {
+    .grid { grid-template-columns: 520px; justify-content: center; }
+  }
+
+  .specimen {
+    padding: 14px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .specimen-cap {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: #5E645E;
+  }
+  .specimen-cap strong {
+    color: #222521;
+    font-weight: 700;
+  }
+  .specimen-cap span {
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+
+  .specimen.theme-dark {
+    background: #111214;
+    border-radius: 16px 4px 16px 4px;
+  }
+  .specimen.theme-dark .specimen-cap {
+    color: #9A9A96;
+  }
+  .specimen.theme-dark .specimen-cap strong {
+    color: #EDEDEA;
+  }
+
+  /* ===== 案内ウィンドウ本体（480px、高さ中身合わせ ≤ 340px） ===== */
+  .guide {
+    width: 480px;
+    background: var(--desk);
+    border: 1px solid var(--frame);
+    border-radius: 20px 4px 20px 4px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(0, 0, 0, 0.20);
+    color: var(--text1);
+    overflow: hidden;
+  }
+  .theme-dark .guide {
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.42), 0 10px 22px rgba(0, 0, 0, 0.56);
+  }
+
+  /* 上端ヘッダー：WaftLeaf 署名 + 4つの葉片進行表示 */
+  .guide-head {
+    height: 36px;
+    padding: 12px 18px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--leaf-text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .brand svg {
+    width: 15px;
+    height: 15px;
+    display: block;
+    fill: currentColor;
+  }
+
+  /* 進行表示：番号なし・線なし。済んだ=チェック、いま=長い葉片、これから=小葉片 */
+  .progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .step-todo {
+    width: 9px;
+    height: 6px;
+    border-radius: 4px 1.5px 4px 1.5px;
+    background: var(--track);
+  }
+  .step-now {
+    width: 22px;
+    height: 6px;
+    border-radius: 4px 1.5px 4px 1.5px;
+    background: var(--leaf-text);
+  }
+  .step-done {
+    width: 12px;
+    height: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--leaf-text);
+  }
+  .step-done svg {
+    width: 11px;
+    height: 11px;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+  .step-done.fresh {
+    width: 16px;
+    height: 16px;
+    border-radius: 7px 2px 7px 2px;
+    background: var(--leaf);
+    color: #FFFFFF;
+  }
+  .step-done.fresh svg {
+    width: 10px;
+    height: 10px;
+    stroke-width: 2;
+  }
+
+  /* 見本の舞台（444 × 116、終わりのみ 104） */
+  .stage {
+    position: relative;
+    width: 444px;
+    height: 116px;
+    margin: 0 18px;
+    background: var(--hollow);
+    border: 1px solid var(--line);
+    border-radius: 14px 3px 14px 3px;
+    overflow: hidden;
+  }
+  .stage.stage-done {
+    height: 104px;
+  }
+  .stage.stage-success {
+    border-color: var(--leaf-text);
+    box-shadow: inset 0 0 0 0.5px var(--leaf-text);
+  }
+  .stage svg.scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* 停止後の「もう一度見る」 */
+  .replay-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    height: 24px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 7px 2px 7px 2px;
+    background: transparent;
+    color: var(--text2);
+    font-family: var(--maru);
+    font-size: 11px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+  }
+  .replay-btn:hover {
+    background: var(--hover);
+    color: var(--text1);
+  }
+  .replay-btn svg {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  /* できた瞬間の舞台中央オーバーレイ（紙吹雪なし・静かな葉の印） */
+  .done-stamp {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .done-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 14px 3px 14px 3px;
+    background: var(--leaf);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(28, 54, 38, 0.22);
+  }
+  .done-badge svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    stroke-width: 2.1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+  .done-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--leaf-text);
+    letter-spacing: 0.02em;
+  }
+
+  /* 下段：言葉・キー・操作 */
+  .guide-body {
+    padding: 12px 18px 14px;
+  }
+
+  .title-row {
+    min-height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .step-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--text1);
+  }
+
+  /* キー表記（物理キートップ：対称 5px 角丸＋下縁 2px でボタンと明確に区別） */
+  .keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .keys.muted kbd {
+    opacity: 0.6;
+  }
+  .keys.passed kbd {
+    border-color: var(--leaf-text);
+    color: var(--leaf-text);
+  }
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 7px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--text1);
+    background: var(--chip);
+    border: 1px solid var(--frame);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.05);
+    font-variant-numeric: tabular-nums;
+  }
+  .key-plus {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--text2);
+    padding: 0 1px;
+  }
+  .key-arrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text2);
+    padding: 0 4px;
+  }
+  .key-ok {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    color: var(--leaf-text);
+  }
+  .key-ok svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+  }
+
+  /* 付箋未選択時の添え言葉 */
+  .pre-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--leaf-text);
+    margin-right: 2px;
+  }
+
+  /* キー競合時の通知（Theme.axaml の RustField / RustText を使用） */
+  .conflict-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 7px 2px 7px 2px;
+    background: var(--rust-field);
+    border: 1px solid var(--rust-line);
+    color: var(--rust-text);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .conflict-note code {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .conflict-note svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+    flex-shrink: 0;
+  }
+
+  .desc {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.58;
+    color: var(--text2);
+  }
+
+  /* 終わりのまとめキー行 */
+  .ref-keys {
+    margin: 9px 0 0;
+    display: flex;
+    align-items: center;
+    gap: 8px 18px;
+    flex-wrap: wrap;
+  }
+  .ref-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text1);
+  }
+  .ref-item kbd {
+    height: 22px;
+    min-width: 22px;
+    padding: 0 6px;
+    font-size: 10.5px;
+  }
+
+  /* 下部ボタン行 */
+  .actions {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .actions.holding {
+    opacity: 0.36;
+    pointer-events: none;
+  }
+
+  .btn {
+    height: 29px;
+    padding: 0 13px;
+    border-radius: 10px 3px 10px 3px;
+    font-family: var(--maru);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+  }
+  .btn-plain {
+    background: var(--field);
+    color: var(--text1);
+    border: 1px solid var(--frame);
+  }
+  .btn-plain:hover {
+    background: var(--hollow);
+  }
+  .btn-primary {
+    height: 31px;
+    padding: 0 16px;
+    background: var(--leaf);
+    color: #FFFFFF;
+  }
+  .btn-primary:hover {
+    background: var(--leaf-hover);
+  }
+  .btn-skip {
+    height: 28px;
+    padding: 0 8px;
+    background: transparent;
+    color: var(--text2);
+    font-size: 11.5px;
+    font-weight: 400;
+  }
+  .btn-skip:hover {
+    background: var(--hover);
+    color: var(--text1);
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Theme.axaml LeafIcon そのまま -->
+    <symbol id="ic-leaf" viewBox="0 0 16 16">
+      <path d="M1.56 5.95 C1.30 4.00 2.66 2.35 4.60 2.09 L10.60 1.30 Q11.35 1.20 11.45 1.95 L12.14 7.15 C12.39 9.10 11.04 10.75 9.10 11.01 L3.10 11.80 Q2.35 11.90 2.25 11.15 Z M12.85 3.0 L13.8 3.0 Q14.7 3.0 14.7 3.9 L14.7 10.9 C14.7 13.00 13.00 14.7 10.9 14.7 L2.9 14.7 Q2.0 14.7 2.0 13.8 L2.0 13.15 L9.3 12.35 C12.0 12.00 13.75 9.90 13.45 7.20 Z"/>
+    </symbol>
+    <symbol id="ic-check" viewBox="0 0 16 16">
+      <path d="M3.2 8.4 L6.6 11.8 L13.0 4.6"/>
+    </symbol>
+    <symbol id="ic-replay" viewBox="0 0 16 16">
+      <path d="M12.6 8 A4.6 4.6 0 1 1 11.2 4.7 M11.5 2.4 L11.5 5.1 L8.8 5.1"/>
+    </symbol>
+    <symbol id="ic-warn" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="5.8"/>
+      <path d="M8 5.1 V8.6 M8 10.9 V11.0"/>
+    </symbol>
+
+    <!-- 紙の影（明・暗） -->
+    <filter id="sh-light" x="-28%" y="-28%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#1A241E" flood-opacity="0.16"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#1A241E" flood-opacity="0.10"/>
+    </filter>
+    <filter id="sh-float-light" x="-32%" y="-32%" width="170%" height="185%">
+      <feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#1A241E" flood-opacity="0.18"/>
+    </filter>
+    <filter id="sh-dark" x="-28%" y="-28%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000000" flood-opacity="0.46"/>
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#000000" flood-opacity="0.28"/>
+    </filter>
+    <filter id="sh-curl" x="-30%" y="-30%" width="170%" height="170%">
+      <feDropShadow dx="-2" dy="3.5" stdDeviation="3" flood-color="#1D2C1A" flood-opacity="0.16"/>
+    </filter>
+
+    <!-- 場面4：若葉の柔らかいマット葉裏グラデーション（鏡面ハイライトなし） -->
+    <linearGradient id="wakaba-curl-back" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D3E3C4"/>
+      <stop offset="48%" stop-color="#DFECD3"/>
+      <stop offset="100%" stop-color="#C5D8B3"/>
+    </linearGradient>
+
+    <!-- 葉型ミニ付箋パス（84×64、角丸 10,2,10,2） -->
+    <path id="mini-leaf-path" d="M 10,0 L 82,0 Q 84,0 84,2 L 84,54 Q 84,64 74,64 L 2,64 Q 0,64 0,62 L 0,10 Q 0,0 10,0 Z"/>
+  </defs>
+</svg>
+
+<header class="page-head">
+  <h1>WaftLeaf はじめの案内 — 全状態モック</h1>
+  <p>480px × ≤340px · Theme.axaml + Papers.cs · Zen Maru Gothic / JetBrains Mono</p>
+</header>
+
+<div class="section-label">基本の流れ（場面 1〜4・明るい）</div>
+<section class="grid">
+
+  <!-- 1. 場面1：出して書く（明） -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>場面1：出して書く（明るい）</strong><span>Motion.Paste · 1/4</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち1つ目">
+          <span class="step-now"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <!-- 背景の別アプリを示す最小限の気配 -->
+          <rect x="116" y="14" width="212" height="102" rx="4" fill="#F6F4EF" opacity="0.65"/>
+          <rect x="134" y="28" width="66" height="5" rx="2.5" fill="#222521" opacity="0.10"/>
+          <rect x="134" y="42" width="160" height="3.5" rx="1.75" fill="#222521" opacity="0.06"/>
+          <rect x="134" y="52" width="144" height="3.5" rx="1.75" fill="#222521" opacity="0.06"/>
+          <rect x="134" y="62" width="120" height="3.5" rx="1.75" fill="#222521" opacity="0.06"/>
+
+          <!-- 舞い降りる軌跡 -->
+          <path d="M 152,14 Q 178,12 204,24" fill="none" stroke="#5E645E" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+
+          <!-- Motion.Paste 途中の1コマ：左上から弧を描いて降り、中肋とカーソルが灯る -->
+          <g transform="translate(198, 20) rotate(-3.2 42 32) scale(1.02)" filter="url(#sh-float-light)">
+            <use href="#mini-leaf-path" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1"/>
+            <!-- 左端の中肋ライン（Rib） -->
+            <rect x="4" y="11" width="2" height="42" rx="1" fill="#2C6245"/>
+            <!-- 書き始めた文とカーソル -->
+            <rect x="13" y="18" width="38" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.72"/>
+            <rect x="13" y="28" width="26" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.46"/>
+            <rect x="41.5" y="25.5" width="1.3" height="8.5" rx="0.6" fill="#2C6245"/>
+          </g>
+        </svg>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">出して書く</h2>
+          <div class="keys">
+            <kbd>Alt</kbd><span class="key-plus">+</span><kbd>Shift</kbd><span class="key-plus">+</span><kbd>S</kbd>
+          </div>
+        </div>
+        <p class="desc">どのアプリを使っていても、すぐ書けます。何か打ってみましょう</p>
+        <div class="actions">
+          <button class="btn btn-plain" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2. 場面2：隠す（明） -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>場面2：隠す（明るい）</strong><span>Motion.Hide · 2/4</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち2つ目">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-now"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <!-- 左端のしおり（閉じた状態：8×30） -->
+          <path d="M 0,42 L 5,42 Q 8,42 8,45 L 8,64 Q 8,72 0,72 Z" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1"/>
+          <!-- 定位置の気配（元の場所：破線枠を使わず淡い面で示す） -->
+          <g transform="translate(226, 24)" opacity="0.055">
+            <use href="#mini-leaf-path" fill="#222521"/>
+          </g>
+          <!-- しおりへ向かう滑らかな弧と方向 -->
+          <path d="M 264,56 Q 140,22 15,57" fill="none" stroke="#5E645E" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <path d="M 20,53.5 L 14,57 L 20.5,59.5" fill="none" stroke="#5E645E" stroke-opacity="0.48" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Motion.Along 途中：平らなまま小さくなり左端へ -->
+          <g transform="translate(124, 22) rotate(-3.8 29 22) scale(0.68)" filter="url(#sh-light)">
+            <use href="#mini-leaf-path" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1.3"/>
+            <rect x="12" y="18" width="44" height="3.5" rx="1.75" fill="#1D2C1A" opacity="0.62"/>
+            <rect x="12" y="29" width="32" height="3.5" rx="1.75" fill="#1D2C1A" opacity="0.38"/>
+          </g>
+        </svg>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">隠す</h2>
+          <div class="keys">
+            <kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>W</kbd>
+          </div>
+        </div>
+        <p class="desc">画面の端に、しおりになって残ります</p>
+        <div class="actions">
+          <button class="btn btn-plain" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3. 場面3：戻す（明） -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>場面3：戻す（明るい）</strong><span>Motion.Call + しおり選択 · 3/4</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち3つ目">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-now"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <!-- 左端の開いたしおり（3枚：中央の若葉が選択中） -->
+          <g opacity="0.82">
+            <path d="M 0,18 L 101,18 Q 104,18 104,21 L 104,34 Q 104,42 96,42 L 0,42 Z" fill="#DFEEF7" stroke="#BFCED8" stroke-width="1"/>
+            <rect x="10" y="27" width="52" height="3" rx="1.5" fill="#152836" opacity="0.52"/>
+            <rect x="10" y="33" width="34" height="2.4" rx="1.2" fill="#445B6B" opacity="0.45"/>
+          </g>
+          <g filter="url(#sh-light)">
+            <path d="M 0,46 L 111,46 Q 114,46 114,49 L 114,62 Q 114,70 106,70 L 0,70 Z" fill="#E4F0D8" stroke="#2C6245" stroke-width="1.8"/>
+            <rect x="10" y="54.5" width="60" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.78"/>
+            <rect x="10" y="61" width="40" height="2.4" rx="1.2" fill="#475A44" opacity="0.55"/>
+          </g>
+          <g opacity="0.82">
+            <path d="M 0,74 L 101,74 Q 104,74 104,77 L 104,90 Q 104,98 96,98 L 0,98 Z" fill="#FCF0C2" stroke="#DBD0A6" stroke-width="1"/>
+            <rect x="10" y="83" width="46" height="3" rx="1.5" fill="#30260D" opacity="0.52"/>
+            <rect x="10" y="89" width="30" height="2.4" rx="1.2" fill="#62532B" opacity="0.45"/>
+          </g>
+
+          <!-- 選択しおりから元の場所へ戻る弧と方向 -->
+          <path d="M 118,58 Q 186,28 263,56" fill="none" stroke="#5E645E" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <path d="M 257.5,52.5 L 264,56 L 258,58.5" fill="none" stroke="#5E645E" stroke-opacity="0.48" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Motion.Call 途中：1枚の紙が元の場所へ戻りつつある -->
+          <g transform="translate(198, 22) rotate(-2.2 35 27) scale(0.84)" filter="url(#sh-light)">
+            <use href="#mini-leaf-path" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1.2"/>
+            <rect x="12" y="18" width="44" height="3.4" rx="1.7" fill="#1D2C1A" opacity="0.68"/>
+            <rect x="12" y="29" width="32" height="3.4" rx="1.7" fill="#1D2C1A" opacity="0.42"/>
+          </g>
+        </svg>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">戻す</h2>
+          <div class="keys">
+            <kbd>Alt</kbd><span class="key-plus">+</span><kbd>Shift</kbd><span class="key-plus">+</span><kbd>A</kbd>
+            <span class="key-arrow">→</span>
+            <kbd>↑</kbd><kbd>↓</kbd>
+            <span class="key-arrow">→</span>
+            <kbd>Enter</kbd>
+          </div>
+        </div>
+        <p class="desc">しおりから選んで、元の場所へ</p>
+        <div class="actions">
+          <button class="btn btn-plain" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4. 場面4：剥がす（明・動き停止後「もう一度見る」表示） -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>場面4：剥がす（明るい・停止後）</strong><span>Motion.Peel + もう一度見る · 4/4</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち4つ目">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-now"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <!-- 右下へ舞い落ちる軌跡と方向 -->
+          <path d="M 278,78 Q 298,86 312,102" fill="none" stroke="#5E645E" stroke-opacity="0.36" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <path d="M 306.5,100.5 L 312.5,102.5 L 311.5,96.5" fill="none" stroke="#5E645E" stroke-opacity="0.46" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Motion.Peel 途中の1コマ：右上から柔らかい曲面でめくれ、右下へ傾く -->
+          <g transform="translate(186, 22) rotate(4.5 42 32)" filter="url(#sh-float-light)">
+            <!-- 右上が曲面で切り欠かれた紙本体（84×64、めくれ深度 D=28） -->
+            <path d="M 10,0 L 56,0 C 64,1 79,13 84,28 L 84,54 Q 84,64 74,64 L 2,64 Q 0,64 0,62 L 0,10 Q 0,0 10,0 Z"
+                  fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1"/>
+            <!-- 紙面の文字 -->
+            <rect x="12" y="20" width="38" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.62"/>
+            <rect x="12" y="31" width="46" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.40"/>
+            <rect x="12" y="42" width="28" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.34"/>
+            <!-- めくれたマット葉裏フラップ（SPEC v2 §7：白ハイライト線なし） -->
+            <path d="M 56,0 C 64,1 79,13 84,28 C 76,25 69,24 63,25 Q 60,25.5 60.5,22 C 61,14 60,6 56,0 Z"
+                  fill="url(#wakaba-curl-back)" stroke="#1D2C1A" stroke-opacity="0.15" stroke-width="0.85" filter="url(#sh-curl)"/>
+          </g>
+        </svg>
+        <button class="replay-btn" type="button">
+          <svg><use href="#ic-replay"/></svg>もう一度見る
+        </button>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">剥がす</h2>
+          <div class="keys">
+            <kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>D</kbd>
+            <span class="key-arrow">→</span>
+            <kbd>Enter</kbd>
+          </div>
+        </div>
+        <p class="desc">12時間はゴミ箱から戻せます</p>
+        <div class="actions">
+          <button class="btn btn-plain" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<div class="section-label">暗い版・終わり</div>
+<section class="grid">
+
+  <!-- 5. 場面2：隠す（暗い） -->
+  <article class="specimen theme-dark">
+    <div class="specimen-cap"><strong>場面2：隠す（暗い）</strong><span>Dark Theme + Papers.wakaba.Dark</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち2つ目">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-now"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <!-- 左端の暗い若葉しおり -->
+          <path d="M 0,42 L 5,42 Q 8,42 8,45 L 8,64 Q 8,72 0,72 Z" fill="#284D31" stroke="#4F6F56" stroke-width="1"/>
+          <!-- 定位置の気配 -->
+          <g transform="translate(226, 24)" opacity="0.06">
+            <use href="#mini-leaf-path" fill="#F4F4F0"/>
+          </g>
+          <!-- 軌跡と方向 -->
+          <path d="M 264,56 Q 140,22 15,57" fill="none" stroke="#A6A6A2" stroke-opacity="0.36" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <path d="M 20,53.5 L 14,57 L 20.5,59.5" fill="none" stroke="#A6A6A2" stroke-opacity="0.48" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 暗い若葉の紙 -->
+          <g transform="translate(124, 22) rotate(-3.8 29 22) scale(0.68)" filter="url(#sh-dark)">
+            <use href="#mini-leaf-path" fill="#284D31" stroke="#4F6F56" stroke-width="1.3"/>
+            <rect x="12" y="18" width="44" height="3.5" rx="1.75" fill="#EBF7EC" opacity="0.72"/>
+            <rect x="12" y="29" width="32" height="3.5" rx="1.75" fill="#B4D5BA" opacity="0.52"/>
+          </g>
+        </svg>
+        <button class="replay-btn" type="button">
+          <svg><use href="#ic-replay"/></svg>もう一度見る
+        </button>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">隠す</h2>
+          <div class="keys">
+            <kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>W</kbd>
+          </div>
+        </div>
+        <p class="desc">画面の端に、しおりになって残ります</p>
+        <div class="actions">
+          <button class="btn btn-plain" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 6. 終わり（明るい） -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>場面5：終わり（明るい）</strong><span>完了・トレイ案内</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つすべて完了">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+        </div>
+      </div>
+      <div class="stage stage-done">
+        <svg class="scene" viewBox="0 0 444 104" aria-hidden="true">
+          <!-- 落ち着いた1枚の若葉付箋 -->
+          <g transform="translate(180, 12) scale(0.92)" filter="url(#sh-light)">
+            <use href="#mini-leaf-path" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1"/>
+            <rect x="12" y="18" width="42" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.68"/>
+            <rect x="12" y="29" width="32" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.42"/>
+            <rect x="12" y="40" width="22" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.32"/>
+          </g>
+          <!-- 最小限のタスクバーと右下のトレイ葉アイコン -->
+          <rect x="0" y="82" width="444" height="22" fill="#EFECE5"/>
+          <line x1="0" y1="82" x2="444" y2="82" stroke="#222521" stroke-opacity="0.09" stroke-width="1"/>
+          <text x="404" y="96.5" text-anchor="end" fill="#5E645E" font-family='"Zen Maru Gothic", sans-serif' font-size="10">右下のアイコン →</text>
+          <circle cx="422" cy="93" r="9.5" fill="#2C6245" fill-opacity="0.14"/>
+          <use href="#ic-leaf" x="415.5" y="86.5" width="13" height="13" fill="#2C6245"/>
+        </svg>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">これで全部です</h2>
+        </div>
+        <div class="ref-keys">
+          <span class="ref-item">一覧<span class="keys"><kbd>Alt</kbd><span class="key-plus">+</span><kbd>Shift</kbd><span class="key-plus">+</span><kbd>W</kbd></span></span>
+          <span class="ref-item">全部隠す<span class="keys"><kbd>Alt</kbd><span class="key-plus">+</span><kbd>Shift</kbd><span class="key-plus">+</span><kbd>Q</kbd></span></span>
+        </div>
+        <p class="desc">右下のアイコンからも使えます</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button">はじめる</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+<div class="section-label">特殊な状態（できた瞬間・付箋未選択・キー競合）</div>
+<section class="grid">
+
+  <!-- 7. できた瞬間（次へ移る前の約1秒） -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>できた瞬間（場面2→3 の約1秒間）</strong><span>Leaf 印 + キー点灯</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="2つ目が完了">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-done fresh"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage stage-success">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <!-- 左端へ納まったしおりを薄く残し、主役を完了印へ譲る -->
+          <path d="M 0,42 L 5,42 Q 8,42 8,45 L 8,64 Q 8,72 0,72 Z" fill="#E4F0D8" stroke="#2C6245" stroke-width="1.2" opacity="0.72"/>
+          <path d="M 264,56 Q 140,22 14,57" fill="none" stroke="#2C6245" stroke-opacity="0.18" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="done-stamp">
+          <span class="done-badge"><svg><use href="#ic-check"/></svg></span>
+          <span class="done-label">できました</span>
+        </div>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">隠す</h2>
+          <div class="keys passed">
+            <kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>W</kbd>
+            <span class="key-ok" aria-hidden="true"><svg><use href="#ic-check"/></svg></span>
+          </div>
+        </div>
+        <p class="desc">画面の端に、しおりになって残ります</p>
+        <div class="actions holding">
+          <button class="btn btn-plain" type="button" disabled>代わりにやる</button>
+          <button class="btn btn-skip" type="button" disabled>スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 8. 付箋が選ばれていないときの場面2 -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>付箋が未選択の場面2（明るい）</strong><span>キーの前に案内を添える</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち2つ目">
+          <span class="step-done"><svg><use href="#ic-check"/></svg></span>
+          <span class="step-now"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <path d="M 0,42 L 5,42 Q 8,42 8,45 L 8,64 Q 8,72 0,72 Z" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1"/>
+          <g transform="translate(226, 24)" opacity="0.055">
+            <use href="#mini-leaf-path" fill="#222521"/>
+          </g>
+          <path d="M 264,56 Q 140,22 15,57" fill="none" stroke="#5E645E" stroke-opacity="0.38" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <path d="M 20,53.5 L 14,57 L 20.5,59.5" fill="none" stroke="#5E645E" stroke-opacity="0.48" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <g transform="translate(124, 22) rotate(-3.8 29 22) scale(0.68)" filter="url(#sh-light)">
+            <use href="#mini-leaf-path" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1.3"/>
+            <rect x="12" y="18" width="44" height="3.5" rx="1.75" fill="#1D2C1A" opacity="0.62"/>
+            <rect x="12" y="29" width="32" height="3.5" rx="1.75" fill="#1D2C1A" opacity="0.38"/>
+          </g>
+        </svg>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">隠す</h2>
+          <div class="keys muted">
+            <span class="pre-hint">付箋をクリックしてから</span>
+            <kbd>Ctrl</kbd><span class="key-plus">+</span><kbd>W</kbd>
+          </div>
+        </div>
+        <p class="desc">画面の端に、しおりになって残ります</p>
+        <div class="actions">
+          <button class="btn btn-plain" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 9. キー競合で「代わりにやる」だけを見せる場面1 -->
+  <article class="specimen">
+    <div class="specimen-cap"><strong>キー競合の場面1（明るい）</strong><span>RustField 通知 + 代わりにやる昇格</span></div>
+    <div class="guide">
+      <div class="guide-head">
+        <span class="brand"><svg><use href="#ic-leaf"/></svg>WaftLeaf</span>
+        <div class="progress" aria-label="4つのうち1つ目">
+          <span class="step-now"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+          <span class="step-todo"></span>
+        </div>
+      </div>
+      <div class="stage">
+        <svg class="scene" viewBox="0 0 444 116" aria-hidden="true">
+          <rect x="116" y="14" width="212" height="102" rx="4" fill="#F6F4EF" opacity="0.65"/>
+          <rect x="134" y="28" width="66" height="5" rx="2.5" fill="#222521" opacity="0.10"/>
+          <rect x="134" y="42" width="160" height="3.5" rx="1.75" fill="#222521" opacity="0.06"/>
+          <rect x="134" y="52" width="144" height="3.5" rx="1.75" fill="#222521" opacity="0.06"/>
+          <rect x="134" y="62" width="120" height="3.5" rx="1.75" fill="#222521" opacity="0.06"/>
+          <path d="M 152,14 Q 178,12 204,24" fill="none" stroke="#5E645E" stroke-opacity="0.34" stroke-width="1.2" stroke-dasharray="2.5 3.5" stroke-linecap="round"/>
+          <g transform="translate(198, 20) rotate(-3.2 42 32) scale(1.02)" filter="url(#sh-float-light)">
+            <use href="#mini-leaf-path" fill="#E4F0D8" stroke="#C6D3BB" stroke-width="1"/>
+            <rect x="4" y="11" width="2" height="42" rx="1" fill="#2C6245"/>
+            <rect x="13" y="18" width="38" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.72"/>
+            <rect x="13" y="28" width="26" height="3.2" rx="1.6" fill="#1D2C1A" opacity="0.46"/>
+            <rect x="41.5" y="25.5" width="1.3" height="8.5" rx="0.6" fill="#2C6245"/>
+          </g>
+        </svg>
+      </div>
+      <div class="guide-body">
+        <div class="title-row">
+          <h2 class="step-title">出して書く</h2>
+          <span class="conflict-note">
+            <svg><use href="#ic-warn"/></svg>
+            <code>Alt+Shift+S</code> はほかのアプリが使用中
+          </span>
+        </div>
+        <p class="desc">どのアプリを使っていても、すぐ書けます。何か打ってみましょう</p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button">代わりにやる</button>
+          <button class="btn btn-skip" type="button">スキップ</button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+</section>
+
+</body>
+</html>

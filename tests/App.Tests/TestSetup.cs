@@ -44,18 +44,18 @@ sealed class FakePlatform : IPlatform, IUpdateSource
     public void MakeOverlay(Window window) { }
     public void ClipTo(Window window, PixelSize size) { }
     public void Raise(Window window) { }
-    Window? _focused;
+    readonly HashSet<Window> _used = [];
 
     // 仮の画面では、ほかへ移っても前のウィンドウがフォーカスを失わない。本物と同じように失わせる
     public void TakeFocus(Window window)
     {
-        if (_focused is { IsActive: true } before && before != window)
+        foreach (var before in _used.Where(w => w.IsActive && w != window))
         {
             var impl = typeof(TopLevel).GetProperty("PlatformImpl", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(before);
             // 閉じた後のウィンドウには何も届かない
             ((Action?)impl?.GetType().GetProperty("Deactivated")!.GetValue(impl))?.Invoke();
         }
-        _focused = window;
+        _used.Add(window);
         window.Activate();
     }
     public void ReturnFocus() => ReturnedFocus++;

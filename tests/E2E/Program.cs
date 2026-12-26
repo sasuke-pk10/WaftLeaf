@@ -57,12 +57,18 @@ return failures == 0 ? 0 : 1;
 
 void First()
 {
+    Tour();
     var launch = Stopwatch.StartNew();
     Launch();
     Check("初めての起動で、ようこその付箋が出る", () => Notes().Count == 1, 30000);
     Console.WriteLine($"    起動から付箋が見えるまで {launch.ElapsedMilliseconds} ms");
+    Check("案内も出る", () => GuideSays("出す"));
     Thread.Sleep(1200);
     Shot("welcome");
+    ClickOn(InGuide("次へ"));
+    Check("「次へ」は、その場面だけを飛ばす", () => GuideSays("隠す"));
+    ClickOn(InGuide("案内を終える"));
+    Check("「×」で案内が終わり、ようこその付箋は残る", () => Guide() is null && Notes().Count == 1);
     Check("付箋は Alt+Tab に並ばない（LiltSpace の管理からも外れる）", () => (Notes()[0].ExStyle & 0x80) != 0);
 
     UseOther();
@@ -335,6 +341,48 @@ void Lists()
     }
 }
 
+// 初めて入れた人と同じように、案内を最初から最後まで本物のキーで進む。終わったら、まだ入れていない状態へ戻す
+void Tour()
+{
+    Launch();
+    Check("初めての起動で、案内が手前に出る", () => GuideSays("出す") && Notes().Count == 1, 30000);
+    UseOther();
+    Win.Keys(Win.Alt, Win.Shift, (byte)'S');
+    Check("案内どおりに付箋を出すと、次へ進む", () => GuideSays("隠す"));
+    var guide = Guide()!.Bounds;
+    Win.Click(guide.X + 300, guide.Bottom - 100);
+    Win.Type("tour");
+    Check("案内を押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "tour"));
+    Shot("guide-hide");
+    Win.Keys(Win.Ctrl, (byte)'W');
+    Check("隠すと、次へ進む", () => GuideSays("戻す"));
+    Check("元のアプリに戻っても、案内は隠れない", () => Win.GetForegroundWindow() == Handle() && Guide() is { } g && Win.At(g.Bounds.X + g.Bounds.Width / 2, g.Bounds.Y + 90) == g.Handle, 0);
+    Win.Keys(Win.Alt, Win.Shift, (byte)'A');
+    Check("しおりが開く", () => Shelf()?.Handle == Win.GetForegroundWindow());
+    Win.Keys(Win.Enter);
+    Check("戻すと、次へ進む", () => GuideSays("剥がす"));
+    Win.Keys(Win.Ctrl, (byte)'D');
+    Thread.Sleep(400);
+    Win.Keys(Win.Enter);
+    Check("剥がすと、終わりの場面になる", () => GuideSays("これで全部です"));
+    Thread.Sleep(400);
+    Shot("guide-done");
+    ClickOn(InGuide("はじめる"));
+    Check("案内が閉じる", () => Guide() is null);
+    Quit();
+    Launch();
+    Check("2回目の起動では、案内が出ない", () => Notes().Count == 1 && Guide() is null, 30000);
+    Thread.Sleep(1500);
+    Check("しばらくしても出ない", () => Guide() is null, 0);
+    Quit();
+    foreach (var f in Directory.GetFiles(data, "*.json")) File.Delete(f);
+}
+
+AutomationElement InGuide(string name) => AutomationElement.FromHandle(Guide()!.Handle).FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, name))
+    ?? throw new InvalidOperationException($"案内に {name} がない");
+
+bool GuideSays(string heading) => Guide() is { } g && AutomationElement.FromHandle(g.Handle).FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.NameProperty, heading)) is not null;
+
 // Store のページに載せる画像。条件は 1366x768 以上の PNG
 void Showcase()
 {
@@ -606,6 +654,7 @@ int? StartupState() => Microsoft.Win32.Registry.GetValue(
 
 void Launch() => Process.Start("explorer.exe", $@"shell:AppsFolder\{family}!App");
 List<Win.Found> Notes() => Win.Windows(NoteTitle);
+Win.Found? Guide() => Win.Windows("WaftLeaf 案内").FirstOrDefault();
 Win.Found? Shelf() => Win.Windows("WaftLeaf しおり").FirstOrDefault();
 Win.Found? Board() => Win.Windows(BoardTitle).FirstOrDefault();
 string Other() => form.Invoke(() => other.Text);

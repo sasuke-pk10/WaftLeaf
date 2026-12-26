@@ -18,7 +18,8 @@ public class ShellTests
     {
         using var t = new TestDesk();
         using var shell = new Shell(t.Desk);
-        shell.Start(background: false);
+        shell.Start(background: true);
+        Assert.Null(shell.OpenGuide);
         Assert.Contains("Alt+Shift+S", t.Desk.Book.Find(t.Only.NoteId)!.Text);
         Assert.Null(shell.OpenBoard);
         t.Only.Save("welcome");
