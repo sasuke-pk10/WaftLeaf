@@ -88,6 +88,41 @@ static class Win
 
     public static void Move(int x, int y) => SetCursorPos(x, y);
 
+    /// <summary>入力を受ける窓の移り変わりを、時刻つきで控える。打った文字がどこへ入ったかを後から追うため。</summary>
+    public sealed class FrontTrace : IDisposable
+    {
+        readonly System.Text.StringBuilder _log = new();
+        readonly System.Diagnostics.Stopwatch _clock = System.Diagnostics.Stopwatch.StartNew();
+        readonly Thread _thread;
+        volatile bool _done;
+
+        public FrontTrace()
+        {
+            _thread = new(() =>
+            {
+                nint last = -1;
+                while (!_done)
+                {
+                    var now = GetForegroundWindow();
+                    if (now != last)
+                    {
+                        var name = new System.Text.StringBuilder(128);
+                        GetClassNameW(now, name, name.Capacity);
+                        lock (_log) _log.Append($"{_clock.ElapsedMilliseconds}ms {now:X} {name} / ");
+                        last = now;
+                    }
+                    Thread.Sleep(2);
+                }
+            }) { IsBackground = true };
+            _thread.Start();
+        }
+
+        public string Read() { lock (_log) return _log.ToString(); }
+        public void Dispose() { _done = true; _thread.Join(); }
+    }
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassNameW(nint h, System.Text.StringBuilder name, int size);
+
     public static void Click(int x, int y, bool right = false)
     {
         SetCursorPos(x, y);

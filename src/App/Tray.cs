@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
+using Avalonia.Threading;
 using WaftLeaf.App.Board;
 using WaftLeaf.Core;
 
@@ -48,7 +49,8 @@ sealed class Tray : IDisposable
     void Add(NativeMenu menu, string name, HotkeyAction action, Action? run = null, NativeMenuItem? item = null)
     {
         item ??= new();
-        item.Click += (_, _) => { if (run is null) _shell.Run(action); else run(); };
+        // メニューが閉じると、Windows は直前のアプリへ入力を戻す。先に付箋を出すと打ち始めの文字がそちらへ入るので、閉じてから動く
+        item.Click += (_, _) => Dispatcher.UIThread.Post(() => { if (run is null) _shell.Run(action); else run(); });
         _keyed.Add((item, name, action));
         menu.Add(item);
     }

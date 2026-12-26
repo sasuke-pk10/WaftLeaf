@@ -544,11 +544,15 @@ void Tray()
 void WritesAtOnce(string how, string text, Action make)
 {
     UseOther();
+    // 隠れているアイコンの枠は、閉じる動きの間も部品としては見つかる。閉じきってから開き直す
+    Thread.Sleep(1500);
     var (count, other) = (Notes().Count, Other());
+    using var trace = new Win.FrontTrace();
     make();
     Check($"{how}と、新しい付箋が出る", () => Notes().Count == count + 1);
     Win.Type(text);
     Check($"{how}と、すぐに打った文字が付箋に入る", () => Saved().Any(n => n.Text == text) && Other() == other);
+    Console.WriteLine($"    前にあった窓: {trace.Read()}");
     Win.Keys(Win.Ctrl, (byte)'D');
     Thread.Sleep(300);
     Win.Keys(Win.Enter);
