@@ -32,6 +32,21 @@ public class BoardTests
         return shell;
     }
 
+    [AvaloniaTheory]
+    [InlineData("NewButton")]
+    [InlineData("EmptyAction")]
+    public void 一覧のボタンで付箋を作ると_そのまま書き始められる(string button)
+    {
+        using var t = new TestDesk();
+        using var shell = Open(t, BoardTab.Notes);
+        foreach (var n in t.Desk.Book.Notes.ToList()) { t.Desk.Peel(n.Id); t.Desk.DeleteForever(n.Id); }
+        TestDesk.Settle(50);
+        Click(shell.OpenBoard!, shell.OpenBoard!.FindControl<Button>(button)!);
+        t.Only.KeyTextInput("牛乳");
+        Assert.Equal(t.Only.NoteId, t.Desk.Writing);
+        Assert.Equal("牛乳", Assert.Single(t.Desk.Book.Notes).Text);
+    }
+
     static void Press(BoardWindow board, PhysicalKey key, RawInputModifiers mods = RawInputModifiers.None)
     {
         board.KeyPressQwerty(key, mods);

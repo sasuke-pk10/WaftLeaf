@@ -38,7 +38,7 @@
                 <TextBox x:Name="Search" Classes="bare" FontSize="12.5" Padding="8,0" VerticalContentAlignment="Center" PlaceholderText="付箋を検索…" AutomationProperties.Name="付箋を検索" />
               </DockPanel>
             </Border>
-            <Button x:Name="NewButton" Grid.Column="2" Classes="primary" Height="36" Padding="14,0">
+            <Button x:Name="NewButton" Grid.Column="2" Classes="primary" Height="36" Padding="14,0" AutomationProperties.Name="新しい付箋">
               <StackPanel Orientation="Horizontal" Spacing="4">
                 <Path Classes="icon" Data="{StaticResource PlusIcon}" Stroke="White" />
                 <TextBlock Text="新しい付箋" VerticalAlignment="Center" />

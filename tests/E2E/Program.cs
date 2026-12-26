@@ -153,6 +153,18 @@ void First()
     ReturnsToLastUsed();
     ClosedByWindows();
     Tray();
+    WritesAtOnce("一覧のボタンを押す", "boardbutton", () =>
+    {
+        Win.Keys(Win.Alt, Win.Shift, (byte)'W');
+        Check("一覧が開く", () => Board()?.Handle == Win.GetForegroundWindow());
+        Thread.Sleep(500);
+        ClickOn(AutomationElement.FromHandle(Board()!.Handle).FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Button))
+            .Cast<AutomationElement>().First(b => b.Current.Name.Contains("新しい付箋")));
+    });
+    Win.Keys(Win.Alt, Win.Shift, (byte)'W');
+    Check("一覧へ戻れる", () => Board()?.Handle == Win.GetForegroundWindow());
+    Win.Keys(Win.Alt, Win.Shift, (byte)'W');
+    Check("一覧を閉じる", () => Board() is null);
     Lists();
     RightEdge();
 
@@ -512,17 +524,35 @@ void Tray()
         Win.Keys(Win.Esc);
         Thread.Sleep(500);
         Shot("tray-menu-closed");
-        var count = Notes().Count;
         // アイコンの置き場所は、メニューを閉じると一緒に閉じることがある
-        if (ShownTrayIcon() is not { } again) { Check("トレイのアイコンをもう一度押せる", () => false, 0); return; }
-        ClickOn(again);
-        Check("トレイを左クリックすると新しい付箋が出る", () => Notes().Count == count + 1);
-        Win.Keys(Win.Ctrl, (byte)'D');
-        Thread.Sleep(300);
-        Win.Keys(Win.Enter);
-        Check("片付ける", () => Notes().Count == count);
+        WritesAtOnce("トレイを左クリックする", "trayclick", () =>
+        {
+            if (ShownTrayIcon() is { } again) ClickOn(again);
+        });
+        WritesAtOnce("トレイのメニューから選ぶ", "traymenu", () =>
+        {
+            if (ShownTrayIcon() is not { } again) return;
+            ClickOn(again, right: true);
+            Thread.Sleep(900);
+            if (MenuItems().FirstOrDefault(e => e.Current.Name.StartsWith("新しい付箋")) is { } item) ClickOn(item);
+        });
     }
     catch (ElementNotAvailableException e) { Console.WriteLine($"    （トレイの確認を途中でやめました: {e.Message}）"); }
+}
+
+// マウスで作っても、付箋をクリックし直さずに、そのまま書き始められること
+void WritesAtOnce(string how, string text, Action make)
+{
+    UseOther();
+    var (count, other) = (Notes().Count, Other());
+    make();
+    Check($"{how}と、新しい付箋が出る", () => Notes().Count == count + 1);
+    Win.Type(text);
+    Check($"{how}と、すぐに打った文字が付箋に入る", () => Saved().Any(n => n.Text == text) && Other() == other);
+    Win.Keys(Win.Ctrl, (byte)'D');
+    Thread.Sleep(300);
+    Win.Keys(Win.Enter);
+    Check("片付ける", () => Notes().Count == count);
 }
 
 AutomationElement? ShownTrayIcon()
@@ -544,13 +574,15 @@ static void ClickOn(AutomationElement e, bool right = false)
     Win.Click((int)(r.X + r.Width / 2), (int)(r.Y + r.Height / 2), right);
 }
 
-static List<string> MenuTexts()
+static List<string> MenuTexts() => [.. MenuItems().Select(e => e.Current.Name).Distinct()];
+
+static List<AutomationElement> MenuItems()
 {
     var id = Process.GetProcessesByName("WaftLeaf")[0].Id;
     return [.. AutomationElement.RootElement.FindAll(TreeScope.Children, new PropertyCondition(AutomationElement.ProcessIdProperty, id)).Cast<AutomationElement>()
         .Where(w => !w.Current.Name.StartsWith("WaftLeaf"))
         .SelectMany(w => w.FindAll(TreeScope.Descendants, Condition.TrueCondition).Cast<AutomationElement>())
-        .Select(e => e.Current.Name).Where(n => n.Length > 0).Distinct()];
+        .Where(e => e.Current.Name.Length > 0)];
 }
 
 AutomationElement? TrayIcon() => new[] { "Shell_TrayWnd", "TopLevelWindowForOverflowXamlIsland", "NotifyIconOverflowWindow" }
