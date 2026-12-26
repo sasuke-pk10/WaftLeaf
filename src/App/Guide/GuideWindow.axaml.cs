@@ -25,6 +25,8 @@ public partial class GuideWindow : Window
     readonly Lesson _lesson;
     readonly ScreenArea _screen;
     bool _closed, _moved;
+    PixelVector? _grab;
+    Guid? _own;
 
     public GuideWindow(Shell shell)
     {
@@ -41,12 +43,31 @@ public partial class GuideWindow : Window
         Quit.Click += (_, _) => Finish();
         Again.Click += (_, _) => Demo.Replay();
         Demo.OverChanged += ShowAgain;
+        // Windows に動かしてもらうと、押しただけで案内がフォーカスを奪う。しおりと同じく自分で動かす
         Sheet.PointerPressed += (_, e) =>
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
-            _moved = true;
-            BeginMoveDrag(e);
+            _grab = this.PointToScreen(e.GetPosition(this)) - Position;
+            e.Pointer.Capture(Sheet);
         };
+        Sheet.PointerMoved += (_, e) =>
+        {
+            if (_grab is not { } grab) return;
+            var to = this.PointToScreen(e.GetPosition(this)) - grab;
+            _moved |= to != Position;
+            Position = to;
+        };
+        Sheet.PointerReleased += (_, e) => { _grab = null; e.Pointer.Capture(null); };
+        Sheet.PointerCaptureLost += (_, _) => _grab = null;
+        LetKeysIn(false);
+        Activated += (_, _) =>
+        {
+            LetKeysIn(true);
+            ShowKeys();
+            if (WantsAnswer) Act.Focus(NavigationMethod.Tab);
+        };
+        Deactivated += (_, _) => { LetKeysIn(false); ShowKeys(); };
+        KeyDown += (_, e) => { if (e.Key == Key.Escape && Step == LessonStep.Done) { e.Handled = true; Finish(); } };
         SizeChanged += (_, _) => Place();
         Opened += (_, _) => { ShowStep(); Place(); };
 
@@ -65,6 +86,15 @@ public partial class GuideWindow : Window
     }
 
     public LessonStep Step => _lesson.Step;
+
+    /// <summary>ボタンを押さないと先へ進めないか。キーボードだけの人が、案内へ移れるようにする。</summary>
+    public bool WantsAnswer => Step == LessonStep.Done || (!Works(Action) && !_lesson.IsDone);
+
+    // 使っていないときにボタンがフォーカスを受けると、書いている付箋から打鍵を奪ってしまう
+    void LetKeysIn(bool active)
+    {
+        foreach (var b in new[] { Act, Skip, Again, Quit }) b.Focusable = active;
+    }
 
     void Watch()
     {
@@ -88,8 +118,8 @@ public partial class GuideWindow : Window
     {
         var wasActive = IsActive;
         Close();
-        if (!wasActive) return;
-        if (_desk.Book.Notes.FirstOrDefault(n => !n.IsHidden) is { } note) _desk.Reveal(note.Id);
+        if (!wasActive) _desk.KeepWriting();
+        else if (Step != LessonStep.Done && _desk.Book.Notes.FirstOrDefault(n => !n.IsHidden) is { } note) _desk.Reveal(note.Id);
         else _desk.Platform.ReturnFocus();
     }
 
@@ -105,14 +135,15 @@ public partial class GuideWindow : Window
                 if (_desk.Book.Notes.All(n => !n.IsHidden)) _desk.Hide(visible ?? Written());
                 _desk.Reveal(_desk.Book.Notes.First(n => n.IsHidden).Id);
                 break;
-            case LessonStep.Peel: _desk.Peel(visible ?? Written()); break;
+            // 確認なしで剥がすので、案内が出した付箋だけを相手にする。使う人の書いたものや、キーの控えには触れない
+            case LessonStep.Peel: _desk.Peel(_own is { } own && _desk.Book.Find(own) is { PeeledAt: null, IsHidden: false } ? own : Written()); break;
         }
 
         Guid Written()
         {
             var note = _desk.NewNote();
             note.Write("はじめての付箋");
-            return note.NoteId;
+            return (_own = note.NoteId).Value;
         }
     }
 
@@ -185,6 +216,8 @@ public partial class GuideWindow : Window
         First.IsVisible = works && !_lesson.IsDone && First.Text.Length > 0;
         (Keys.IsVisible, Keys.Opacity) = (!over && works, First.IsVisible ? 0.6 : 1);
         (Taken.IsVisible, TakenText.Text) = (!over && !works, $"{_desk.Settings.Hotkeys[Action]} は、ほかのアプリが使っています");
+        ReachKey.IsVisible = WantsAnswer && (IsActive || Works(HotkeyAction.LastNote));
+        ReachKey.Text = IsActive ? "Enter 決定" : $"{_desk.Settings.Hotkeys[HotkeyAction.LastNote]} で選ぶ";
         Act.Content = over ? "はじめる" : "代わりにやる";
         Act.Classes.Set("primary", over || !works);
         Act.Classes.Set("plain", !over && works);

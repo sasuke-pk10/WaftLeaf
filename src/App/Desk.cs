@@ -95,6 +95,9 @@ public sealed class Desk : IDisposable
     /// <summary>いま書いている付箋。</summary>
     public Guid? Writing => _windows.Values.FirstOrDefault(w => w.IsActive)?.NoteId;
     public event Action? WritingChanged;
+
+    /// <summary>フォーカスを取らない窓でも、押したり閉じたりすると、書いている付箋の中のフォーカスが外れる。元の行へ戻す。</summary>
+    public void KeepWriting() => _windows.Values.FirstOrDefault(w => w.IsActive)?.FocusText();
     public void OnWritingChanged()
     {
         // 別のアプリへ移った後は、一覧ではなく、そのアプリへ戻る

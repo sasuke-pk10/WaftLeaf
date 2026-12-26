@@ -68,7 +68,7 @@ public partial class NoteWindow : Window
             Hint.IsVisible = Paper.Bounds.Width >= 230;
             SavePlace();
         };
-        Activated += (_, _) => { if (!_confirming) Editor.Focus(); Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
+        Activated += (_, _) => { FocusText(); Classes.Add("writing"); _desk.Touch(_id); _desk.OnWritingChanged(); };
         Deactivated += (_, _) => { LetGo(); Classes.Remove("writing"); _desk.OnLeft(_id); _desk.SaveNow(); _desk.OnWritingChanged(); };
         // Alt+F4 などで閉じられたら、消えたように見えないよう、しおりにする
         Closing += (_, e) =>
@@ -121,6 +121,11 @@ public partial class NoteWindow : Window
         foreach (var c in fittings) c.IsVisible = false;
         try { return PaperSprite.Capture(Paper, RenderScaling, Sheet.CornerRadius, _tone.Back); }
         finally { foreach (var c in fittings) c.IsVisible = true; }
+    }
+
+    public void FocusText()
+    {
+        if (!_confirming) Editor.Focus();
     }
 
     public void Write(string text)

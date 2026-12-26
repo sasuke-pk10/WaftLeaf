@@ -67,8 +67,13 @@ void First()
     Shot("welcome");
     ClickOn(InGuide("次へ"));
     Check("「次へ」は、その場面だけを飛ばす", () => GuideSays("隠す"));
+    var welcome = Notes()[0].Bounds;
+    Win.Click(welcome.X + 60, welcome.Bottom - 60);
+    Check("「ようこそ」を使っている", () => Notes()[0].Handle == Win.GetForegroundWindow());
     ClickOn(InGuide("案内を終える"));
     Check("「×」で案内が終わり、ようこその付箋は残る", () => Guide() is null && Notes().Count == 1);
+    Win.Type("z");
+    Check("「×」を押した後も、付箋に書き続けられる", () => Saved().Any(n => n.Text.Contains('z')));
     Check("付箋は Alt+Tab に並ばない（LiltSpace の管理からも外れる）", () => (Notes()[0].ExStyle & 0x80) != 0);
 
     UseOther();
@@ -351,8 +356,12 @@ void Tour()
     Check("案内どおりに付箋を出すと、次へ進む", () => GuideSays("隠す"));
     var guide = Guide()!.Bounds;
     Win.Click(guide.X + 300, guide.Bottom - 100);
-    Win.Type("tour");
-    Check("案内を押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "tour"));
+    Win.Type("to");
+    Check("案内の余白を押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "to"));
+    Check("見本が止まると「もう一度見る」が出る", () => !InGuide("もう一度見る").Current.IsOffscreen, 10000);
+    ClickOn(InGuide("もう一度見る"));
+    Win.Type("ur");
+    Check("案内のボタンを押しても、付箋に書き続けられる", () => Saved().Any(n => n.Text == "tour"));
     Shot("guide-hide");
     Win.Keys(Win.Ctrl, (byte)'W');
     Check("隠すと、次へ進む", () => GuideSays("戻す"));
@@ -367,8 +376,12 @@ void Tour()
     Check("剥がすと、終わりの場面になる", () => GuideSays("これで全部です"));
     Thread.Sleep(400);
     Shot("guide-done");
-    ClickOn(InGuide("はじめる"));
-    Check("案内が閉じる", () => Guide() is null);
+    Check("元のアプリに戻っている", () => Win.GetForegroundWindow() == Handle());
+    Win.Keys(Win.Alt, Win.Shift, (byte)'Z');
+    Check("Alt+Shift+Z で案内へ移れる", () => Guide()?.Handle == Win.GetForegroundWindow());
+    Thread.Sleep(200);
+    Win.Keys(Win.Enter);
+    Check("Enter で案内が閉じ、元のアプリに戻る", () => Guide() is null && Win.GetForegroundWindow() == Handle());
     Quit();
     Launch();
     Check("2回目の起動では、案内が出ない", () => Notes().Count == 1 && Guide() is null, 30000);

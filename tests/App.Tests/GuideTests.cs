@@ -79,7 +79,10 @@ public class GuideTests
         await PraisedAsync();
         Assert.Equal(LessonStep.Done, guide.Step);
         guide.Save("guide-5-done");
-        Click(guide, "Act");
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        guide.Save("guide-5-done-keys");
+        Press(guide, PhysicalKey.Enter);
         Assert.Null(shell.OpenGuide);
         Assert.Contains("ようこそ", t.Desk.Book.Find(t.Only.NoteId)!.Text);
     }
@@ -143,6 +146,48 @@ public class GuideTests
         Assert.False(Find<Button>(guide, "Skip").IsVisible || Find<Button>(guide, "Quit").IsVisible);
     }
 
+    [AvaloniaTheory]
+    [InlineData("Skip")]
+    [InlineData("Again")]
+    [InlineData("Quit")]
+    [InlineData("")]
+    public void 書いている途中で案内を押しても_続きは付箋に入る(string button)
+    {
+        using var t = new TestDesk();
+        var (shell, guide) = First(t);
+        using var _ = shell;
+        t.Platform.TakeFocus(t.Only);
+        TestDesk.Settle(20);
+        Find<Button>(guide, "Again").IsVisible = true;
+        if (button.Length > 0) Click(guide, button);
+        else
+        {
+            var before = guide.Position;
+            guide.MouseDown(new(100, 200), MouseButton.Left);
+            guide.MouseMove(new(130, 190));
+            guide.MouseUp(new(130, 190), MouseButton.Left);
+            Assert.NotEqual(before, guide.Position);
+        }
+        t.Only.KeyTextInput("続き ");
+        Assert.EndsWith("続き ", t.Desk.Book.Find(t.Only.NoteId)!.Text);
+        Assert.Equal(button == "Skip" ? LessonStep.Hide : LessonStep.New, guide.Step);
+    }
+
+    [AvaloniaFact]
+    public async Task 代わりに剥がすのは_案内が出した付箋だけ()
+    {
+        using var t = new TestDesk();
+        var (shell, guide) = First(t);
+        using var _ = shell;
+        t.Desk.NewNote().Write("大事なメモ");
+        await PraisedAsync();
+        Click(guide, "Skip");
+        Click(guide, "Skip");
+        Click(guide, "Act");
+        Assert.Equal("はじめての付箋", Assert.Single(t.Desk.Book.Trash).Text);
+        Assert.Equal(2, t.Desk.OpenNotes.Count);
+    }
+
     [AvaloniaFact]
     public async Task 付箋を使っていない間は_付箋の中のキーを勧めない()
     {
@@ -168,6 +213,17 @@ public class GuideTests
         Assert.True(Find<Border>(guide, "Taken").IsVisible);
         Assert.False(Find<WrapPanel>(guide, "Keys").IsVisible);
         guide.Save("guide-taken");
+        t.Platform.TakeFocus(t.Only);
+        TestDesk.Settle(20);
+        // 先に、使えないキーのお知らせに答える
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        Press(shell.OpenNotice!, PhysicalKey.Escape);
+        Assert.Null(shell.OpenNotice);
+        t.Platform.Press(HotkeyAction.LastNote);
+        TestDesk.Settle(20);
+        Assert.True(guide.IsActive && Find<Button>(guide, "Act").IsFocused);
+        guide.Save("guide-taken-keys");
         shell.SetHotkeys([new(HotkeyAction.NewNote, Hotkey.Parse("Ctrl+Shift+F9")!.Value)]);
         TestDesk.Settle(20);
         Assert.False(Find<Border>(guide, "Taken").IsVisible);
