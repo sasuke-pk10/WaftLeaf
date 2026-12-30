@@ -56,6 +56,8 @@
 
 ### この版の新しい点（1.1.0）
 
+初めての公開では、この欄を空にする。1.0.0 は公開していないので、1.1.0 でも入れない。
+
 > ・初めて入れたときに、触って覚える短い案内が出るようになりました
 > ・箇条書き、番号、チェックが Enter で続くようになりました。Tab で入れ子にできます
 > ・見出し、太字、コードなど、マークダウンの印を付けた所の見た目が整います。文字はそのままなので、コピーしても崩れません
@@ -74,16 +76,18 @@
 
 ### 検索キーワード
 
-付箋 / メモ / ふせん / sticky notes / ショートカット / デスクトップ / 最前面
+メモ / ふせん / 付箋アプリ / ショートカット / デスクトップ / 最前面
+
+7つまで。ほかの会社の製品名は、一般的な言葉に見えても入れない（「sticky notes」は Microsoft の製品名にあたる。ポリシー 10.1.3）
 
 ### runFullTrust の理由（500字まで。パッケージを上げると「申請オプション」に欄が出る）
 
 ```text
 WaftLeaf is a Win32 desktop sticky notes app (.NET, Avalonia) packaged as MSIX. It runs as a full-trust process to:
 - register global hotkeys (RegisterHotKey) to add a note or open the list from any app
-- show topmost, transparent windows for the notes and their animations
+- show topmost, transparent windows for notes and animations
 - show a system tray icon with a menu
-It installs no hooks, does not read input meant for other apps, needs no administrator rights, and stores notes only on this PC.
+It installs no system-wide hooks and reads no input meant for other apps. One hook, limited to its own UI thread, keeps focus in the note being typed. No admin rights. Notes stay on this PC.
 ```
 
 ### 審査員向けメモ
@@ -92,7 +96,7 @@ It installs no hooks, does not read input meant for other apps, needs no adminis
 WaftLeaf is a desktop sticky notes app. The user interface is in Japanese.
 
 Why runFullTrust is required:
-WaftLeaf is a Win32 desktop app built with .NET and Avalonia. It registers global hotkeys (RegisterHotKey), keeps note windows above other windows, and runs a system tray icon. It does not install hooks, does not read input meant for other apps, and does not require administrator rights.
+WaftLeaf is a Win32 desktop app built with .NET and Avalonia. It registers global hotkeys (RegisterHotKey), keeps note windows above other windows, and runs a system tray icon. It installs no system-wide hooks and does not read input meant for other apps. One hook (WH_CBT), limited to its own UI thread, keeps focus in the note being typed when another WaftLeaf window is clicked. It does not require administrator rights.
 
 Startup task:
 "WaftLeafStartup" is declared with Enabled="false". Users can turn it on in the app's settings or in Windows Settings > Apps > Startup.
